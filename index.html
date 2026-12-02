@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
-  <title>مصاريف - مراقب الميزانية الذكي</title>
+  <title>مصاريف</title>
   <link id="pwa-manifest" rel="manifest" />
   <link id="pwa-icon" rel="icon" type="image/svg+xml" />
   <style>
@@ -19,16 +20,13 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --primary: #3b82f6;
-      --primary-hover: #2563eb;
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.14);
       --red: #ef4444;
       --red-bg: rgba(239, 68, 68, 0.14);
       --amber: #f59e0b;
       --amber-bg: rgba(245, 158, 11, 0.14);
-      --radius: 16px;
     }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -36,677 +34,202 @@
       -webkit-tap-highlight-color: transparent;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
     }
-
     body {
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 80px;
+      padding-bottom: 70px;
       line-height: 1.5;
     }
-
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 14px;
-    }
-
-    /* Header */
+    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 12px;
-      padding-top: 2px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 38px; height: 38px; border-radius: 11px;
       background: linear-gradient(135deg, #3b82f6, #10b981);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 17px;
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; color: #fff;
     }
-
-    .brand-text h1 {
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
-    .brand-text span {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 6px;
-    }
-
+    .brand-text h1 { font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .brand-text span { font-size: 11.5px; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; }
     .icon-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: 0.15s;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 11px; border-radius: 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     }
-
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
-
+    .icon-btn:active { transform: scale(0.96); }
     .icon-btn.accent {
       background: rgba(59, 130, 246, 0.15);
       border-color: rgba(59, 130, 246, 0.4);
       color: #60a5fa;
     }
-
-    /* Toast Banner */
     .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-140%);
-      background: #10b981;
-      color: #052e16;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 9px 16px;
-      border-radius: 999px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
-      z-index: 999;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      position: fixed; top: 16px; left: 50%;
+      transform: translateX(-50%) translateY(-150%);
+      background: #10b981; color: #052e16; font-weight: 800; font-size: 13px;
+      padding: 9px 16px; border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55); z-index: 999;
+      transition: transform 0.25s ease; white-space: nowrap;
+      display: flex; align-items: center; gap: 10px;
     }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
+    .toast.show { transform: translateX(-50%) translateY(0); }
     .toast-undo {
-      background: rgba(5, 46, 22, 0.18);
-      border: none;
-      color: #052e16;
-      font-weight: 800;
-      font-size: 12px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      cursor: pointer;
+      background: rgba(5, 46, 22, 0.2); border: none; color: #052e16;
+      font-weight: 800; font-size: 12px; padding: 3px 9px; border-radius: 999px; cursor: pointer;
     }
-
-    /* Cards */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
     }
-
-    /* Clean Remaining Amount Box */
     .balance-box {
       background: linear-gradient(145deg, #162033, #111827);
-      border: 1px solid #2b3a59;
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 12px;
-      text-align: center;
-      position: relative;
+      border: 1px solid #2b3a59; border-radius: 18px;
+      padding: 16px; margin-bottom: 12px; text-align: center;
     }
-
     .balance-number {
-      font-size: 42px;
-      font-weight: 900;
-      letter-spacing: -1px;
-      line-height: 1.1;
+      font-size: 42px; font-weight: 900; letter-spacing: -1px; line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
-
-    .balance-subrow {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .label-sm {
-      font-size: 11.5px;
-      color: var(--muted);
-      display: block;
-    }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      display: inline-block;
-    }
-
+    .balance-subrow { display: flex; justify-content: center; margin-top: 8px; }
+    .label-sm { font-size: 11.5px; color: var(--muted); display: block; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
     .badge.green { background: var(--green-bg); color: var(--green); }
     .badge.red { background: var(--red-bg); color: var(--red); }
     .badge.amber { background: var(--amber-bg); color: var(--amber); }
-
     .progress-wrap {
-      background: var(--surface-2);
-      height: 8px;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 12px 0;
+      background: var(--surface-2); height: 8px; border-radius: 999px;
+      overflow: hidden; margin: 12px 0;
     }
-
     .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #10b981, #3b82f6);
-      border-radius: 999px;
-      transition: width 0.3s ease, background 0.3s ease;
+      height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6);
+      border-radius: 999px; transition: width 0.3s ease;
     }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .stat-box {
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-
-    .stat-box .val {
-      font-size: 15px;
-      font-weight: 800;
-      display: block;
-      margin-top: 1px;
-    }
-
-    /* Quick Deduct & Stepper Card (TOP) */
-    .quick-presets {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: var(--surface-2); border-radius: 12px; padding: 8px 6px; text-align: center; }
+    .stat-box .val { font-size: 15px; font-weight: 800; display: block; margin-top: 1px; }
+    .quick-presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
     .preset-btn {
-      background: var(--red-bg);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-      font-weight: 800;
-      font-size: 14px;
-      padding: 11px 4px;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: 0.12s;
-      font-variant-numeric: tabular-nums;
+      background: var(--red-bg); border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5; font-weight: 800; font-size: 14px;
+      padding: 11px 4px; border-radius: 12px; cursor: pointer;
     }
-
-    .preset-btn:active {
-      transform: scale(0.94);
-      background: var(--red);
-      color: #fff;
-    }
-
-    .stepper-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
+    .preset-btn:active { transform: scale(0.94); background: var(--red); color: #fff; }
+    .stepper-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
     .step-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-weight: 800;
-      font-size: 13px;
-      height: 44px;
-      min-width: 48px;
-      padding: 0 8px;
-      border-radius: 12px;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: 0.12s;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      font-weight: 800; font-size: 13px; height: 44px; min-width: 48px;
+      padding: 0 8px; border-radius: 12px; cursor: pointer; flex-shrink: 0;
     }
-
-    .step-btn:active {
-      transform: scale(0.94);
-      background: var(--border);
-    }
-
+    .step-btn:active { transform: scale(0.94); background: var(--border); }
     .step-btn.minus { color: #fca5a5; }
     .step-btn.plus { color: #6ee7b7; }
-
     .custom-amount-input {
-      flex: 1;
-      height: 44px;
-      text-align: center;
-      font-size: 18px;
-      font-weight: 800;
-      background: #0b0f19;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 0 8px;
-      min-width: 0;
+      flex: 1; height: 44px; text-align: center; font-size: 18px; font-weight: 800;
+      background: #0b0f19; border: 1px solid var(--border); color: var(--text);
+      border-radius: 12px; padding: 0 8px; min-width: 0;
     }
-
-    .custom-amount-input:focus {
-      border-color: var(--primary);
-    }
-
-    .action-btns-row {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 8px;
-    }
-
+    .action-btns-row { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
     .quick-deduct-submit {
-      height: 44px;
-      border: none;
-      border-radius: 12px;
-      background: var(--red);
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      transition: 0.12s;
+      height: 44px; border: none; border-radius: 12px; background: var(--red);
+      color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
     }
-
-    .quick-deduct-submit:active {
-      transform: scale(0.97);
-    }
-
     .quick-income-submit {
-      height: 44px;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      border-radius: 12px;
-      background: var(--green-bg);
-      color: var(--green);
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      transition: 0.12s;
+      height: 44px; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px;
+      background: var(--green-bg); color: var(--green); font-weight: 800; font-size: 13px; cursor: pointer;
     }
-
-    .quick-income-submit:active {
-      transform: scale(0.97);
-    }
-
-    /* Smart Advisor */
-    .advisor {
-      border-color: rgba(245, 158, 11, 0.45);
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--surface));
-    }
-
-    .advisor.danger {
-      border-color: rgba(239, 68, 68, 0.5);
-      background: linear-gradient(180deg, rgba(239, 68, 68, 0.1), var(--surface));
-    }
-
-    .advisor.good {
-      border-color: rgba(16, 185, 129, 0.4);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.07), var(--surface));
-    }
-
-    .advisor-title {
-      font-size: 14px;
-      font-weight: 800;
-      margin-bottom: 5px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .advisor-desc {
-      font-size: 13px;
-      color: #cbd5e1;
-    }
-
-    .recovery-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-
-    .day-pills {
-      display: flex;
-      gap: 6px;
-      margin: 8px 0 10px;
-      flex-wrap: wrap;
-    }
-
+    .advisor { border-color: rgba(245, 158, 11, 0.45); background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--surface)); }
+    .advisor.danger { border-color: rgba(239, 68, 68, 0.5); background: linear-gradient(180deg, rgba(239, 68, 68, 0.1), var(--surface)); }
+    .advisor.good { border-color: rgba(16, 185, 129, 0.4); background: linear-gradient(180deg, rgba(16, 185, 129, 0.07), var(--surface)); }
+    .advisor-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
+    .advisor-desc { font-size: 13px; color: #cbd5e1; }
+    .recovery-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .day-pills { display: flex; gap: 6px; margin: 8px 0 10px; flex-wrap: wrap; }
     .pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-
-    .pill.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .plan-result {
-      font-size: 13px;
-      background: rgba(11, 15, 25, 0.6);
-      padding: 10px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      border-right: 3px solid var(--amber);
+      font-size: 13px; background: rgba(11, 15, 25, 0.6); padding: 10px;
+      border-radius: 10px; margin-bottom: 10px; border-right: 3px solid var(--amber);
     }
-
     .btn-sm {
-      width: 100%;
-      padding: 9px;
-      border-radius: 10px;
-      border: none;
-      background: var(--amber);
-      color: #1c1917;
-      font-weight: 800;
-      font-size: 12px;
-      cursor: pointer;
+      width: 100%; padding: 9px; border-radius: 10px; border: none;
+      background: var(--amber); color: #1c1917; font-weight: 800; font-size: 12px; cursor: pointer;
     }
-
-    .btn-sm.applied {
-      background: var(--green);
-      color: #052e16;
-    }
-
-    /* Calendar Strip */
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .section-head h2 {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .cal-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-
-    .cal-strip::-webkit-scrollbar {
-      display: none;
-    }
-
+    .btn-sm.applied { background: var(--green); color: #052e16; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-head h2 { font-size: 14px; font-weight: 800; }
+    .cal-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .cal-strip::-webkit-scrollbar { display: none; }
     .cal-day {
-      min-width: 62px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 6px;
-      text-align: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: 0.15s;
+      min-width: 62px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 6px; text-align: center; cursor: pointer; flex-shrink: 0;
     }
-
-    .cal-day.today {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 1px var(--primary);
-    }
-
-    .cal-day.selected {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: #60a5fa;
-    }
-
-    .cal-day.over {
-      border-color: rgba(239, 68, 68, 0.55);
-      background: rgba(239, 68, 68, 0.08);
-    }
-
-    .cal-day.under {
-      border-color: rgba(16, 185, 129, 0.45);
-    }
-
-    .cal-day.recovery {
-      border-style: dashed;
-      border-color: var(--amber);
-    }
-
-    .cal-date {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .cal-spent {
-      font-size: 13px;
-      font-weight: 800;
-      margin-top: 3px;
-    }
-
-    .cal-limit {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Detailed Form */
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
+    .cal-day.today { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .cal-day.selected { background: rgba(59, 130, 246, 0.22); border-color: #60a5fa; }
+    .cal-day.over { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.08); }
+    .cal-day.under { border-color: rgba(16, 185, 129, 0.45); }
+    .cal-day.recovery { border-style: dashed; border-color: var(--amber); }
+    .cal-date { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .cal-spent { font-size: 13px; font-weight: 800; margin-top: 3px; }
+    .cal-limit { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     input, select {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      outline: none;
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 12px; font-size: 13.5px; outline: none;
     }
-
-    input:focus, select:focus {
-      border-color: var(--primary);
-    }
-
     .submit-btn {
-      width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 800;
-      font-size: 13.5px;
-      cursor: pointer;
+      width: 100%; padding: 11px; border: none; border-radius: 12px;
+      background: var(--primary); color: #fff; font-weight: 800; font-size: 13.5px; cursor: pointer;
     }
-
-    /* Transactions */
-    .tx-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
     .tx-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface-2);
-      padding: 10px 12px;
-      border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface-2); padding: 10px 12px; border-radius: 12px;
     }
-
-    .tx-info {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .tx-title {
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .tx-meta {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .tx-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .tx-amount {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
+    .tx-info { display: flex; flex-direction: column; }
+    .tx-title { font-size: 13px; font-weight: 700; }
+    .tx-meta { font-size: 11px; color: var(--muted); }
+    .tx-right { display: flex; align-items: center; gap: 10px; }
+    .tx-amount { font-size: 14px; font-weight: 800; }
     .tx-amount.exp { color: var(--red); }
     .tx-amount.inc { color: var(--green); }
-
     .del-btn {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--red);
-      border: none;
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
+      background: rgba(239, 68, 68, 0.15); color: var(--red); border: none;
+      width: 26px; height: 26px; border-radius: 8px; font-weight: 800; cursor: pointer;
     }
-
-    /* Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
+    .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      width: 100%;
-      max-width: 460px;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; padding: 18px;
     }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-head h3 {
-      font-size: 16px;
-      font-weight: 800;
-    }
-
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { font-size: 16px; font-weight: 800; }
     .close-btn {
-      background: var(--surface-2);
-      border: none;
-      color: var(--text);
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      font-size: 16px;
-      cursor: pointer;
+      background: var(--surface-2); border: none; color: var(--text);
+      width: 30px; height: 30px; border-radius: 10px; font-size: 16px; cursor: pointer;
     }
-
-    .field-group {
-      margin-bottom: 12px;
-    }
-
-    .field-group label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 5px;
-      font-weight: 600;
-    }
-
+    .field-group { margin-bottom: 12px; }
+    .field-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     .code-box {
-      background: #070a12;
-      border: 1px solid var(--border);
-      padding: 10px;
-      border-radius: 10px;
-      font-family: monospace;
-      font-size: 12px;
-      color: #60a5fa;
-      direction: ltr;
-      text-align: left;
-      word-break: break-all;
-      margin: 6px 0;
+      background: #070a12; border: 1px solid var(--border); padding: 10px; border-radius: 10px;
+      font-family: monospace; font-size: 12px; color: #60a5fa;
+      direction: ltr; text-align: left; word-break: break-all; margin: 6px 0;
     }
-
-    .step-card {
-      background: var(--surface-2);
-      padding: 10px 12px;
-      border-radius: 12px;
-      margin-bottom: 8px;
-      font-size: 12.5px;
-    }
-
-    .step-card strong {
-      color: #60a5fa;
-      display: block;
-      margin-bottom: 3px;
-    }
+    .step-card { background: var(--surface-2); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 12.5px; }
+    .step-card strong { color: #60a5fa; display: block; margin-bottom: 3px; }
   </style>
 </head>
 <body>
@@ -721,26 +244,23 @@
         <div class="logo">م</div>
         <div class="brand-text">
           <h1>مراقب المصاريف</h1>
-          <span id="today-label">جاري قراءة التاريخ...</span>
+          <span id="today-label">...</span>
         </div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn accent" onclick="openModal('auto-modal')">⚡ الأتمتة</button>
-        <button class="icon-btn" onclick="openModal('settings-modal')">⚙️ الميزانية</button>
+        <button type="button" class="icon-btn accent" onclick="openModal('auto-modal')">⚡ الأتمتة</button>
+        <button type="button" class="icon-btn" onclick="openModal('settings-modal')">⚙️ الميزانية</button>
       </div>
     </header>
 
-    <!-- Clean Remaining Balance Box -->
     <div class="balance-box">
-      <div class="balance-number" id="remaining-budget">0</div>
+      <div class="balance-number" id="remaining-budget">3,000</div>
       <div class="balance-subrow">
         <span id="status-badge" class="badge green">ضمن الحد</span>
       </div>
-
       <div class="progress-wrap">
         <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
       </div>
-
       <div class="stats-grid">
         <div class="stat-box">
           <span class="label-sm">صرفت اليوم</span>
@@ -748,23 +268,21 @@
         </div>
         <div class="stat-box">
           <span class="label-sm">حدك اليوم</span>
-          <span class="val" id="today-limit">0</span>
+          <span class="val" id="today-limit">100</span>
         </div>
         <div class="stat-box">
           <span class="label-sm">باقي أيام</span>
-          <span class="val" id="days-left">0</span>
+          <span class="val" id="days-left">30</span>
         </div>
       </div>
     </div>
 
-    <!-- TOP Quick Deduct & Custom Stepper Card -->
     <div class="card">
       <div class="section-head" style="margin-bottom:8px;">
         <h2>⚡ خصم سريع</h2>
         <span class="label-sm" id="quick-target-date-label">اليوم</span>
       </div>
 
-      <!-- One-tap preset deduct buttons -->
       <div class="quick-presets">
         <button type="button" class="preset-btn" onclick="quickDeduct(50)">-50</button>
         <button type="button" class="preset-btn" onclick="quickDeduct(100)">-100</button>
@@ -773,11 +291,10 @@
         <button type="button" class="preset-btn" onclick="quickDeduct(500)">-500</button>
       </div>
 
-      <!-- Custom amount with -10 / +10 buttons -->
       <div class="stepper-row">
         <button type="button" class="step-btn minus" onclick="stepAmount(-50)">-50</button>
         <button type="button" class="step-btn minus" onclick="stepAmount(-10)">-10</button>
-        <input type="number" id="quick-custom-input" class="custom-amount-input" value="100" step="any" min="0" placeholder="0" />
+        <input type="number" id="quick-custom-input" class="custom-amount-input" value="100" step="any" min="0" />
         <button type="button" class="step-btn plus" onclick="stepAmount(10)">+10</button>
         <button type="button" class="step-btn plus" onclick="stepAmount(50)">+50</button>
       </div>
@@ -788,43 +305,39 @@
       </div>
     </div>
 
-    <!-- Smart Advisor Card -->
     <div id="advisor-card" class="card advisor good">
-      <div class="advisor-title" id="advisor-title">💡 وضعك ممتاز</div>
-      <div class="advisor-desc" id="advisor-desc">جاري الحساب...</div>
+      <div class="advisor-title" id="advisor-title">💡 خطتك اليومية جاهزة</div>
+      <div class="advisor-desc" id="advisor-desc">...</div>
 
       <div id="recovery-panel" class="recovery-box" style="display:none;">
         <span class="label-sm">اختر مدة التعويض عشان ترجع بعدها لحدك الطبيعي (<strong id="base-limit-inline">0</strong>/يوم):</span>
         <div class="day-pills" id="recovery-pills">
-          <button class="pill" data-days="1" onclick="selectRecoveryDays(1)">بكرة فقط (يوم)</button>
-          <button class="pill active" data-days="2" onclick="selectRecoveryDays(2)">بكرة وبعده (يومين)</button>
-          <button class="pill" data-days="3" onclick="selectRecoveryDays(3)">3 أيام</button>
-          <button class="pill" data-days="5" onclick="selectRecoveryDays(5)">5 أيام</button>
+          <button type="button" class="pill" data-days="1" onclick="selectRecoveryDays(1)">بكرة فقط</button>
+          <button type="button" class="pill active" data-days="2" onclick="selectRecoveryDays(2)">بكرة وبعده</button>
+          <button type="button" class="pill" data-days="3" onclick="selectRecoveryDays(3)">3 أيام</button>
+          <button type="button" class="pill" data-days="5" onclick="selectRecoveryDays(5)">5 أيام</button>
         </div>
         <div class="plan-result" id="plan-result"></div>
-        <button id="apply-plan-btn" class="btn-sm" onclick="toggleRecoveryPlan()">تثبيت خطة التعويض على التقويم</button>
+        <button type="button" id="apply-plan-btn" class="btn-sm" onclick="toggleRecoveryPlan()">تثبيت خطة التعويض على التقويم</button>
       </div>
     </div>
 
-    <!-- Calendar Strip -->
     <div class="card">
       <div class="section-head">
-        <h2 id="month-title">تقويم الشهر</h2>
-        <span class="label-sm" id="selected-day-hint">اضغط أي يوم للتفاصيل</span>
+        <h2>تقويم الشهر</h2>
+        <span class="label-sm">اضغط أي يوم للتفاصيل</span>
       </div>
       <div class="cal-strip" id="cal-strip"></div>
     </div>
 
-    <!-- History -->
     <div class="card">
       <div class="section-head">
         <h2 id="tx-list-title">عمليات اليوم</h2>
-        <button class="icon-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleShowAllTx()" id="toggle-tx-btn">عرض الكل</button>
+        <button type="button" class="icon-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleShowAllTx()" id="toggle-tx-btn">عرض الكل</button>
       </div>
       <div class="tx-list" id="tx-list"></div>
     </div>
 
-    <!-- Detailed Entry (Optional Notes / Categories) -->
     <div class="card">
       <div class="section-head">
         <h2>📝 تسجيل بتفاصيل (اختياري)</h2>
@@ -842,7 +355,7 @@
           </select>
         </div>
         <div class="form-row">
-          <input type="text" id="tx-note" placeholder="ملاحظة (مثلاً: قهوة)" />
+          <input type="text" id="tx-note" placeholder="ملاحظة (اختياري)" />
           <input type="date" id="tx-date" required />
         </div>
         <button type="submit" class="submit-btn">إضافة المصروف بالتفاصيل</button>
@@ -850,83 +363,74 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
   <div id="settings-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'settings-modal')">
     <div class="modal">
       <div class="modal-head">
-        <h3>⚙️ إعدادات الميزانية والفترة</h3>
-        <button class="close-btn" onclick="closeModal('settings-modal')">×</button>
+        <h3>⚙️ إعدادات الميزانية</h3>
+        <button type="button" class="close-btn" onclick="closeModal('settings-modal')">×</button>
       </div>
       <div class="field-group">
         <label>الميزانية الأساسية للفترة</label>
         <input type="number" id="set-budget" step="any" min="1" />
       </div>
       <div class="field-group">
-        <label>تاريخ نهاية الميزانية (اتركه لنهاية الشهر الحالي تلقائياً)</label>
+        <label>تاريخ نهاية الميزانية</label>
         <input type="date" id="set-end-date" />
       </div>
-      <button class="submit-btn" onclick="saveSettings()">حفظ التعديلات</button>
+      <button type="button" class="submit-btn" onclick="saveSettings()">حفظ التعديلات</button>
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button class="icon-btn" style="flex:1; justify-content:center;" onclick="exportBackup()">📤 نسخ احتياطي</button>
-        <button class="icon-btn" style="flex:1; justify-content:center; color:var(--red);" onclick="resetAllData()">🗑️ تصفير الشهر</button>
+        <button type="button" class="icon-btn" style="flex:1; justify-content:center;" onclick="exportBackup()">📤 نسخ احتياطي</button>
+        <button type="button" class="icon-btn" style="flex:1; justify-content:center; color:var(--red);" onclick="resetAllData()">🗑️ تصفير الشهر</button>
       </div>
     </div>
   </div>
 
-  <!-- Automation Modal -->
   <div id="auto-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'auto-modal')">
     <div class="modal">
       <div class="modal-head">
         <h3>⚡ التثبيت والربط التلقائي</h3>
-        <button class="close-btn" onclick="closeModal('auto-modal')">×</button>
+        <button type="button" class="close-btn" onclick="closeModal('auto-modal')">×</button>
       </div>
-
       <div class="step-card">
         <strong>1. تثبيته كتطبيق على جوالك:</strong>
-        افتح هذا الرابط في متصفح <b>Chrome</b> أو <b>Samsung Internet</b> واضغط القائمة (⋮) ثم اختر <b>"تثبيت التطبيق"</b> أو <b>"إضافة إلى الشاشة الرئيسية"</b>.
+        افتح الرابط في <b>Samsung Internet</b> واضغط (≡) ثم <b>إضافة الصفحة إلى > الشاشة الرئيسية</b>.
       </div>
-
       <div class="step-card">
-        <strong>2. رابط الإضافة التلقائية (للروتينات و MacroDroid):</strong>
-        أي زيارة لهذا الرابط تسجل المبلغ تلقائياً في تاريخ اليوم (حتى لو الرقم وسط رسالة نصية بالعربي):
+        <strong>2. رابط الإضافة التلقائية:</strong>
+        أي زيارة لهذا الرابط تسجل المبلغ تلقائياً في تاريخ اليوم:
         <div class="code-box" id="auto-url-box"></div>
-        <button class="icon-btn accent" style="width:100%; justify-content:center;" onclick="copyAutoUrl()">📋 نسخ رابط الأتمتة</button>
+        <button type="button" class="icon-btn accent" style="width:100%; justify-content:center;" onclick="copyAutoUrl()">📋 نسخ رابط الأتمتة</button>
       </div>
-
       <div class="step-card">
-        <strong>3. روتينات سامسونج (Samsung Routines):</strong>
-        • <b>ملخص نهاية اليوم:</b> إذا صار الوقت <code>10:00 PM</code> → أظهر إشعار مخصص وعند الضغط يفتح تطبيق <b>مصاريف</b>.<br>
-        • <b>تسجيل البنك:</b> إذا وصلك إشعار من البنك → افتح رابط الأتمتة أعلاه. (ولسحب الرقم من نص الرسالة تلقائياً بالكامل استخدم تطبيق <b>MacroDroid</b> وضع متغير <code>[not_text]</code> مكان <code>100</code>).
+        <strong>3. روتينات سامسونج:</strong>
+        • <b>ملخص نهاية اليوم:</b> الوقت <code>10:00 PM</code> → إظهار إشعار مخصص يفتح التطبيق.<br>
+        • <b>تسجيل البنك:</b> استلام إشعار من البنك → فتح رابط الأتمتة أعلاه.
       </div>
     </div>
   </div>
 
   <script>
-    // 1. Dynamic PWA Manifest & Icon
-    (function setupPWA() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="900" font-size="260">م</text></svg>`;
+    try {
+      const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="115" fill="#3b82f6"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="900" font-size="260">M</text></svg>';
       const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
       document.getElementById('pwa-icon').href = iconUrl;
-
       const manifest = {
-        name: "مراقب المصاريف الذكي",
+        name: "مراقب المصاريف",
         short_name: "مصاريف",
-        start_url: window.location.href.split('?')[0],
+        start_url: window.location.pathname,
         display: "standalone",
         background_color: "#0b0f19",
         theme_color: "#0b0f19",
-        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
       };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
-    })();
+      document.getElementById('pwa-manifest').href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+    } catch (e) {}
 
-    // 2. Date Helpers (Real Device Time)
     function toLocalISO(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return y + '-' + m + '-' + day;
     }
 
     function getTodayDate() {
@@ -934,26 +438,52 @@
       return new Date(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
-    function getDefaultMonthEnd(today) {
-      return new Date(today.getFullYear(), today.getMonth() + 1, 0);
-    }
-
-    function getDefaultMonthStart(today) {
-      return new Date(today.getFullYear(), today.getMonth(), 1);
-    }
-
     const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const DAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
     function formatShortDate(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      return `${d} ${MONTHS_EN[m - 1]}`;
+      const parts = iso.split('-');
+      return Number(parts[2]) + ' ' + MONTHS_EN[Number(parts[1]) - 1];
     }
 
-    // 3. State Management
-    const STORAGE_KEY = 'masarif_smart_v2';
+    const STORAGE_KEY = 'masarif_smart_v3';
     const todayObj = getTodayDate();
     const todayISO = toLocalISO(todayObj);
+    let memoryFallback = null;
+
+    function defaultState(budgetVal) {
+      const s = new Date(todayObj.getFullYear(), todayObj.getMonth(), 1);
+      const e = new Date(todayObj.getFullYear(), todayObj.getMonth() + 1, 0);
+      return {
+        budget: budgetVal || 3000,
+        startDate: toLocalISO(s),
+        endDate: toLocalISO(e),
+        customEnd: false,
+        transactions: [],
+        recoveryPlan: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('masarif_smart_v2');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (todayISO > parsed.endDate && !parsed.customEnd) {
+            return defaultState(parsed.budget);
+          }
+          return parsed;
+        }
+      } catch (e) {}
+      return memoryFallback || defaultState(3000);
+    }
+
+    function saveState() {
+      memoryFallback = state;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
 
     let state = loadState();
     let selectedDateISO = todayISO;
@@ -962,74 +492,10 @@
     let lastAddedTxId = null;
     let toastTimer = null;
 
-    function loadState() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const defaultStart = toLocalISO(getDefaultMonthStart(todayObj));
-      const defaultEnd = toLocalISO(getDefaultMonthEnd(todayObj));
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (todayISO > parsed.endDate && !parsed.customEnd) {
-            return {
-              budget: parsed.budget || 3000,
-              startDate: defaultStart,
-              endDate: defaultEnd,
-              customEnd: false,
-              transactions: [],
-              recoveryPlan: null
-            };
-          }
-          return parsed;
-        } catch (e) {}
-      }
-      return {
-        budget: 3000,
-        startDate: defaultStart,
-        endDate: defaultEnd,
-        customEnd: false,
-        transactions: [],
-        recoveryPlan: null
-      };
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    // 4. URL Automation (?add=200&note=bank)
-    (function checkUrlAutomation() {
-      const params = new URLSearchParams(window.location.search);
-      const rawAdd = params.get('add') || params.get('amount') || params.get('text');
-      if (rawAdd) {
-        const normalized = rawAdd.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-        const match = normalized.match(/(\d+(?:\.\d+)?)/);
-        if (match) {
-          const val = parseFloat(match[1]);
-          if (val > 0) {
-            const note = params.get('note') || 'إشعار تلقائي';
-            const id = Date.now();
-            state.transactions.unshift({
-              id,
-              type: 'expense',
-              amount: val,
-              category: 'أخرى',
-              note,
-              date: todayISO
-            });
-            saveState();
-            showToast(`⚡ تم تسجيل ${val} تلقائياً`, id);
-          }
-        }
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-    })();
-
-    function showToast(msg, undoTxId = null) {
+    function showToast(msg, undoTxId) {
       const el = document.getElementById('toast');
-      const msgEl = document.getElementById('toast-msg');
+      document.getElementById('toast-msg').textContent = msg;
       const undoBtn = document.getElementById('toast-undo');
-
-      msgEl.textContent = msg;
       if (undoTxId) {
         lastAddedTxId = undoTxId;
         undoBtn.style.display = 'inline-block';
@@ -1037,42 +503,69 @@
         lastAddedTxId = null;
         undoBtn.style.display = 'none';
       }
-
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+      toastTimer = setTimeout(function() { el.classList.remove('show'); }, 3500);
     }
 
     function undoLastTx() {
       if (!lastAddedTxId) return;
-      state.transactions = state.transactions.filter(t => t.id !== lastAddedTxId);
+      state.transactions = state.transactions.filter(function(t) { return t.id !== lastAddedTxId; });
       lastAddedTxId = null;
       saveState();
       document.getElementById('toast').classList.remove('show');
       render();
     }
 
-    // 5. Quick Deduct & Stepper Controls
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawAdd = params.get('add') || params.get('amount') || params.get('text');
+      if (rawAdd) {
+        const normalized = rawAdd.replace(/[٠-٩]/g, function(d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+        const match = normalized.match(/(\d+(?:\.\d+)?)/);
+        if (match) {
+          const val = parseFloat(match[1]);
+          if (val > 0) {
+            const id = Date.now();
+            state.transactions.unshift({
+              id: id,
+              type: 'expense',
+              amount: val,
+              category: 'إشعار تلقائي',
+              note: params.get('note') || '',
+              date: todayISO
+            });
+            saveState();
+            showToast('⚡ تم تسجيل ' + val + ' تلقائياً', id);
+          }
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (e) {}
+
+    function fmt(num) {
+      return Number(num.toFixed(1)).toLocaleString('en-US');
+    }
+
     function quickDeduct(amount) {
       const id = Date.now();
       state.transactions.unshift({
-        id,
+        id: id,
         type: 'expense',
-        amount,
+        amount: amount,
         category: 'خصم سريع',
         note: '',
         date: selectedDateISO
       });
       saveState();
-      showToast(`تم خصم ${fmt(amount)}`, id);
+      showToast('تم خصم ' + fmt(amount), id);
       render();
     }
 
     function stepAmount(delta) {
       const input = document.getElementById('quick-custom-input');
       const current = parseFloat(input.value) || 0;
-      const next = Math.max(0, current + delta);
-      input.value = next;
+      input.value = Math.max(0, current + delta);
     }
 
     function submitQuickCustom(type) {
@@ -1084,25 +577,24 @@
       }
       const id = Date.now();
       state.transactions.unshift({
-        id,
-        type,
-        amount,
+        id: id,
+        type: type,
+        amount: amount,
         category: type === 'expense' ? 'مصروف سريع' : 'دخل إضافي',
         note: '',
         date: selectedDateISO
       });
       saveState();
-      showToast(type === 'expense' ? `تم خصم ${fmt(amount)}` : `تم إضافة +${fmt(amount)}`, id);
+      showToast(type === 'expense' ? 'تم خصم ' + fmt(amount) : 'تم إضافة +' + fmt(amount), id);
       render();
     }
 
-    // 6. Core Budget Math Engine
     function getDatesBetween(startISO, endISO) {
       const list = [];
-      const [sy, sm, sd] = startISO.split('-').map(Number);
-      const [ey, em, ed] = endISO.split('-').map(Number);
-      let cur = new Date(sy, sm - 1, sd);
-      const end = new Date(ey, em - 1, ed);
+      const s = startISO.split('-').map(Number);
+      const e = endISO.split('-').map(Number);
+      let cur = new Date(s[0], s[1] - 1, s[2]);
+      const end = new Date(e[0], e[1] - 1, e[2]);
       while (cur <= end) {
         list.push(toLocalISO(cur));
         cur.setDate(cur.getDate() + 1);
@@ -1113,14 +605,10 @@
     function calculateMetrics() {
       const allDays = getDatesBetween(state.startDate, state.endDate);
       const totalDays = Math.max(1, allDays.length);
-
-      let extraIncome = 0;
-      let totalSpent = 0;
-      let spentBeforeToday = 0;
-      let spentToday = 0;
+      let extraIncome = 0, totalSpent = 0, spentBeforeToday = 0, spentToday = 0;
       const dailySpentMap = {};
 
-      state.transactions.forEach(tx => {
+      state.transactions.forEach(function(tx) {
         if (tx.date >= state.startDate && tx.date <= state.endDate) {
           if (tx.type === 'income') {
             extraIncome += tx.amount;
@@ -1136,69 +624,52 @@
       const effectiveBudget = state.budget + extraIncome;
       const remainingBudget = effectiveBudget - totalSpent;
       const baseDailyLimit = effectiveBudget / totalDays;
-
-      const futureAndTodayDays = allDays.filter(d => d >= todayISO);
+      const futureAndTodayDays = allDays.filter(function(d) { return d >= todayISO; });
       const daysLeftInclToday = Math.max(1, futureAndTodayDays.length);
-      const futureDaysOnly = allDays.filter(d => d > todayISO);
+      const futureDaysOnly = allDays.filter(function(d) { return d > todayISO; });
       const daysLeftAfterToday = futureDaysOnly.length;
-
       const budgetEnteringToday = effectiveBudget - spentBeforeToday;
       const todayTargetLimit = Math.max(0, budgetEnteringToday / daysLeftInclToday);
       const todayDiff = spentToday - todayTargetLimit;
-
-      const spreadLimitAfterToday = daysLeftAfterToday > 0
-        ? Math.max(0, remainingBudget / daysLeftAfterToday)
-        : 0;
+      const spreadLimitAfterToday = daysLeftAfterToday > 0 ? Math.max(0, remainingBudget / daysLeftAfterToday) : 0;
 
       return {
-        allDays,
-        totalDays,
-        effectiveBudget,
-        totalSpent,
-        remainingBudget,
-        baseDailyLimit,
-        spentToday,
-        todayTargetLimit,
-        todayDiff,
-        daysLeftInclToday,
-        daysLeftAfterToday,
-        futureDaysOnly,
-        spreadLimitAfterToday,
-        dailySpentMap
+        allDays: allDays,
+        effectiveBudget: effectiveBudget,
+        totalSpent: totalSpent,
+        remainingBudget: remainingBudget,
+        baseDailyLimit: baseDailyLimit,
+        spentToday: spentToday,
+        todayTargetLimit: todayTargetLimit,
+        todayDiff: todayDiff,
+        daysLeftInclToday: daysLeftInclToday,
+        daysLeftAfterToday: daysLeftAfterToday,
+        futureDaysOnly: futureDaysOnly,
+        spreadLimitAfterToday: spreadLimitAfterToday,
+        dailySpentMap: dailySpentMap
       };
     }
 
-    function fmt(num) {
-      return Number(num.toFixed(1)).toLocaleString('en-US');
-    }
-
-    // 7. Render UI
     function render() {
       const m = calculateMetrics();
-
       document.getElementById('today-label').textContent =
-        `${DAYS_AR[todayObj.getDay()]} • ${formatShortDate(todayISO)} ${todayObj.getFullYear()}`;
+        DAYS_AR[todayObj.getDay()] + ' • ' + formatShortDate(todayISO) + ' ' + todayObj.getFullYear();
 
       document.getElementById('quick-target-date-label').textContent =
-        selectedDateISO === todayISO ? `اليوم (${formatShortDate(todayISO)})` : formatShortDate(selectedDateISO);
+        selectedDateISO === todayISO ? 'اليوم (' + formatShortDate(todayISO) + ')' : formatShortDate(selectedDateISO);
 
-      // Remaining Balance Box
       const remEl = document.getElementById('remaining-budget');
       remEl.textContent = fmt(m.remainingBudget);
       remEl.style.color = m.remainingBudget < 0 ? 'var(--red)' : 'var(--text)';
 
       document.getElementById('today-spent').textContent = fmt(m.spentToday);
       document.getElementById('today-limit').textContent = fmt(m.todayTargetLimit);
-      document.getElementById('days-left').textContent = `${m.daysLeftInclToday} يوم`;
+      document.getElementById('days-left').textContent = m.daysLeftInclToday + ' يوم';
 
-      const pct = m.effectiveBudget > 0
-        ? Math.min(100, Math.max(0, (m.totalSpent / m.effectiveBudget) * 100))
-        : 100;
+      const pct = m.effectiveBudget > 0 ? Math.min(100, Math.max(0, (m.totalSpent / m.effectiveBudget) * 100)) : 100;
       const fill = document.getElementById('progress-fill');
-      fill.style.width = `${pct}%`;
-      fill.style.background = m.remainingBudget < 0
-        ? 'var(--red)'
-        : (m.todayDiff > 0 ? 'var(--amber)' : 'linear-gradient(90deg, #10b981, #3b82f6)');
+      fill.style.width = pct + '%';
+      fill.style.background = m.remainingBudget < 0 ? 'var(--red)' : (m.todayDiff > 0 ? 'var(--amber)' : 'linear-gradient(90deg, #10b981, #3b82f6)');
 
       const badge = document.getElementById('status-badge');
       if (m.remainingBudget < 0) {
@@ -1206,7 +677,7 @@
         badge.textContent = 'تجاوزت الميزانية!';
       } else if (m.todayDiff > 0.5) {
         badge.className = 'badge amber';
-        badge.textContent = `تجاوزت حد اليوم بـ ${fmt(m.todayDiff)}`;
+        badge.textContent = 'تجاوزت حد اليوم بـ ' + fmt(m.todayDiff);
       } else {
         badge.className = 'badge green';
         badge.textContent = 'ماشي صح 👌';
@@ -1225,59 +696,46 @@
 
       if (m.todayDiff > 0.5 && m.daysLeftAfterToday > 0) {
         card.className = 'card advisor danger';
-        title.textContent = `⚠️ تجاوزت حدك اليوم بـ ${fmt(m.todayDiff)}`;
-        desc.innerHTML =
-          `حدك اليوم كان <b>${fmt(m.todayTargetLimit)}</b> وصرفت <b>${fmt(m.spentToday)}</b>. ` +
-          `لو وزعت الزيادة على باقي الأيام (${m.daysLeftAfterToday} يوم)، يصير حدك الجديد <b>${fmt(m.spreadLimitAfterToday)}</b> يومياً.`;
-
+        title.textContent = '⚠️ تجاوزت حدك اليوم بـ ' + fmt(m.todayDiff);
+        desc.innerHTML = 'حدك اليوم كان <b>' + fmt(m.todayTargetLimit) + '</b> وصرفت <b>' + fmt(m.spentToday) + '</b>. لو وزعت الزيادة على باقي الأيام (' + m.daysLeftAfterToday + ' يوم)، يصير حدك الجديد <b>' + fmt(m.spreadLimitAfterToday) + '</b> يومياً.';
         panel.style.display = 'block';
         document.getElementById('base-limit-inline').textContent = fmt(m.todayTargetLimit);
 
         const maxRecDays = Math.min(5, m.daysLeftAfterToday);
         if (recoveryDays > maxRecDays) recoveryDays = maxRecDays;
 
-        document.querySelectorAll('#recovery-pills .pill').forEach(btn => {
+        document.querySelectorAll('#recovery-pills .pill').forEach(function(btn) {
           const d = Number(btn.dataset.days);
           btn.style.display = d <= m.daysLeftAfterToday ? 'inline-block' : 'none';
           btn.classList.toggle('active', d === recoveryDays);
         });
 
         const targetAfterRecovery = m.todayTargetLimit;
-        const totalAllowedInRecovery = (targetAfterRecovery * recoveryDays) - m.todayDiff;
-        const perRecoveryDay = totalAllowedInRecovery / recoveryDays;
+        const perRecoveryDay = ((targetAfterRecovery * recoveryDays) - m.todayDiff) / recoveryDays;
         const recDates = m.futureDaysOnly.slice(0, recoveryDays).map(formatShortDate).join(' و ');
-        const returnDate = m.futureDaysOnly[recoveryDays]
-          ? formatShortDate(m.futureDaysOnly[recoveryDays])
-          : 'نهاية الشهر';
-
+        const returnDate = m.futureDaysOnly[recoveryDays] ? formatShortDate(m.futureDaysOnly[recoveryDays]) : 'نهاية الشهر';
         const planRes = document.getElementById('plan-result');
+
         if (perRecoveryDay >= 0) {
-          planRes.innerHTML =
-            `📌 <b>خطة التعويض:</b> اصرف بحد أقصى <b>${fmt(perRecoveryDay)}</b> يومياً في (${recDates})، ` +
-            `وبعدها من تاريخ <b>${returnDate}</b> ترجع لحدك الطبيعي <b>${fmt(targetAfterRecovery)}</b> بدون أي عجز!`;
+          planRes.innerHTML = '📌 <b>خطة التعويض:</b> اصرف بحد أقصى <b>' + fmt(perRecoveryDay) + '</b> يومياً في (' + recDates + ')، وبعدها من تاريخ <b>' + returnDate + '</b> ترجع لحدك الطبيعي <b>' + fmt(targetAfterRecovery) + '</b> بدون أي عجز!';
         } else {
-          planRes.innerHTML =
-            `📌 المبلغ المتجاوز كبير على ${recoveryDays} أيام (تحتاج توفر <b>${fmt(m.todayDiff)}</b>). اختر مدة أطول أو وزّعها على باقي الشهر.`;
+          planRes.innerHTML = '📌 المبلغ المتجاوز كبير على ' + recoveryDays + ' أيام (تحتاج توفر <b>' + fmt(m.todayDiff) + '</b>). اختر مدة أطول أو وزّعها على باقي الشهر.';
         }
 
         const applyBtn = document.getElementById('apply-plan-btn');
         const isApplied = state.recoveryPlan && state.recoveryPlan.createdDate === todayISO && state.recoveryPlan.days === recoveryDays;
         applyBtn.textContent = isApplied ? '✅ الخطة مثبتة على التقويم (اضغط للإلغاء)' : 'تثبيت خطة التعويض على التقويم';
         applyBtn.classList.toggle('applied', !!isApplied);
-
       } else if (m.spentToday > 0 && m.todayDiff <= 0) {
         card.className = 'card advisor good';
         panel.style.display = 'none';
-        const saved = Math.abs(m.todayDiff);
         title.textContent = '🔥 ممتاز، تحت الحد اليومي';
-        desc.innerHTML =
-          `باقي لك اليوم <b>${fmt(saved)}</b>. لو ما صرفتها، حدك من بكرة بيرتفع إلى <b>${fmt(m.spreadLimitAfterToday)}</b> يومياً.`;
+        desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>. لو ما صرفتها، حدك من بكرة بيرتفع إلى <b>' + fmt(m.spreadLimitAfterToday) + '</b> يومياً.';
       } else {
         card.className = 'card advisor good';
         panel.style.display = 'none';
         title.textContent = '💡 خطتك اليومية جاهزة';
-        desc.innerHTML =
-          `تقدر تصرف اليوم حتى <b>${fmt(m.todayTargetLimit)}</b>، وباقي لك <b>${m.daysLeftInclToday}</b> يوم في الفترة الحالية.`;
+        desc.innerHTML = 'تقدر تصرف اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>، وباقي لك <b>' + m.daysLeftInclToday + '</b> يوم في الفترة الحالية.';
       }
     }
 
@@ -1294,11 +752,10 @@
       } else {
         const targetAfterRecovery = m.todayTargetLimit;
         const perRecoveryDay = Math.max(0, ((targetAfterRecovery * recoveryDays) - m.todayDiff) / recoveryDays);
-        const dates = m.futureDaysOnly.slice(0, recoveryDays);
         state.recoveryPlan = {
           createdDate: todayISO,
           days: recoveryDays,
-          dates,
+          dates: m.futureDaysOnly.slice(0, recoveryDays),
           dailyCap: perRecoveryDay
         };
         showToast('✅ تم تثبيت خطة التعويض على التقويم');
@@ -1310,13 +767,11 @@
     function renderCalendar(m) {
       const strip = document.getElementById('cal-strip');
       strip.innerHTML = '';
-
-      m.allDays.forEach(iso => {
+      m.allDays.forEach(function(iso) {
         const spent = m.dailySpentMap[iso] || 0;
         let expectedLimit = m.baseDailyLimit;
         let isRecoveryDay = false;
-
-        if (state.recoveryPlan && state.recoveryPlan.dates.includes(iso)) {
+        if (state.recoveryPlan && state.recoveryPlan.dates.indexOf(iso) !== -1) {
           expectedLimit = state.recoveryPlan.dailyCap;
           isRecoveryDay = true;
         } else if (iso === todayISO) {
@@ -1333,12 +788,10 @@
         if (spent > expectedLimit + 0.5) div.classList.add('over');
         else if (iso <= todayISO && spent > 0) div.classList.add('under');
 
-        div.innerHTML = `
-          <div class="cal-date">${formatShortDate(iso)}</div>
-          <div class="cal-spent">${spent > 0 ? fmt(spent) : '-'}</div>
-          <div class="cal-limit">حد ${fmt(expectedLimit)}</div>
-        `;
-        div.onclick = () => {
+        div.innerHTML = '<div class="cal-date">' + formatShortDate(iso) + '</div>' +
+          '<div class="cal-spent">' + (spent > 0 ? fmt(spent) : '-') + '</div>' +
+          '<div class="cal-limit">حد ' + fmt(expectedLimit) + '</div>';
+        div.onclick = function() {
           selectedDateISO = iso;
           document.getElementById('tx-date').value = iso;
           showAllTx = false;
@@ -1346,11 +799,6 @@
         };
         strip.appendChild(div);
       });
-
-      setTimeout(() => {
-        const activeEl = strip.querySelector('.cal-day.selected');
-        if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      }, 50);
     }
 
     function handleAddTx(e) {
@@ -1359,29 +807,20 @@
       const category = document.getElementById('tx-category').value;
       const note = document.getElementById('tx-note').value.trim();
       const date = document.getElementById('tx-date').value || todayISO;
-
       if (!amount || amount <= 0) return;
 
       const id = Date.now();
-      state.transactions.unshift({
-        id,
-        type: 'expense',
-        amount,
-        category,
-        note,
-        date
-      });
-
+      state.transactions.unshift({ id: id, type: 'expense', amount: amount, category: category, note: note, date: date });
       saveState();
       document.getElementById('tx-amount').value = '';
       document.getElementById('tx-note').value = '';
       selectedDateISO = date;
-      showToast(`تم خصم ${fmt(amount)}`, id);
+      showToast('تم خصم ' + fmt(amount), id);
       render();
     }
 
     function deleteTx(id) {
-      state.transactions = state.transactions.filter(t => t.id !== id);
+      state.transactions = state.transactions.filter(function(t) { return t.id !== id; });
       saveState();
       render();
     }
@@ -1395,38 +834,32 @@
       const list = document.getElementById('tx-list');
       const title = document.getElementById('tx-list-title');
       const toggleBtn = document.getElementById('toggle-tx-btn');
+      const filtered = showAllTx ? state.transactions : state.transactions.filter(function(t) { return t.date === selectedDateISO; });
 
-      const filtered = showAllTx
-        ? state.transactions
-        : state.transactions.filter(t => t.date === selectedDateISO);
-
-      title.textContent = showAllTx
-        ? `كل العمليات (${filtered.length})`
-        : `عمليات ${formatShortDate(selectedDateISO)}`;
+      title.textContent = showAllTx ? 'كل العمليات (' + filtered.length + ')' : 'عمليات ' + formatShortDate(selectedDateISO);
       toggleBtn.textContent = showAllTx ? 'عمليات اليوم المحدد' : 'عرض الكل';
 
       if (filtered.length === 0) {
-        list.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">لا توجد عمليات مسجلة هنا</div>`;
+        list.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">لا توجد عمليات مسجلة هنا</div>';
         return;
       }
 
-      list.innerHTML = filtered.map(tx => `
-        <div class="tx-item">
-          <div class="tx-info">
-            <span class="tx-title">${tx.note || tx.category}</span>
-            <span class="tx-meta">${tx.category} • ${formatShortDate(tx.date)}</span>
-          </div>
-          <div class="tx-right">
-            <span class="tx-amount ${tx.type === 'expense' ? 'exp' : 'inc'}">
-              ${tx.type === 'expense' ? '-' : '+'}${fmt(tx.amount)}
-            </span>
-            <button class="del-btn" onclick="deleteTx(${tx.id})">×</button>
-          </div>
-        </div>
-      `).join('');
+      list.innerHTML = filtered.map(function(tx) {
+        return '<div class="tx-item">' +
+          '<div class="tx-info">' +
+            '<span class="tx-title">' + (tx.note || tx.category) + '</span>' +
+            '<span class="tx-meta">' + tx.category + ' • ' + formatShortDate(tx.date) + '</span>' +
+          '</div>' +
+          '<div class="tx-right">' +
+            '<span class="tx-amount ' + (tx.type === 'expense' ? 'exp' : 'inc') + '">' +
+              (tx.type === 'expense' ? '-' : '+') + fmt(tx.amount) +
+            '</span>' +
+            '<button type="button" class="del-btn" onclick="deleteTx(' + tx.id + ')">×</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
     }
 
-    // 8. Modals & Settings
     function openModal(id) {
       if (id === 'settings-modal') {
         document.getElementById('set-budget').value = state.budget;
@@ -1434,7 +867,7 @@
       }
       if (id === 'auto-modal') {
         const baseUrl = window.location.href.split('?')[0];
-        document.getElementById('auto-url-box').textContent = `${baseUrl}?add=100&note=bank`;
+        document.getElementById('auto-url-box').textContent = baseUrl + '?add=100&note=bank';
       }
       document.getElementById(id).classList.add('open');
     }
@@ -1463,28 +896,30 @@
 
     function copyAutoUrl() {
       const text = document.getElementById('auto-url-box').textContent;
-      navigator.clipboard.writeText(text).then(() => showToast('📋 تم نسخ رابط الأتمتة'));
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function() { showToast('📋 تم نسخ رابط الأتمتة'); });
+      }
     }
 
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `masarif-backup-${todayISO}.json`;
+      a.download = 'masarif-backup-' + todayISO + '.json';
       a.click();
     }
 
     function resetAllData() {
       if (confirm('متأكد تبي تمسح كل العمليات وتبدأ شهر جديد؟')) {
-        localStorage.removeItem(STORAGE_KEY);
-        state = loadState();
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = defaultState(state.budget);
+        saveState();
         closeModal('settings-modal');
         showToast('تم تصفير البيانات');
         render();
       }
     }
 
-    // Init
     document.getElementById('tx-date').value = todayISO;
     render();
   </script>
