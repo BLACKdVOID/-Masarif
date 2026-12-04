@@ -9,8 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
   <title>مصاريف</title>
-  <link id="pwa-manifest" rel="manifest" />
-  <link id="pwa-icon" rel="icon" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
   <style>
     :root {
       --bg: #0b0f19;
@@ -178,6 +179,7 @@
     .cal-day.over { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.08); }
     .cal-day.under { border-color: rgba(16, 185, 129, 0.45); }
     .cal-day.recovery { border-style: dashed; border-color: var(--amber); }
+    .cal-day.rollover { border-color: rgba(59, 130, 246, 0.5); }
     .cal-date { font-size: 11px; color: var(--muted); font-weight: 700; }
     .cal-spent { font-size: 13px; font-weight: 800; margin-top: 3px; }
     .cal-limit { font-size: 10px; color: var(--muted); margin-top: 2px; }
@@ -393,7 +395,7 @@
       </div>
       <div class="step-card">
         <strong>1. تثبيته كتطبيق على جوالك:</strong>
-        افتح الرابط في <b>Samsung Internet</b> واضغط (≡) ثم <b>إضافة الصفحة إلى > الشاشة الرئيسية</b>.
+        من <b>Chrome</b> اضغط (⋮) ثم <b>إضافة إلى الشاشة الرئيسية > تثبيت</b>، أو في <b>Samsung Internet</b> اضغط أيقونة التثبيت في شريط العنوان.
       </div>
       <div class="step-card">
         <strong>2. رابط الإضافة التلقائية:</strong>
@@ -410,21 +412,11 @@
   </div>
 
   <script>
-    try {
-      const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="115" fill="#3b82f6"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="900" font-size="260">M</text></svg>';
-      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-      document.getElementById('pwa-icon').href = iconUrl;
-      const manifest = {
-        name: "مراقب المصاريف",
-        short_name: "مصاريف",
-        start_url: window.location.pathname,
-        display: "standalone",
-        background_color: "#0b0f19",
-        theme_color: "#0b0f19",
-        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
-      };
-      document.getElementById('pwa-manifest').href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-    } catch (e) {}
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
 
     function toLocalISO(d) {
       const y = d.getFullYear();
@@ -605,7 +597,7 @@
     function calculateMetrics() {
       const allDays = getDatesBetween(state.startDate, state.endDate);
       const totalDays = Math.max(1, allDays.length);
-      let extraIncome = 0, totalSpent = 0, spentBeforeToday = 0, spentToday = 0;
+      let extraIncome = 0, totalSpent = 0, spentToday = 0;
       const dailySpentMap = {};
 
       state.transactions.forEach(function(tx) {
@@ -615,7 +607,6 @@
           } else {
             totalSpent += tx.amount;
             dailySpentMap[tx.date] = (dailySpentMap[tx.date] || 0) + tx.amount;
-            if (tx.date < todayISO) spentBeforeToday += tx.amount;
             if (tx.date === todayISO) spentToday += tx.amount;
           }
         }
@@ -628,9 +619,67 @@
       const daysLeftInclToday = Math.max(1, futureAndTodayDays.length);
       const futureDaysOnly = allDays.filter(function(d) { return d > todayISO; });
       const daysLeftAfterToday = futureDaysOnly.length;
-      const budgetEnteringToday = effectiveBudget - spentBeforeToday;
-      const todayTargetLimit = Math.max(0, budgetEnteringToday / daysLeftInclToday);
+
+      // Day-by-day rollover simulation: unspent surplus rolls over 100% into the next day only
+      let carryover = 0;
+      let spentBefore = 0;
+      let remBudgetFuture = 0;
+      const dayLimits = {};
+      const rolloverDays = {};
+      let todayTargetLimit = baseDailyLimit;
+      let todayNormalDaily = baseDailyLimit;
+      let todayCarryover = 0;
+
+      for (let idx = 0; idx < allDays.length; idx++) {
+        const iso = allDays[idx];
+        const remDaysIncl = totalDays - idx;
+
+        if (iso <= todayISO) {
+          const remBudgetBefore = effectiveBudget - spentBefore;
+          const effectiveCarry = Math.min(carryover, Math.max(0, remBudgetBefore));
+          const normalPool = remBudgetBefore - effectiveCarry;
+          const normalDaily = normalPool / remDaysIncl;
+          let limit = Math.max(0, normalDaily + effectiveCarry);
+
+          if (state.recoveryPlan && state.recoveryPlan.dates.indexOf(iso) !== -1) {
+            limit = state.recoveryPlan.dailyCap;
+          } else if (effectiveCarry > 0.5) {
+            rolloverDays[iso] = true;
+          }
+
+          dayLimits[iso] = limit;
+          const spent = dailySpentMap[iso] || 0;
+          const surplus = limit - spent;
+          carryover = surplus > 0 ? surplus : 0;
+          spentBefore += spent;
+
+          if (iso === todayISO) {
+            todayNormalDaily = Math.max(0, normalDaily);
+            todayTargetLimit = limit;
+            todayCarryover = effectiveCarry;
+            remBudgetFuture = effectiveBudget - spentBefore;
+          }
+        } else {
+          const effectiveCarry = Math.min(carryover, Math.max(0, remBudgetFuture));
+          const normalPool = remBudgetFuture - effectiveCarry;
+          const normalDaily = normalPool / remDaysIncl;
+          let limit = Math.max(0, normalDaily + effectiveCarry);
+
+          if (state.recoveryPlan && state.recoveryPlan.dates.indexOf(iso) !== -1) {
+            limit = state.recoveryPlan.dailyCap;
+          } else if (effectiveCarry > 0.5) {
+            rolloverDays[iso] = true;
+          }
+
+          dayLimits[iso] = limit;
+          remBudgetFuture -= limit;
+          carryover = 0;
+        }
+      }
+
       const todayDiff = spentToday - todayTargetLimit;
+      const tomorrowISO = futureDaysOnly.length > 0 ? futureDaysOnly[0] : null;
+      const tomorrowLimit = tomorrowISO ? dayLimits[tomorrowISO] : 0;
       const spreadLimitAfterToday = daysLeftAfterToday > 0 ? Math.max(0, remainingBudget / daysLeftAfterToday) : 0;
 
       return {
@@ -641,12 +690,17 @@
         baseDailyLimit: baseDailyLimit,
         spentToday: spentToday,
         todayTargetLimit: todayTargetLimit,
+        todayNormalDaily: todayNormalDaily,
+        todayCarryover: todayCarryover,
         todayDiff: todayDiff,
+        tomorrowLimit: tomorrowLimit,
         daysLeftInclToday: daysLeftInclToday,
         daysLeftAfterToday: daysLeftAfterToday,
         futureDaysOnly: futureDaysOnly,
         spreadLimitAfterToday: spreadLimitAfterToday,
-        dailySpentMap: dailySpentMap
+        dailySpentMap: dailySpentMap,
+        dayLimits: dayLimits,
+        rolloverDays: rolloverDays
       };
     }
 
@@ -678,6 +732,9 @@
       } else if (m.todayDiff > 0.5) {
         badge.className = 'badge amber';
         badge.textContent = 'تجاوزت حد اليوم بـ ' + fmt(m.todayDiff);
+      } else if (m.todayCarryover > 0.5) {
+        badge.className = 'badge green';
+        badge.textContent = 'مرحل لك +' + fmt(m.todayCarryover) + ' 👌';
       } else {
         badge.className = 'badge green';
         badge.textContent = 'ماشي صح 👌';
@@ -699,7 +756,7 @@
         title.textContent = '⚠️ تجاوزت حدك اليوم بـ ' + fmt(m.todayDiff);
         desc.innerHTML = 'حدك اليوم كان <b>' + fmt(m.todayTargetLimit) + '</b> وصرفت <b>' + fmt(m.spentToday) + '</b>. لو وزعت الزيادة على باقي الأيام (' + m.daysLeftAfterToday + ' يوم)، يصير حدك الجديد <b>' + fmt(m.spreadLimitAfterToday) + '</b> يومياً.';
         panel.style.display = 'block';
-        document.getElementById('base-limit-inline').textContent = fmt(m.todayTargetLimit);
+        document.getElementById('base-limit-inline').textContent = fmt(m.todayNormalDaily);
 
         const maxRecDays = Math.min(5, m.daysLeftAfterToday);
         if (recoveryDays > maxRecDays) recoveryDays = maxRecDays;
@@ -710,7 +767,7 @@
           btn.classList.toggle('active', d === recoveryDays);
         });
 
-        const targetAfterRecovery = m.todayTargetLimit;
+        const targetAfterRecovery = m.todayNormalDaily;
         const perRecoveryDay = ((targetAfterRecovery * recoveryDays) - m.todayDiff) / recoveryDays;
         const recDates = m.futureDaysOnly.slice(0, recoveryDays).map(formatShortDate).join(' و ');
         const returnDate = m.futureDaysOnly[recoveryDays] ? formatShortDate(m.futureDaysOnly[recoveryDays]) : 'نهاية الشهر';
@@ -730,12 +787,24 @@
         card.className = 'card advisor good';
         panel.style.display = 'none';
         title.textContent = '🔥 ممتاز، تحت الحد اليومي';
-        desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>. لو ما صرفتها، حدك من بكرة بيرتفع إلى <b>' + fmt(m.spreadLimitAfterToday) + '</b> يومياً.';
+        if (m.daysLeftAfterToday > 0) {
+          desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>. لو ما صرفتها، بتترحل بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> (وباقي الأيام تبقى على <b>' + fmt(m.todayNormalDaily) + '</b>).';
+        } else {
+          desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b> (آخر يوم في الفترة).';
+        }
       } else {
         card.className = 'card advisor good';
         panel.style.display = 'none';
         title.textContent = '💡 خطتك اليومية جاهزة';
-        desc.innerHTML = 'تقدر تصرف اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>، وباقي لك <b>' + m.daysLeftInclToday + '</b> يوم في الفترة الحالية.';
+        if (m.daysLeftAfterToday > 0) {
+          if (m.todayCarryover > 0.5) {
+            desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (منها <b>' + fmt(m.todayCarryover) + '</b> مرحّلة من أمس). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.todayNormalDaily) + '</b>.';
+          } else {
+            desc.innerHTML = 'تقدر تصرف اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>. لو ما صرفت شي اليوم، بتنضاف بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.todayNormalDaily) + '</b>.';
+          }
+        } else {
+          desc.innerHTML = 'تقدر تصرف اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b> (آخر يوم في الفترة).';
+        }
       }
     }
 
@@ -750,7 +819,7 @@
         state.recoveryPlan = null;
         showToast('تم إلغاء خطة التعويض');
       } else {
-        const targetAfterRecovery = m.todayTargetLimit;
+        const targetAfterRecovery = m.todayNormalDaily;
         const perRecoveryDay = Math.max(0, ((targetAfterRecovery * recoveryDays) - m.todayDiff) / recoveryDays);
         state.recoveryPlan = {
           createdDate: todayISO,
@@ -769,22 +838,16 @@
       strip.innerHTML = '';
       m.allDays.forEach(function(iso) {
         const spent = m.dailySpentMap[iso] || 0;
-        let expectedLimit = m.baseDailyLimit;
-        let isRecoveryDay = false;
-        if (state.recoveryPlan && state.recoveryPlan.dates.indexOf(iso) !== -1) {
-          expectedLimit = state.recoveryPlan.dailyCap;
-          isRecoveryDay = true;
-        } else if (iso === todayISO) {
-          expectedLimit = m.todayTargetLimit;
-        } else if (iso > todayISO) {
-          expectedLimit = m.spreadLimitAfterToday;
-        }
+        const expectedLimit = m.dayLimits[iso] !== undefined ? m.dayLimits[iso] : m.baseDailyLimit;
+        const isRecoveryDay = state.recoveryPlan && state.recoveryPlan.dates.indexOf(iso) !== -1;
+        const isRolloverDay = !!m.rolloverDays[iso];
 
         const div = document.createElement('div');
         div.className = 'cal-day';
         if (iso === todayISO) div.classList.add('today');
         if (iso === selectedDateISO) div.classList.add('selected');
         if (isRecoveryDay) div.classList.add('recovery');
+        else if (isRolloverDay) div.classList.add('rollover');
         if (spent > expectedLimit + 0.5) div.classList.add('over');
         else if (iso <= todayISO && spent > 0) div.classList.add('under');
 
