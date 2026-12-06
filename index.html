@@ -98,12 +98,13 @@
       font-size: 42px; font-weight: 900; letter-spacing: -1px; line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
-    .balance-subrow { display: flex; justify-content: center; margin-top: 8px; }
-    .label-sm { font-size: 11.5px; color: var(--muted); display: block; }
+    .balance-subrow { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .label-sm { font-size: 11px; color: var(--muted); display: block; }
     .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
     .badge.green { background: var(--green-bg); color: var(--green); }
     .badge.red { background: var(--red-bg); color: var(--red); }
     .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.blue { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
     .progress-wrap {
       background: var(--surface-2); height: 8px; border-radius: 999px;
       overflow: hidden; margin: 12px 0;
@@ -112,9 +113,11 @@
       height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6);
       border-radius: 999px; transition: width 0.3s ease;
     }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat-box { background: var(--surface-2); border-radius: 12px; padding: 8px 6px; text-align: center; }
-    .stat-box .val { font-size: 15px; font-weight: 800; display: block; margin-top: 1px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .stat-box { background: var(--surface-2); border-radius: 12px; padding: 8px 4px; text-align: center; border: 1px solid transparent; }
+    .stat-box.highlight { border-color: rgba(59, 130, 246, 0.45); background: rgba(59, 130, 246, 0.1); }
+    .stat-box .val { font-size: 14px; font-weight: 800; display: block; margin-top: 1px; }
+    .stat-box .sub { font-size: 9.5px; color: #60a5fa; font-weight: 700; display: block; margin-top: 1px; }
     .quick-presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
     .preset-btn {
       background: var(--red-bg); border: 1px solid rgba(239, 68, 68, 0.35);
@@ -171,7 +174,7 @@
     .cal-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .cal-strip::-webkit-scrollbar { display: none; }
     .cal-day {
-      min-width: 62px; background: var(--surface-2); border: 1px solid var(--border);
+      min-width: 70px; background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 8px 6px; text-align: center; cursor: pointer; flex-shrink: 0;
     }
     .cal-day.today { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
@@ -179,10 +182,11 @@
     .cal-day.over { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.08); }
     .cal-day.under { border-color: rgba(16, 185, 129, 0.45); }
     .cal-day.recovery { border-style: dashed; border-color: var(--amber); }
-    .cal-day.rollover { border-color: rgba(59, 130, 246, 0.5); }
+    .cal-day.rollover { border-color: rgba(59, 130, 246, 0.65); background: rgba(59, 130, 246, 0.08); }
     .cal-date { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .cal-spent { font-size: 13px; font-weight: 800; margin-top: 3px; }
-    .cal-limit { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .cal-spent { font-size: 13px; font-weight: 800; margin-top: 2px; }
+    .cal-limit { font-size: 10.5px; color: var(--text); font-weight: 700; margin-top: 2px; }
+    .cal-roll { font-size: 9.5px; color: #60a5fa; font-weight: 700; margin-top: 1px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     input, select {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
@@ -259,18 +263,25 @@
       <div class="balance-number" id="remaining-budget">3,000</div>
       <div class="balance-subrow">
         <span id="status-badge" class="badge green">ضمن الحد</span>
+        <button type="button" id="back-to-today-btn" class="badge blue" style="display:none; border:none; cursor:pointer;" onclick="selectToday()">↩ رجوع لليوم</button>
       </div>
       <div class="progress-wrap">
         <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
       </div>
       <div class="stats-grid">
         <div class="stat-box">
-          <span class="label-sm">صرفت اليوم</span>
+          <span class="label-sm" id="stat-spent-label">صرفت اليوم</span>
           <span class="val" id="today-spent">0</span>
         </div>
         <div class="stat-box">
-          <span class="label-sm">حدك اليوم</span>
+          <span class="label-sm" id="stat-limit-label">حدك اليوم</span>
           <span class="val" id="today-limit">100</span>
+          <span class="sub" id="today-carry-sub" style="display:none;"></span>
+        </div>
+        <div class="stat-box highlight" id="tomorrow-stat-box">
+          <span class="label-sm" id="stat-next-label">حدك بكرة</span>
+          <span class="val" id="tomorrow-limit">200</span>
+          <span class="sub" id="tomorrow-carry-sub" style="display:none;"></span>
         </div>
         <div class="stat-box">
           <span class="label-sm">باقي أيام</span>
@@ -327,7 +338,7 @@
     <div class="card">
       <div class="section-head">
         <h2>تقويم الشهر</h2>
-        <span class="label-sm">اضغط أي يوم للتفاصيل</span>
+        <span class="label-sm">اضغط أي يوم لمعاينة حده</span>
       </div>
       <div class="cal-strip" id="cal-strip"></div>
     </div>
@@ -376,6 +387,10 @@
         <input type="number" id="set-budget" step="any" min="1" />
       </div>
       <div class="field-group">
+        <label>تاريخ بداية الميزانية</label>
+        <input type="date" id="set-start-date" />
+      </div>
+      <div class="field-group">
         <label>تاريخ نهاية الميزانية</label>
         <input type="date" id="set-end-date" />
       </div>
@@ -414,7 +429,9 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js').catch(function() {});
+        navigator.serviceWorker.register('./sw.js').then(function(reg) {
+          reg.update();
+        }).catch(function() {});
       });
     }
 
@@ -438,13 +455,13 @@
       return Number(parts[2]) + ' ' + MONTHS_EN[Number(parts[1]) - 1];
     }
 
-    const STORAGE_KEY = 'masarif_smart_v3';
+    const STORAGE_KEY = 'masarif_smart_v5';
     const todayObj = getTodayDate();
     const todayISO = toLocalISO(todayObj);
     let memoryFallback = null;
 
-    function defaultState(budgetVal) {
-      const s = new Date(todayObj.getFullYear(), todayObj.getMonth(), 1);
+    function defaultState(budgetVal, startFromToday) {
+      const s = startFromToday ? todayObj : new Date(todayObj.getFullYear(), todayObj.getMonth(), 1);
       const e = new Date(todayObj.getFullYear(), todayObj.getMonth() + 1, 0);
       return {
         budget: budgetVal || 3000,
@@ -458,16 +475,19 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('masarif_smart_v2');
+        const raw = localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('masarif_smart_v4') ||
+          localStorage.getItem('masarif_smart_v3') ||
+          localStorage.getItem('masarif_smart_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (todayISO > parsed.endDate && !parsed.customEnd) {
-            return defaultState(parsed.budget);
+            return defaultState(parsed.budget, false);
           }
           return parsed;
         }
       } catch (e) {}
-      return memoryFallback || defaultState(3000);
+      return memoryFallback || defaultState(3000, false);
     }
 
     function saveState() {
@@ -483,6 +503,7 @@
     let showAllTx = false;
     let lastAddedTxId = null;
     let toastTimer = null;
+    let hasInitialScrolled = false;
 
     function showToast(msg, undoTxId) {
       const el = document.getElementById('toast');
@@ -537,6 +558,13 @@
 
     function fmt(num) {
       return Number(num.toFixed(1)).toLocaleString('en-US');
+    }
+
+    function selectToday() {
+      selectedDateISO = todayISO;
+      document.getElementById('tx-date').value = todayISO;
+      showAllTx = false;
+      render();
     }
 
     function quickDeduct(amount) {
@@ -620,12 +648,12 @@
       const futureDaysOnly = allDays.filter(function(d) { return d > todayISO; });
       const daysLeftAfterToday = futureDaysOnly.length;
 
-      // Day-by-day rollover simulation: unspent surplus rolls over 100% into the next day only
+      // Unspent surplus from any day rolls over 100% into the very next day only
       let carryover = 0;
       let spentBefore = 0;
       let remBudgetFuture = 0;
       const dayLimits = {};
-      const rolloverDays = {};
+      const dayCarryovers = {};
       let todayTargetLimit = baseDailyLimit;
       let todayNormalDaily = baseDailyLimit;
       let todayCarryover = 0;
@@ -639,15 +667,13 @@
           const effectiveCarry = Math.min(carryover, Math.max(0, remBudgetBefore));
           const normalPool = remBudgetBefore - effectiveCarry;
           const normalDaily = normalPool / remDaysIncl;
-          let limit = Math.max(0, normalDaily + effectiveCarry);
-
-          if (state.recoveryPlan && state.recoveryPlan.dates.indexOf(iso) !== -1) {
-            limit = state.recoveryPlan.dailyCap;
-          } else if (effectiveCarry > 0.5) {
-            rolloverDays[iso] = true;
-          }
+          const isRecovery = state.recoveryPlan && iso >= todayISO && state.recoveryPlan.dates.indexOf(iso) !== -1;
+          const limit = isRecovery
+            ? Math.max(0, state.recoveryPlan.dailyCap + effectiveCarry)
+            : Math.max(0, normalDaily + effectiveCarry);
 
           dayLimits[iso] = limit;
+          dayCarryovers[iso] = effectiveCarry;
           const spent = dailySpentMap[iso] || 0;
           const surplus = limit - spent;
           carryover = surplus > 0 ? surplus : 0;
@@ -663,15 +689,13 @@
           const effectiveCarry = Math.min(carryover, Math.max(0, remBudgetFuture));
           const normalPool = remBudgetFuture - effectiveCarry;
           const normalDaily = normalPool / remDaysIncl;
-          let limit = Math.max(0, normalDaily + effectiveCarry);
-
-          if (state.recoveryPlan && state.recoveryPlan.dates.indexOf(iso) !== -1) {
-            limit = state.recoveryPlan.dailyCap;
-          } else if (effectiveCarry > 0.5) {
-            rolloverDays[iso] = true;
-          }
+          const isRecovery = state.recoveryPlan && state.recoveryPlan.dates.indexOf(iso) !== -1;
+          const limit = isRecovery
+            ? Math.max(0, state.recoveryPlan.dailyCap + effectiveCarry)
+            : Math.max(0, normalDaily + effectiveCarry);
 
           dayLimits[iso] = limit;
+          dayCarryovers[iso] = effectiveCarry;
           remBudgetFuture -= limit;
           carryover = 0;
         }
@@ -680,6 +704,9 @@
       const todayDiff = spentToday - todayTargetLimit;
       const tomorrowISO = futureDaysOnly.length > 0 ? futureDaysOnly[0] : null;
       const tomorrowLimit = tomorrowISO ? dayLimits[tomorrowISO] : 0;
+      const tomorrowCarryover = tomorrowISO ? (dayCarryovers[tomorrowISO] || 0) : 0;
+      const afterTomorrowISO = futureDaysOnly.length > 1 ? futureDaysOnly[1] : null;
+      const steadyFutureLimit = afterTomorrowISO ? dayLimits[afterTomorrowISO] : tomorrowLimit;
       const spreadLimitAfterToday = daysLeftAfterToday > 0 ? Math.max(0, remainingBudget / daysLeftAfterToday) : 0;
 
       return {
@@ -693,14 +720,17 @@
         todayNormalDaily: todayNormalDaily,
         todayCarryover: todayCarryover,
         todayDiff: todayDiff,
+        tomorrowISO: tomorrowISO,
         tomorrowLimit: tomorrowLimit,
+        tomorrowCarryover: tomorrowCarryover,
+        steadyFutureLimit: steadyFutureLimit,
         daysLeftInclToday: daysLeftInclToday,
         daysLeftAfterToday: daysLeftAfterToday,
         futureDaysOnly: futureDaysOnly,
         spreadLimitAfterToday: spreadLimitAfterToday,
         dailySpentMap: dailySpentMap,
         dayLimits: dayLimits,
-        rolloverDays: rolloverDays
+        dayCarryovers: dayCarryovers
       };
     }
 
@@ -709,15 +739,49 @@
       document.getElementById('today-label').textContent =
         DAYS_AR[todayObj.getDay()] + ' • ' + formatShortDate(todayISO) + ' ' + todayObj.getFullYear();
 
+      const isViewingToday = selectedDateISO === todayISO;
       document.getElementById('quick-target-date-label').textContent =
-        selectedDateISO === todayISO ? 'اليوم (' + formatShortDate(todayISO) + ')' : formatShortDate(selectedDateISO);
+        isViewingToday ? 'اليوم (' + formatShortDate(todayISO) + ')' : formatShortDate(selectedDateISO);
+      document.getElementById('back-to-today-btn').style.display = isViewingToday ? 'none' : 'inline-block';
 
       const remEl = document.getElementById('remaining-budget');
       remEl.textContent = fmt(m.remainingBudget);
       remEl.style.color = m.remainingBudget < 0 ? 'var(--red)' : 'var(--text)';
 
-      document.getElementById('today-spent').textContent = fmt(m.spentToday);
-      document.getElementById('today-limit').textContent = fmt(m.todayTargetLimit);
+      const activeSpent = m.dailySpentMap[selectedDateISO] || 0;
+      const activeLimit = m.dayLimits[selectedDateISO] !== undefined ? m.dayLimits[selectedDateISO] : m.todayTargetLimit;
+      const activeCarry = m.dayCarryovers[selectedDateISO] || 0;
+
+      document.getElementById('stat-spent-label').textContent = isViewingToday ? 'صرفت اليوم' : 'صرف ' + formatShortDate(selectedDateISO);
+      document.getElementById('stat-limit-label').textContent = isViewingToday ? 'حدك اليوم' : 'حد ' + formatShortDate(selectedDateISO);
+      document.getElementById('today-spent').textContent = fmt(activeSpent);
+      document.getElementById('today-limit').textContent = fmt(activeLimit);
+
+      const todayCarrySub = document.getElementById('today-carry-sub');
+      if (activeCarry > 0.5) {
+        todayCarrySub.style.display = 'block';
+        todayCarrySub.textContent = '+' + fmt(activeCarry) + ' مرحّل';
+      } else {
+        todayCarrySub.style.display = 'none';
+      }
+
+      const selectedIdx = m.allDays.indexOf(selectedDateISO);
+      const nextDayISO = (selectedIdx !== -1 && selectedIdx + 1 < m.allDays.length) ? m.allDays[selectedIdx + 1] : m.tomorrowISO;
+      const nextDayLimit = nextDayISO ? (m.dayLimits[nextDayISO] || 0) : 0;
+      const nextDayCarry = nextDayISO ? (m.dayCarryovers[nextDayISO] || 0) : 0;
+
+      document.getElementById('stat-next-label').textContent =
+        isViewingToday ? 'حدك بكرة' : (nextDayISO ? 'حد ' + formatShortDate(nextDayISO) : 'نهاية الفترة');
+      document.getElementById('tomorrow-limit').textContent = nextDayISO ? fmt(nextDayLimit) : '-';
+
+      const tomCarrySub = document.getElementById('tomorrow-carry-sub');
+      if (nextDayISO && nextDayCarry > 0.5) {
+        tomCarrySub.style.display = 'block';
+        tomCarrySub.textContent = '+' + fmt(nextDayCarry) + ' مرحّل';
+      } else {
+        tomCarrySub.style.display = 'none';
+      }
+
       document.getElementById('days-left').textContent = m.daysLeftInclToday + ' يوم';
 
       const pct = m.effectiveBudget > 0 ? Math.min(100, Math.max(0, (m.totalSpent / m.effectiveBudget) * 100)) : 100;
@@ -734,7 +798,7 @@
         badge.textContent = 'تجاوزت حد اليوم بـ ' + fmt(m.todayDiff);
       } else if (m.todayCarryover > 0.5) {
         badge.className = 'badge green';
-        badge.textContent = 'مرحل لك +' + fmt(m.todayCarryover) + ' 👌';
+        badge.textContent = 'مرحل لك اليوم +' + fmt(m.todayCarryover) + ' 👌';
       } else {
         badge.className = 'badge green';
         badge.textContent = 'ماشي صح 👌';
@@ -788,7 +852,7 @@
         panel.style.display = 'none';
         title.textContent = '🔥 ممتاز، تحت الحد اليومي';
         if (m.daysLeftAfterToday > 0) {
-          desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>. لو ما صرفتها، بتترحل بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> (وباقي الأيام تبقى على <b>' + fmt(m.todayNormalDaily) + '</b>).';
+          desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>. لو ما صرفتها، بتترحل بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> (وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>).';
         } else {
           desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b> (آخر يوم في الفترة).';
         }
@@ -798,9 +862,9 @@
         title.textContent = '💡 خطتك اليومية جاهزة';
         if (m.daysLeftAfterToday > 0) {
           if (m.todayCarryover > 0.5) {
-            desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (منها <b>' + fmt(m.todayCarryover) + '</b> مرحّلة من أمس). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.todayNormalDaily) + '</b>.';
+            desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (منها <b>' + fmt(m.todayCarryover) + '</b> مرحّلة من أمس). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           } else {
-            desc.innerHTML = 'تقدر تصرف اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>. لو ما صرفت شي اليوم، بتنضاف بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.todayNormalDaily) + '</b>.';
+            desc.innerHTML = 'تقدر تصرف اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>. لو ما صرفت شي اليوم، بتنضاف بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           }
         } else {
           desc.innerHTML = 'تقدر تصرف اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b> (آخر يوم في الفترة).';
@@ -836,24 +900,33 @@
     function renderCalendar(m) {
       const strip = document.getElementById('cal-strip');
       strip.innerHTML = '';
+      let todayEl = null;
+
       m.allDays.forEach(function(iso) {
         const spent = m.dailySpentMap[iso] || 0;
         const expectedLimit = m.dayLimits[iso] !== undefined ? m.dayLimits[iso] : m.baseDailyLimit;
-        const isRecoveryDay = state.recoveryPlan && state.recoveryPlan.dates.indexOf(iso) !== -1;
-        const isRolloverDay = !!m.rolloverDays[iso];
+        const carryAmt = m.dayCarryovers[iso] || 0;
+        const isRecoveryDay = state.recoveryPlan && iso >= todayISO && state.recoveryPlan.dates.indexOf(iso) !== -1;
 
         const div = document.createElement('div');
         div.className = 'cal-day';
-        if (iso === todayISO) div.classList.add('today');
+        if (iso === todayISO) {
+          div.classList.add('today');
+          todayEl = div;
+        }
         if (iso === selectedDateISO) div.classList.add('selected');
         if (isRecoveryDay) div.classList.add('recovery');
-        else if (isRolloverDay) div.classList.add('rollover');
+        else if (carryAmt > 0.5) div.classList.add('rollover');
         if (spent > expectedLimit + 0.5) div.classList.add('over');
         else if (iso <= todayISO && spent > 0) div.classList.add('under');
 
-        div.innerHTML = '<div class="cal-date">' + formatShortDate(iso) + '</div>' +
+        const rollBadge = carryAmt > 0.5 ? '<div class="cal-roll">+' + fmt(carryAmt) + ' مرحل</div>' : '';
+
+        div.innerHTML = '<div class="cal-date">' + (iso === todayISO ? 'اليوم ' + formatShortDate(iso) : formatShortDate(iso)) + '</div>' +
           '<div class="cal-spent">' + (spent > 0 ? fmt(spent) : '-') + '</div>' +
-          '<div class="cal-limit">حد ' + fmt(expectedLimit) + '</div>';
+          '<div class="cal-limit">حد ' + fmt(expectedLimit) + '</div>' +
+          rollBadge;
+
         div.onclick = function() {
           selectedDateISO = iso;
           document.getElementById('tx-date').value = iso;
@@ -862,6 +935,13 @@
         };
         strip.appendChild(div);
       });
+
+      if (!hasInitialScrolled && todayEl) {
+        hasInitialScrolled = true;
+        setTimeout(function() {
+          todayEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }, 50);
+      }
     }
 
     function handleAddTx(e) {
@@ -926,6 +1006,7 @@
     function openModal(id) {
       if (id === 'settings-modal') {
         document.getElementById('set-budget').value = state.budget;
+        document.getElementById('set-start-date').value = state.startDate;
         document.getElementById('set-end-date').value = state.endDate;
       }
       if (id === 'auto-modal') {
@@ -945,8 +1026,10 @@
 
     function saveSettings() {
       const b = parseFloat(document.getElementById('set-budget').value);
+      const start = document.getElementById('set-start-date').value;
       const end = document.getElementById('set-end-date').value;
       if (b > 0) state.budget = b;
+      if (start) state.startDate = start;
       if (end && end >= state.startDate) {
         state.endDate = end;
         state.customEnd = true;
@@ -973,12 +1056,13 @@
     }
 
     function resetAllData() {
-      if (confirm('متأكد تبي تمسح كل العمليات وتبدأ شهر جديد؟')) {
+      if (confirm('متأكد تبي تمسح كل العمليات وتبدأ من اليوم؟')) {
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        state = defaultState(state.budget);
+        state = defaultState(state.budget, true);
+        selectedDateISO = todayISO;
         saveState();
         closeModal('settings-modal');
-        showToast('تم تصفير البيانات');
+        showToast('تم تصفير البيانات والبدء من اليوم');
         render();
       }
     }
