@@ -495,17 +495,36 @@
     const todayISO = toLocalISO(todayObj);
     let memoryFallback = null;
 
-    function defaultState(budgetVal, startFromToday) {
+    function getDatesBetween(startISO, endISO) {
+      const list = [];
+      const s = startISO.split('-').map(Number);
+      const e = endISO.split('-').map(Number);
+      let cur = new Date(s[0], s[1] - 1, s[2]);
+      const end = new Date(e[0], e[1] - 1, e[2]);
+      while (cur <= end) {
+        list.push(toLocalISO(cur));
+        cur.setDate(cur.getDate() + 1);
+      }
+      return list;
+    }
+
+    function defaultState(budgetVal, startFromToday, mode, dailyVal) {
       const s = startFromToday ? todayObj : new Date(todayObj.getFullYear(), todayObj.getMonth(), 1);
       const e = new Date(todayObj.getFullYear(), todayObj.getMonth() + 1, 0);
+      const sISO = toLocalISO(s);
+      const eISO = toLocalISO(e);
+      const days = Math.max(1, getDatesBetween(sISO, eISO).length);
+      const finalMode = mode || 'daily';
+      const finalDaily = dailyVal || 100;
+      const finalBudget = finalMode === 'daily' ? (finalDaily * days) : (budgetVal || 3000);
       return {
-        budgetMode: 'daily', // 'daily' = fixed daily limit chosen by user, 'total' = total divided by days
-        fixedDailyLimit: 100,
-        budget: budgetVal || 3000,
-        startDate: toLocalISO(s),
-        endDate: toLocalISO(e),
+        budgetMode: finalMode,
+        fixedDailyLimit: finalDaily,
+        budget: finalBudget,
+        startDate: sISO,
+        endDate: eISO,
         customEnd: false,
-        manualPlans: {}, // ONLY populated when user explicitly clicks "تثبيت"
+        manualPlans: {},
         transactions: []
       };
     }
@@ -519,23 +538,19 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (todayISO > parsed.endDate && !parsed.customEnd) {
-            const fresh = defaultState(parsed.budget, false);
-            if (parsed.budgetMode) fresh.budgetMode = parsed.budgetMode;
-            if (parsed.fixedDailyLimit) fresh.fixedDailyLimit = parsed.fixedDailyLimit;
-            return fresh;
+            return defaultState(parsed.budget, false, parsed.budgetMode, parsed.fixedDailyLimit);
           }
-          // Clean out any old automatic recovery objects so zero phantom deductions happen
           delete parsed.recoveryPlan;
           delete parsed.overspendPlans;
           delete parsed.defaultRecoveryDays;
-          if (!parsed.budgetMode) parsed.budgetMode = 'total';
+          if (!parsed.budgetMode) parsed.budgetMode = 'daily';
           if (!parsed.fixedDailyLimit) parsed.fixedDailyLimit = 100;
           if (!parsed.manualPlans) parsed.manualPlans = {};
           if (!parsed.transactions) parsed.transactions = [];
           return parsed;
         }
       } catch (e) {}
-      return memoryFallback || defaultState(3000, false);
+      return memoryFallback || defaultState(3000, false, 'daily', 100);
     }
 
     function saveState() {
@@ -654,21 +669,8 @@
         date: selectedDateISO
       });
       saveState();
-      showToast(type === 'expense' ? 'تم خصم ' + fmt(amount) : 'تم إضافة +' + fmt(amount), id);
+      showToast(type === 'expense' ? 'تم خصم ' + fmt(amount) : 'تم إضافة +' + fmt(amount) + ' لحد ' + formatShortDate(selectedDateISO), id);
       render();
-    }
-
-    function getDatesBetween(startISO, endISO) {
-      const list = [];
-      const s = startISO.split('-').map(Number);
-      const e = endISO.split('-').map(Number);
-      let cur = new Date(s[0], s[1] - 1, s[2]);
-      const end = new Date(e[0], e[1] - 1, e[2]);
-      while (cur <= end) {
-        list.push(toLocalISO(cur));
-        cur.setDate(cur.getDate() + 1);
-      }
-      return list;
     }
 
     function calculateMetrics() {
@@ -686,18 +688,22 @@
         : (Number(state.budget) || 3000);
 
       const baseDailyArr = new Array(totalDays).fill(initialDaily);
+      const adjArr = new Array(totalDays).fill(0);
+      const netAdjArr = new Array(totalDays).fill(0);
       const dailySpentMap = {};
+      const dailyIncomeMap = {};
       let extraIncome = 0, totalSpent = 0, spentToday = 0;
 
       state.transactions.forEach(function(tx) {
         if (tx.date >= state.startDate && tx.date <= state.endDate) {
           if (tx.type === 'income') {
             extraIncome += tx.amount;
-            const startIdx = dayIndexMap[tx.date] !== undefined ? dayIndexMap[tx.date] : 0;
-            const remSpan = Math.max(1, totalDays - startIdx);
-            const addPerDay = tx.amount / remSpan;
-            for (let k = startIdx; k < totalDays; k++) {
-              baseDailyArr[k] += addPerDay;
+            dailyIncomeMap[tx.date] = (dailyIncomeMap[tx.date] || 0) + tx.amount;
+            const dIdx = dayIndexMap[tx.date];
+            if (dIdx !== undefined) {
+              // Add 100% of added income to THAT day's limit only (not divided across all days)
+              adjArr[dIdx] += tx.amount;
+              netAdjArr[dIdx] += tx.amount;
             }
           } else {
             totalSpent += tx.amount;
@@ -716,12 +722,6 @@
       const futureDaysOnly = allDays.filter(function(d) { return d > todayISO; });
       const daysLeftAfterToday = futureDaysOnly.length;
 
-      // Rules:
-      // 1. Underspend (spent < limit): 100% of unspent surplus rolls over to tomorrow ONLY (never spreads across all days).
-      // 2. Overspend (spent > limit): ZERO automatic deduction from tomorrow or any future day!
-      //    Deduction ONLY happens if the user explicitly pinned a plan in state.manualPlans[iso].
-      const adjArr = new Array(totalDays).fill(0);
-      const netAdjArr = new Array(totalDays).fill(0);
       const dayLimits = {};
       const dayBaseLimits = {};
       const dayNetAdj = {};
@@ -747,13 +747,11 @@
           const diff = rawLimit - spent;
 
           if (diff > 0.0001) {
-            // Unspent surplus rolls over to next day only
             if (idx + 1 < totalDays) {
               adjArr[idx + 1] += diff;
               netAdjArr[idx + 1] += diff;
             }
           } else if (diff < -0.0001) {
-            // Only apply deduction if user explicitly pinned a manual plan for this date
             const pinnedChoice = state.manualPlans[iso];
             if (pinnedChoice !== undefined) {
               const deficit = -diff;
@@ -776,6 +774,7 @@
       const todayTargetLimit = dayLimits[todayISO] !== undefined ? dayLimits[todayISO] : baseDailyLimit;
       const todayNormalDaily = dayBaseLimits[todayISO] !== undefined ? dayBaseLimits[todayISO] : baseDailyLimit;
       const todayNetAdj = dayNetAdj[todayISO] || 0;
+      const todayIncome = dailyIncomeMap[todayISO] || 0;
       const todayDiff = spentToday - todayTargetLimit;
 
       const tomorrowISO = futureDaysOnly.length > 0 ? futureDaysOnly[0] : null;
@@ -798,6 +797,7 @@
         remainingBudget: remainingBudget,
         baseDailyLimit: baseDailyLimit,
         spentToday: spentToday,
+        todayIncome: todayIncome,
         todayTargetLimit: todayTargetLimit,
         todayNormalDaily: todayNormalDaily,
         todayNetAdj: todayNetAdj,
@@ -810,6 +810,7 @@
         daysLeftAfterToday: daysLeftAfterToday,
         futureDaysOnly: futureDaysOnly,
         dailySpentMap: dailySpentMap,
+        dailyIncomeMap: dailyIncomeMap,
         dayLimits: dayLimits,
         dayBaseLimits: dayBaseLimits,
         dayNetAdj: dayNetAdj
@@ -832,7 +833,6 @@
       previewChoice = choice;
       const m = calculateMetrics();
       const inspectISO = getInspectISO(m);
-      // If a plan is already pinned for this day, update it live when switching pills
       if (inspectISO && state.manualPlans[inspectISO] !== undefined) {
         state.manualPlans[inspectISO] = choice;
         saveState();
@@ -873,6 +873,7 @@
       const activeSpent = m.dailySpentMap[selectedDateISO] || 0;
       const activeLimit = m.dayLimits[selectedDateISO] !== undefined ? m.dayLimits[selectedDateISO] : m.todayTargetLimit;
       const activeNetAdj = m.dayNetAdj[selectedDateISO] || 0;
+      const activeInc = m.dailyIncomeMap[selectedDateISO] || 0;
 
       document.getElementById('stat-spent-label').textContent = isViewingToday ? 'صرفت اليوم' : 'صرف ' + formatShortDate(selectedDateISO);
       document.getElementById('stat-limit-label').textContent = isViewingToday ? 'حدك اليوم' : 'حد ' + formatShortDate(selectedDateISO);
@@ -883,7 +884,7 @@
       if (activeNetAdj > 0.5) {
         todayCarrySub.style.display = 'block';
         todayCarrySub.className = 'sub';
-        todayCarrySub.textContent = '+' + fmt(activeNetAdj) + ' مرحّل';
+        todayCarrySub.textContent = '+' + fmt(activeNetAdj) + (activeInc > 0 ? ' إضافي' : ' مرحّل');
       } else if (activeNetAdj < -0.5) {
         todayCarrySub.style.display = 'block';
         todayCarrySub.className = 'sub neg';
@@ -930,7 +931,7 @@
         badge.textContent = 'تجاوزت حد اليوم بـ ' + fmt(m.todayDiff);
       } else if (m.todayNetAdj > 0.5) {
         badge.className = 'badge green';
-        badge.textContent = 'مرحل لك اليوم +' + fmt(m.todayNetAdj) + ' 👌';
+        badge.textContent = 'مضاف لك اليوم +' + fmt(m.todayNetAdj) + ' 👌';
       } else if (m.todayNetAdj < -0.5) {
         badge.className = 'badge amber';
         badge.textContent = 'مخصوم اليوم -' + fmt(Math.abs(m.todayNetAdj)) + ' تعويض';
@@ -1017,7 +1018,7 @@
         title.textContent = '💡 خطتك اليومية جاهزة';
         if (m.daysLeftAfterToday > 0) {
           if (m.todayNetAdj > 0.5) {
-            desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (منها <b>' + fmt(m.todayNetAdj) + '</b> مرحّلة من أمس). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
+            desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (منها <b>' + fmt(m.todayNetAdj) + '</b> إضافي/مرحّل لليوم). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           } else if (m.todayNetAdj < -0.5) {
             desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (مخصوم منه <b>' + fmt(Math.abs(m.todayNetAdj)) + '</b> تعويض أنت ثبتّه). باقي الأيام ثابتة على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           } else {
@@ -1036,6 +1037,7 @@
 
       m.allDays.forEach(function(iso) {
         const spent = m.dailySpentMap[iso] || 0;
+        const inc = m.dailyIncomeMap[iso] || 0;
         const expectedLimit = m.dayLimits[iso] !== undefined ? m.dayLimits[iso] : m.baseDailyLimit;
         const netAdj = m.dayNetAdj[iso] || 0;
 
@@ -1054,7 +1056,7 @@
 
         let adjBadge = '';
         if (netAdj > 0.5) {
-          adjBadge = '<div class="cal-roll">+' + fmt(netAdj) + ' مرحل</div>';
+          adjBadge = '<div class="cal-roll">+' + fmt(netAdj) + (inc > 0 ? ' إضافي' : ' مرحل') + '</div>';
         } else if (netAdj < -0.5) {
           adjBadge = '<div class="cal-roll neg">-' + fmt(Math.abs(netAdj)) + ' تعويض</div>';
         }
@@ -1240,9 +1242,7 @@
         const keepDaily = state.fixedDailyLimit;
         const keepBudget = state.budget;
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        state = defaultState(keepBudget, true);
-        state.budgetMode = keepMode;
-        state.fixedDailyLimit = keepDaily;
+        state = defaultState(keepBudget, true, keepMode, keepDaily);
         selectedDateISO = todayISO;
         saveState();
         closeModal('settings-modal');
