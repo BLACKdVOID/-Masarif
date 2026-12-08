@@ -155,16 +155,21 @@
     .advisor-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
     .advisor-desc { font-size: 13px; color: #cbd5e1; }
     .recovery-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
-    .day-pills { display: flex; gap: 6px; margin: 8px 0 8px; flex-wrap: wrap; }
+    .day-pills { display: flex; gap: 6px; margin: 8px 0 10px; flex-wrap: wrap; }
     .pill {
       background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .pill.active { background: var(--amber); border-color: var(--amber); color: #1c1917; font-weight: 800; }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .plan-result {
-      font-size: 12.5px; background: rgba(11, 15, 25, 0.6); padding: 9px 10px;
-      border-radius: 10px; border-right: 3px solid var(--amber); color: #e2e8f0;
+      font-size: 12.5px; background: rgba(11, 15, 25, 0.6); padding: 10px;
+      border-radius: 10px; margin-bottom: 10px; border-right: 3px solid var(--amber);
     }
+    .btn-sm {
+      width: 100%; padding: 9px; border-radius: 10px; border: none;
+      background: var(--amber); color: #1c1917; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .btn-sm.applied { background: var(--green); color: #052e16; }
     .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .section-head h2 { font-size: 14px; font-weight: 800; }
     .cal-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
@@ -224,8 +229,22 @@
       background: var(--surface-2); border: none; color: var(--text);
       width: 30px; height: 30px; border-radius: 10px; font-size: 16px; cursor: pointer;
     }
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #0b0f19; padding: 5px; border-radius: 12px; border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .mode-opt {
+      padding: 9px 6px; border: none; border-radius: 9px; font-size: 12px; font-weight: 800;
+      background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .mode-opt.active { background: var(--primary); color: #fff; }
     .field-group { margin-bottom: 12px; }
     .field-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .hint-box {
+      font-size: 11.5px; color: #93c5fd; background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25); padding: 8px 10px; border-radius: 10px; margin-bottom: 12px;
+    }
     .code-box {
       background: #070a12; border: 1px solid var(--border); padding: 10px; border-radius: 10px;
       font-family: monospace; font-size: 12px; color: #60a5fa;
@@ -277,7 +296,7 @@
         </div>
         <div class="stat-box highlight" id="tomorrow-stat-box">
           <span class="label-sm" id="stat-next-label">حدك بكرة</span>
-          <span class="val" id="tomorrow-limit">200</span>
+          <span class="val" id="tomorrow-limit">100</span>
           <span class="sub" id="tomorrow-carry-sub" style="display:none;"></span>
         </div>
         <div class="stat-box">
@@ -320,15 +339,16 @@
       <div class="advisor-desc" id="advisor-desc">...</div>
 
       <div id="recovery-panel" class="recovery-box" style="display:none;">
-        <span class="label-sm" id="recovery-prompt-label">حدد من وين تنخصم الزيادة (باقي الشهر يبقى على <strong id="base-limit-inline">0</strong>/يوم):</span>
+        <span class="label-sm">لو تبي تعوّض الزيادة، اختر من وين تنخصم (ما بنسوي شي تلقائي إلا لو ضغطت تثبيت):</span>
         <div class="day-pills" id="recovery-pills">
-          <button type="button" class="pill" data-choice="1" onclick="setOverspendChoice(1)">اليوم الجاي فقط</button>
-          <button type="button" class="pill" data-choice="2" onclick="setOverspendChoice(2)">يومين (بكرة وبعده)</button>
-          <button type="button" class="pill" data-choice="3" onclick="setOverspendChoice(3)">3 أيام</button>
-          <button type="button" class="pill" data-choice="5" onclick="setOverspendChoice(5)">5 أيام</button>
-          <button type="button" class="pill" data-choice="all" onclick="setOverspendChoice('all')">باقي الشهر</button>
+          <button type="button" class="pill" data-choice="1" onclick="selectRecoveryChoice(1)">بكرة فقط</button>
+          <button type="button" class="pill active" data-choice="2" onclick="selectRecoveryChoice(2)">بكرة وبعده</button>
+          <button type="button" class="pill" data-choice="3" onclick="selectRecoveryChoice(3)">3 أيام</button>
+          <button type="button" class="pill" data-choice="5" onclick="selectRecoveryChoice(5)">5 أيام</button>
+          <button type="button" class="pill" data-choice="all" onclick="selectRecoveryChoice('all')">باقي الشهر</button>
         </div>
         <div class="plan-result" id="plan-result"></div>
+        <button type="button" id="apply-plan-btn" class="btn-sm" onclick="toggleManualPlan()">تثبيت خصم التعويض على التقويم</button>
       </div>
     </div>
 
@@ -379,27 +399,36 @@
         <h3>⚙️ إعدادات الميزانية</h3>
         <button type="button" class="close-btn" onclick="closeModal('settings-modal')">×</button>
       </div>
+
       <div class="field-group">
-        <label>الميزانية الأساسية للفترة</label>
-        <input type="number" id="set-budget" step="any" min="1" />
+        <label>طريقة تحديد الحد اليومي</label>
+        <div class="mode-switch">
+          <button type="button" id="mode-daily-btn" class="mode-opt active" onclick="setSettingsMode('daily')">حد يومي ثابت (أنا أحدده)</button>
+          <button type="button" id="mode-total-btn" class="mode-opt" onclick="setSettingsMode('total')">ميزانية إجمالية تتقسم</button>
+        </div>
+      </div>
+
+      <div class="field-group" id="daily-limit-group">
+        <label>الحد اليومي الثابت لكل يوم (مثلاً 100)</label>
+        <input type="number" id="set-daily-limit" step="any" min="1" oninput="updateSettingsPreview()" />
+      </div>
+
+      <div class="field-group" id="total-budget-group" style="display:none;">
+        <label>الميزانية الإجمالية للفترة</label>
+        <input type="number" id="set-budget" step="any" min="1" oninput="updateSettingsPreview()" />
+      </div>
+
+      <div class="field-group">
+        <label>تاريخ بداية الفترة</label>
+        <input type="date" id="set-start-date" onchange="updateSettingsPreview()" />
       </div>
       <div class="field-group">
-        <label>تاريخ بداية الميزانية</label>
-        <input type="date" id="set-start-date" />
+        <label>تاريخ نهاية الفترة</label>
+        <input type="date" id="set-end-date" onchange="updateSettingsPreview()" />
       </div>
-      <div class="field-group">
-        <label>تاريخ نهاية الميزانية</label>
-        <input type="date" id="set-end-date" />
-      </div>
-      <div class="field-group">
-        <label>عند تجاوز الحد، اخصم الزيادة تلقائياً من:</label>
-        <select id="set-default-recovery">
-          <option value="1">اليوم الجاي فقط (1 يوم)</option>
-          <option value="2">يومين (اليوم الجاي واللي بعده)</option>
-          <option value="3">3 أيام قادمة</option>
-          <option value="5">5 أيام قادمة</option>
-        </select>
-      </div>
+
+      <div class="hint-box" id="settings-preview-box">...</div>
+
       <button type="button" class="submit-btn" onclick="saveSettings()">حفظ التعديلات</button>
       <div style="display:flex; gap:8px; margin-top:12px;">
         <button type="button" class="icon-btn" style="flex:1; justify-content:center;" onclick="exportBackup()">📤 نسخ احتياطي</button>
@@ -461,7 +490,7 @@
       return Number(parts[2]) + ' ' + MONTHS_EN[Number(parts[1]) - 1];
     }
 
-    const STORAGE_KEY = 'masarif_smart_v5';
+    const STORAGE_KEY = 'masarif_smart_v7';
     const todayObj = getTodayDate();
     const todayISO = toLocalISO(todayObj);
     let memoryFallback = null;
@@ -470,12 +499,13 @@
       const s = startFromToday ? todayObj : new Date(todayObj.getFullYear(), todayObj.getMonth(), 1);
       const e = new Date(todayObj.getFullYear(), todayObj.getMonth() + 1, 0);
       return {
+        budgetMode: 'daily', // 'daily' = fixed daily limit chosen by user, 'total' = total divided by days
+        fixedDailyLimit: 100,
         budget: budgetVal || 3000,
         startDate: toLocalISO(s),
         endDate: toLocalISO(e),
         customEnd: false,
-        defaultRecoveryDays: 1,
-        overspendPlans: {},
+        manualPlans: {}, // ONLY populated when user explicitly clicks "تثبيت"
         transactions: []
       };
     }
@@ -483,22 +513,25 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('masarif_smart_v5') ||
           localStorage.getItem('masarif_smart_v4') ||
-          localStorage.getItem('masarif_smart_v3') ||
-          localStorage.getItem('masarif_smart_v2');
+          localStorage.getItem('masarif_smart_v3');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (todayISO > parsed.endDate && !parsed.customEnd) {
-            return defaultState(parsed.budget, false);
+            const fresh = defaultState(parsed.budget, false);
+            if (parsed.budgetMode) fresh.budgetMode = parsed.budgetMode;
+            if (parsed.fixedDailyLimit) fresh.fixedDailyLimit = parsed.fixedDailyLimit;
+            return fresh;
           }
-          if (!parsed.defaultRecoveryDays) parsed.defaultRecoveryDays = 1;
-          if (!parsed.overspendPlans) parsed.overspendPlans = {};
-          if (parsed.recoveryPlan && parsed.recoveryPlan.createdDate && parsed.recoveryPlan.days) {
-            if (!parsed.overspendPlans[parsed.recoveryPlan.createdDate]) {
-              parsed.overspendPlans[parsed.recoveryPlan.createdDate] = parsed.recoveryPlan.days;
-            }
-            delete parsed.recoveryPlan;
-          }
+          // Clean out any old automatic recovery objects so zero phantom deductions happen
+          delete parsed.recoveryPlan;
+          delete parsed.overspendPlans;
+          delete parsed.defaultRecoveryDays;
+          if (!parsed.budgetMode) parsed.budgetMode = 'total';
+          if (!parsed.fixedDailyLimit) parsed.fixedDailyLimit = 100;
+          if (!parsed.manualPlans) parsed.manualPlans = {};
+          if (!parsed.transactions) parsed.transactions = [];
           return parsed;
         }
       } catch (e) {}
@@ -514,10 +547,12 @@
 
     let state = loadState();
     let selectedDateISO = todayISO;
+    let previewChoice = 2;
     let showAllTx = false;
     let lastAddedTxId = null;
     let toastTimer = null;
     let hasInitialScrolled = false;
+    let modalMode = state.budgetMode || 'daily';
 
     function showToast(msg, undoTxId) {
       const el = document.getElementById('toast');
@@ -642,7 +677,15 @@
       const dayIndexMap = {};
       allDays.forEach(function(iso, idx) { dayIndexMap[iso] = idx; });
 
-      const baseDailyArr = new Array(totalDays).fill(state.budget / totalDays);
+      const initialDaily = state.budgetMode === 'daily'
+        ? (Number(state.fixedDailyLimit) || 100)
+        : ((Number(state.budget) || 3000) / totalDays);
+
+      const initialPool = state.budgetMode === 'daily'
+        ? initialDaily * totalDays
+        : (Number(state.budget) || 3000);
+
+      const baseDailyArr = new Array(totalDays).fill(initialDaily);
       const dailySpentMap = {};
       let extraIncome = 0, totalSpent = 0, spentToday = 0;
 
@@ -664,25 +707,24 @@
         }
       });
 
-      const effectiveBudget = state.budget + extraIncome;
+      const effectiveBudget = initialPool + extraIncome;
       const remainingBudget = effectiveBudget - totalSpent;
-      const baseDailyLimit = effectiveBudget / totalDays;
+      const baseDailyLimit = initialDaily;
 
       const futureAndTodayDays = allDays.filter(function(d) { return d >= todayISO; });
       const daysLeftInclToday = Math.max(1, futureAndTodayDays.length);
       const futureDaysOnly = allDays.filter(function(d) { return d > todayISO; });
       const daysLeftAfterToday = futureDaysOnly.length;
 
-      // Sequential simulation:
-      // 1) Surplus (spent < limit) rolls over 100% to the next day ONLY.
-      // 2) Overspend (spent > limit) deducts ONLY from the chosen next N days (default: next 1 day),
-      //    spilling into the day after only if a day's limit hits 0, leaving all other days untouched!
+      // Rules:
+      // 1. Underspend (spent < limit): 100% of unspent surplus rolls over to tomorrow ONLY (never spreads across all days).
+      // 2. Overspend (spent > limit): ZERO automatic deduction from tomorrow or any future day!
+      //    Deduction ONLY happens if the user explicitly pinned a plan in state.manualPlans[iso].
       const adjArr = new Array(totalDays).fill(0);
       const netAdjArr = new Array(totalDays).fill(0);
       const dayLimits = {};
       const dayBaseLimits = {};
       const dayNetAdj = {};
-      const dayRecoverySource = {};
 
       for (let idx = 0; idx < totalDays; idx++) {
         const iso = allDays[idx];
@@ -693,7 +735,6 @@
           if (idx + 1 < totalDays) {
             adjArr[idx + 1] += rawLimit;
             netAdjArr[idx + 1] += rawLimit;
-            if (dayRecoverySource[iso]) dayRecoverySource[allDays[idx + 1]] = dayRecoverySource[iso];
           }
           rawLimit = 0;
         }
@@ -706,23 +747,26 @@
           const diff = rawLimit - spent;
 
           if (diff > 0.0001) {
+            // Unspent surplus rolls over to next day only
             if (idx + 1 < totalDays) {
               adjArr[idx + 1] += diff;
               netAdjArr[idx + 1] += diff;
             }
           } else if (diff < -0.0001) {
-            const deficit = -diff;
-            const remAfter = totalDays - 1 - idx;
-            if (remAfter > 0) {
-              const choice = state.overspendPlans[iso] !== undefined
-                ? state.overspendPlans[iso]
-                : (state.defaultRecoveryDays || 1);
-              const nDays = choice === 'all' ? remAfter : Math.max(1, Math.min(Number(choice), remAfter));
-              const perDay = deficit / nDays;
-              for (let k = 1; k <= nDays; k++) {
-                adjArr[idx + k] -= perDay;
-                netAdjArr[idx + k] -= perDay;
-                dayRecoverySource[allDays[idx + k]] = iso;
+            // Only apply deduction if user explicitly pinned a manual plan for this date
+            const pinnedChoice = state.manualPlans[iso];
+            if (pinnedChoice !== undefined) {
+              const deficit = -diff;
+              const remAfter = totalDays - 1 - idx;
+              if (remAfter > 0) {
+                const nDays = pinnedChoice === 'all'
+                  ? remAfter
+                  : Math.max(1, Math.min(Number(pinnedChoice), remAfter));
+                const perDay = deficit / nDays;
+                for (let k = 1; k <= nDays; k++) {
+                  adjArr[idx + k] -= perDay;
+                  netAdjArr[idx + k] -= perDay;
+                }
               }
             }
           }
@@ -738,7 +782,6 @@
       const tomorrowLimit = tomorrowISO ? dayLimits[tomorrowISO] : 0;
       const tomorrowNetAdj = tomorrowISO ? (dayNetAdj[tomorrowISO] || 0) : 0;
 
-      // Steady future limit: first future day not affected by immediate carryover/recovery
       let steadyFutureLimit = tomorrowLimit;
       for (let f = 0; f < futureDaysOnly.length; f++) {
         const fIso = futureDaysOnly[f];
@@ -769,21 +812,11 @@
         dailySpentMap: dailySpentMap,
         dayLimits: dayLimits,
         dayBaseLimits: dayBaseLimits,
-        dayNetAdj: dayNetAdj,
-        dayRecoverySource: dayRecoverySource
+        dayNetAdj: dayNetAdj
       };
     }
 
-    function setOverspendChoice(choice) {
-      const targetISO = getInspectorTargetISO();
-      if (!targetISO) return;
-      state.overspendPlans[targetISO] = choice;
-      saveState();
-      render();
-    }
-
-    function getInspectorTargetISO() {
-      const m = calculateMetrics();
+    function getInspectISO(m) {
       const selSpent = m.dailySpentMap[selectedDateISO] || 0;
       const selLimit = m.dayLimits[selectedDateISO] !== undefined ? m.dayLimits[selectedDateISO] : m.todayTargetLimit;
       if (selectedDateISO <= todayISO && selSpent > selLimit + 0.5) {
@@ -793,6 +826,34 @@
         return todayISO;
       }
       return null;
+    }
+
+    function selectRecoveryChoice(choice) {
+      previewChoice = choice;
+      const m = calculateMetrics();
+      const inspectISO = getInspectISO(m);
+      // If a plan is already pinned for this day, update it live when switching pills
+      if (inspectISO && state.manualPlans[inspectISO] !== undefined) {
+        state.manualPlans[inspectISO] = choice;
+        saveState();
+      }
+      render();
+    }
+
+    function toggleManualPlan() {
+      const m = calculateMetrics();
+      const inspectISO = getInspectISO(m);
+      if (!inspectISO) return;
+
+      if (state.manualPlans[inspectISO] !== undefined) {
+        delete state.manualPlans[inspectISO];
+        showToast('تم إلغاء خصم التعويض ورجعت الأيام لحدها الطبيعي');
+      } else {
+        state.manualPlans[inspectISO] = previewChoice;
+        showToast('✅ تم تثبيت خصم التعويض على التقويم');
+      }
+      saveState();
+      render();
     }
 
     function render() {
@@ -889,13 +950,7 @@
       const desc = document.getElementById('advisor-desc');
       const panel = document.getElementById('recovery-panel');
 
-      // Check if selectedDateISO (if past/today) or todayISO has an overspend
-      const selSpent = m.dailySpentMap[selectedDateISO] || 0;
-      const selLimit = m.dayLimits[selectedDateISO] !== undefined ? m.dayLimits[selectedDateISO] : m.todayTargetLimit;
-      const inspectISO = (selectedDateISO <= todayISO && selSpent > selLimit + 0.5)
-        ? selectedDateISO
-        : (m.todayDiff > 0.5 ? todayISO : null);
-
+      const inspectISO = getInspectISO(m);
       const inspectIdx = inspectISO ? m.allDays.indexOf(inspectISO) : -1;
       const remAfterInspect = inspectIdx !== -1 ? (m.allDays.length - 1 - inspectIdx) : 0;
 
@@ -904,18 +959,16 @@
         const insLimit = m.dayLimits[inspectISO] || 0;
         const insDeficit = insSpent - insLimit;
         const insBase = m.dayBaseLimits[inspectISO] || m.baseDailyLimit;
-        const activeChoice = state.overspendPlans[inspectISO] !== undefined
-          ? state.overspendPlans[inspectISO]
-          : (state.defaultRecoveryDays || 1);
+        const pinnedChoice = state.manualPlans[inspectISO];
+        const activeChoice = pinnedChoice !== undefined ? pinnedChoice : previewChoice;
 
         card.className = 'card advisor danger';
         title.textContent = (inspectISO === todayISO)
           ? '⚠️ تجاوزت حدك اليوم بـ ' + fmt(insDeficit)
           : '⚠️ تجاوزت الحد يوم ' + formatShortDate(inspectISO) + ' بـ ' + fmt(insDeficit);
 
-        desc.innerHTML = 'ما خصمنا شي من باقي الشهر — الزيادة انخصمت تلقائياً من <b>الأيام الجاية مباشرة</b> وتقدر تغير عدد الأيام من هنا:';
+        desc.innerHTML = 'حد هذا اليوم كان <b>' + fmt(insLimit) + '</b> وصرفت <b>' + fmt(insSpent) + '</b>. باقي الأيام ما تغيرت وبقيت على حدها الطبيعي (<b>' + fmt(insBase) + '</b>/يوم).';
         panel.style.display = 'block';
-        document.getElementById('base-limit-inline').textContent = fmt(insBase);
 
         document.querySelectorAll('#recovery-pills .pill').forEach(function(btn) {
           const ch = btn.dataset.choice;
@@ -932,19 +985,23 @@
 
         if (activeChoice === 'all') {
           const perAll = Math.max(0, insBase - (insDeficit / remAfterInspect));
-          planRes.innerHTML = '📌 موزعة على كل باقي الفترة (' + remAfterInspect + ' يوم): يصير حد كل يوم <b>' + fmt(perAll) + '</b>.';
+          planRes.innerHTML = '📌 لو وزعتها على باقي الشهر (' + remAfterInspect + ' يوم): يصير حد كل يوم <b>' + fmt(perAll) + '</b> بدل <b>' + fmt(insBase) + '</b>.';
         } else {
           const nDays = Math.min(Number(activeChoice), remAfterInspect);
-          const affectedDates = futureAfterInspect.slice(0, nDays);
-          const affectedText = affectedDates.map(function(dIso) {
-            return formatShortDate(dIso) + ' (<b>' + fmt(m.dayLimits[dIso]) + '</b>)';
-          }).join(' • ');
+          const perDayDeduct = insDeficit / nDays;
+          const newCap = Math.max(0, insBase - perDayDeduct);
+          const recDates = futureAfterInspect.slice(0, nDays).map(formatShortDate).join(' و ');
           const returnISO = futureAfterInspect[nDays];
           const returnText = returnISO
-            ? 'ومن <b>' + formatShortDate(returnISO) + '</b> يرجع حدك الطبيعي <b>' + fmt(m.dayBaseLimits[returnISO]) + '</b>.'
+            ? 'وبعدها من <b>' + formatShortDate(returnISO) + '</b> يرجع حدك الطبيعي <b>' + fmt(insBase) + '</b>.'
             : 'حتى نهاية الفترة.';
-          planRes.innerHTML = '📌 الخصم مطبّق على: ' + affectedText + '. ' + returnText;
+          planRes.innerHTML = '📌 لو خصمتها من (' + recDates + '): يصير حدهم <b>' + fmt(newCap) + '</b>/يوم (ينخصم <b>' + fmt(perDayDeduct) + '</b> كل يوم). ' + returnText;
         }
+
+        const applyBtn = document.getElementById('apply-plan-btn');
+        const isApplied = pinnedChoice !== undefined;
+        applyBtn.textContent = isApplied ? '✅ الخصم مثبت على التقويم (اضغط للإلغاء)' : 'تثبيت خصم التعويض على التقويم';
+        applyBtn.classList.toggle('applied', isApplied);
       } else if (m.spentToday > 0 && m.todayDiff <= 0) {
         card.className = 'card advisor good';
         panel.style.display = 'none';
@@ -962,7 +1019,7 @@
           if (m.todayNetAdj > 0.5) {
             desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (منها <b>' + fmt(m.todayNetAdj) + '</b> مرحّلة من أمس). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           } else if (m.todayNetAdj < -0.5) {
-            desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (مخصوم منه <b>' + fmt(Math.abs(m.todayNetAdj)) + '</b> تعويض لتجاوز سابق). باقي الأيام ثابتة على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
+            desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (مخصوم منه <b>' + fmt(Math.abs(m.todayNetAdj)) + '</b> تعويض أنت ثبتّه). باقي الأيام ثابتة على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           } else {
             desc.innerHTML = 'تقدر تصرف اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>. لو ما صرفت شي اليوم، بتنضاف بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           }
@@ -1083,12 +1140,37 @@
       }).join('');
     }
 
+    function setSettingsMode(mode) {
+      modalMode = mode;
+      document.getElementById('mode-daily-btn').classList.toggle('active', mode === 'daily');
+      document.getElementById('mode-total-btn').classList.toggle('active', mode === 'total');
+      document.getElementById('daily-limit-group').style.display = mode === 'daily' ? 'block' : 'none';
+      document.getElementById('total-budget-group').style.display = mode === 'total' ? 'block' : 'none';
+      updateSettingsPreview();
+    }
+
+    function updateSettingsPreview() {
+      const start = document.getElementById('set-start-date').value || state.startDate;
+      const end = document.getElementById('set-end-date').value || state.endDate;
+      const daysCount = Math.max(1, getDatesBetween(start, end).length);
+      const box = document.getElementById('settings-preview-box');
+
+      if (modalMode === 'daily') {
+        const dVal = parseFloat(document.getElementById('set-daily-limit').value) || 0;
+        box.innerHTML = '📅 عدد الأيام: <b>' + daysCount + ' يوم</b> • إجمالي ميزانية الفترة: <b>' + fmt(dVal * daysCount) + '</b> (كل يوم يبدأ بحد ثابت <b>' + fmt(dVal) + '</b>).';
+      } else {
+        const tVal = parseFloat(document.getElementById('set-budget').value) || 0;
+        box.innerHTML = '📅 عدد الأيام: <b>' + daysCount + ' يوم</b> • الحد اليومي المحسوب: <b>' + fmt(tVal / daysCount) + '</b> لكل يوم.';
+      }
+    }
+
     function openModal(id) {
       if (id === 'settings-modal') {
-        document.getElementById('set-budget').value = state.budget;
+        document.getElementById('set-daily-limit').value = state.fixedDailyLimit || 100;
+        document.getElementById('set-budget').value = state.budget || 3000;
         document.getElementById('set-start-date').value = state.startDate;
         document.getElementById('set-end-date').value = state.endDate;
-        document.getElementById('set-default-recovery').value = String(state.defaultRecoveryDays || 1);
+        setSettingsMode(state.budgetMode || 'daily');
       }
       if (id === 'auto-modal') {
         const baseUrl = window.location.href.split('?')[0];
@@ -1106,17 +1188,31 @@
     }
 
     function saveSettings() {
-      const b = parseFloat(document.getElementById('set-budget').value);
       const start = document.getElementById('set-start-date').value;
       const end = document.getElementById('set-end-date').value;
-      const defRec = Number(document.getElementById('set-default-recovery').value) || 1;
-      if (b > 0) state.budget = b;
       if (start) state.startDate = start;
       if (end && end >= state.startDate) {
         state.endDate = end;
         state.customEnd = true;
       }
-      state.defaultRecoveryDays = defRec;
+
+      const daysCount = Math.max(1, getDatesBetween(state.startDate, state.endDate).length);
+      state.budgetMode = modalMode;
+
+      if (modalMode === 'daily') {
+        const dVal = parseFloat(document.getElementById('set-daily-limit').value);
+        if (dVal > 0) {
+          state.fixedDailyLimit = dVal;
+          state.budget = dVal * daysCount;
+        }
+      } else {
+        const b = parseFloat(document.getElementById('set-budget').value);
+        if (b > 0) {
+          state.budget = b;
+          state.fixedDailyLimit = Number((b / daysCount).toFixed(1));
+        }
+      }
+
       saveState();
       closeModal('settings-modal');
       showToast('تم حفظ إعدادات الميزانية');
@@ -1140,8 +1236,13 @@
 
     function resetAllData() {
       if (confirm('متأكد تبي تمسح كل العمليات وتبدأ من اليوم؟')) {
+        const keepMode = state.budgetMode;
+        const keepDaily = state.fixedDailyLimit;
+        const keepBudget = state.budget;
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        state = defaultState(state.budget, true);
+        state = defaultState(keepBudget, true);
+        state.budgetMode = keepMode;
+        state.fixedDailyLimit = keepDaily;
         selectedDateISO = todayISO;
         saveState();
         closeModal('settings-modal');
