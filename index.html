@@ -21,6 +21,8 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --primary: #3b82f6;
+      --cyan: #06b6d4;
+      --cyan-bg: rgba(6, 182, 212, 0.15);
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.14);
       --red: #ef4444;
@@ -105,6 +107,7 @@
     .badge.red { background: var(--red-bg); color: var(--red); }
     .badge.amber { background: var(--amber-bg); color: var(--amber); }
     .badge.blue { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+    .badge.cyan { background: var(--cyan-bg); color: #22d3ee; }
     .progress-wrap {
       background: var(--surface-2); height: 8px; border-radius: 999px;
       overflow: hidden; margin: 12px 0;
@@ -140,15 +143,53 @@
       background: #0b0f19; border: 1px solid var(--border); color: var(--text);
       border-radius: 12px; padding: 0 8px; min-width: 0;
     }
-    .action-btns-row { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+    .action-btns-row { display: grid; grid-template-columns: 1.35fr 1.25fr 0.95fr; gap: 6px; }
     .quick-deduct-submit {
       height: 44px; border: none; border-radius: 12px; background: var(--red);
-      color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
+      color: #fff; font-weight: 800; font-size: 13.5px; cursor: pointer;
+    }
+    .quick-deduct-submit:active, .quick-save-submit:active, .quick-income-submit:active { transform: scale(0.96); }
+    .quick-save-submit {
+      height: 44px; border: 1px solid rgba(6, 182, 212, 0.45); border-radius: 12px;
+      background: var(--cyan-bg); color: #22d3ee; font-weight: 800; font-size: 13.5px; cursor: pointer;
     }
     .quick-income-submit {
       height: 44px; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px;
       background: var(--green-bg); color: var(--green); font-weight: 800; font-size: 13px; cursor: pointer;
     }
+    /* Savings Stash Card */
+    .savings-card {
+      border-color: rgba(6, 182, 212, 0.42);
+      background: linear-gradient(180deg, rgba(6, 182, 212, 0.08), var(--surface));
+    }
+    .savings-top {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+    }
+    .savings-amount {
+      font-size: 22px; font-weight: 900; color: #22d3ee; font-variant-numeric: tabular-nums;
+    }
+    .savings-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
+    }
+    .sav-btn {
+      padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .sav-btn:active { transform: scale(0.96); }
+    .sav-btn.return {
+      background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7;
+    }
+    .sav-btn.withdraw {
+      background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d;
+    }
+    .sav-sub-actions {
+      display: flex; gap: 6px; margin-top: 6px;
+    }
+    .sav-mini-btn {
+      flex: 1; padding: 6px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      background: rgba(11, 15, 25, 0.55); border: 1px solid var(--border); color: var(--muted);
+    }
+    .sav-mini-btn:active { transform: scale(0.97); }
     .advisor { border-color: rgba(245, 158, 11, 0.45); background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--surface)); }
     .advisor.danger { border-color: rgba(239, 68, 68, 0.5); background: linear-gradient(180deg, rgba(239, 68, 68, 0.1), var(--surface)); }
     .advisor.good { border-color: rgba(16, 185, 129, 0.4); background: linear-gradient(180deg, rgba(16, 185, 129, 0.07), var(--surface)); }
@@ -210,6 +251,9 @@
     .tx-amount { font-size: 14px; font-weight: 800; }
     .tx-amount.exp { color: var(--red); }
     .tx-amount.inc { color: var(--green); }
+    .tx-amount.sav { color: #22d3ee; }
+    .tx-amount.unsav { color: #6ee7b7; }
+    .tx-amount.wsav { color: var(--amber); }
     .del-btn {
       background: rgba(239, 68, 68, 0.15); color: var(--red); border: none;
       width: 26px; height: 26px; border-radius: 8px; font-weight: 800; cursor: pointer;
@@ -279,6 +323,7 @@
       <div class="balance-number" id="remaining-budget">3,000</div>
       <div class="balance-subrow">
         <span id="status-badge" class="badge green">ضمن الحد</span>
+        <span id="saved-pill-badge" class="badge cyan" style="display:none;">🏦 موفّر: 0</span>
         <button type="button" id="back-to-today-btn" class="badge blue" style="display:none; border:none; cursor:pointer;" onclick="selectToday()">↩ رجوع لليوم</button>
       </div>
       <div class="progress-wrap">
@@ -308,7 +353,7 @@
 
     <div class="card">
       <div class="section-head" style="margin-bottom:8px;">
-        <h2>⚡ خصم سريع</h2>
+        <h2>⚡ خصم وتوفير سريع</h2>
         <span class="label-sm" id="quick-target-date-label">اليوم</span>
       </div>
 
@@ -330,7 +375,30 @@
 
       <div class="action-btns-row">
         <button type="button" class="quick-deduct-submit" onclick="submitQuickCustom('expense')">خصم المبلغ</button>
-        <button type="button" class="quick-income-submit" onclick="submitQuickCustom('income')">+ إضافة دخل</button>
+        <button type="button" class="quick-save-submit" onclick="submitQuickCustom('save')">🏦 وفر المبلغ</button>
+        <button type="button" class="quick-income-submit" onclick="submitQuickCustom('income')">+ دخل</button>
+      </div>
+    </div>
+
+    <!-- حصالة التوفير (الموفّر) -->
+    <div class="card savings-card" id="savings-card">
+      <div class="savings-top">
+        <div>
+          <h2 style="font-size:14px; font-weight:800;">🏦 حصالة التوفير (الموفّر)</h2>
+          <span class="label-sm" id="savings-hint">المبلغ المحفوظ على جنب بعيد عن الصرف اليومي</span>
+        </div>
+        <div class="savings-amount" id="saved-total-display">0</div>
+      </div>
+
+      <div id="savings-controls" style="display:none;">
+        <div class="savings-actions">
+          <button type="button" class="sav-btn return" onclick="returnFromSavings(false)">↩ رجّع المبلغ لليوم</button>
+          <button type="button" class="sav-btn withdraw" onclick="withdrawFromSavings(false)">💸 شيل المبلغ من التوفير</button>
+        </div>
+        <div class="sav-sub-actions">
+          <button type="button" class="sav-mini-btn" onclick="returnFromSavings(true)">↩ رجّع كل الموفّر للميزانية</button>
+          <button type="button" class="sav-mini-btn" onclick="withdrawFromSavings(true)">🗑️ تصفير / سحب الكل</button>
+        </div>
       </div>
     </div>
 
@@ -660,16 +728,81 @@
         return;
       }
       const id = Date.now();
+      let cat = 'مصروف سريع';
+      let msg = 'تم خصم ' + fmt(amount);
+
+      if (type === 'income') {
+        cat = 'دخل إضافي';
+        msg = 'تم إضافة +' + fmt(amount) + ' لحد ' + formatShortDate(selectedDateISO);
+      } else if (type === 'save') {
+        cat = 'توفير';
+        msg = '🏦 تم توفير ' + fmt(amount) + ' في الحصالة';
+      }
+
       state.transactions.unshift({
         id: id,
         type: type,
         amount: amount,
-        category: type === 'expense' ? 'مصروف سريع' : 'دخل إضافي',
+        category: cat,
         note: '',
         date: selectedDateISO
       });
       saveState();
-      showToast(type === 'expense' ? 'تم خصم ' + fmt(amount) : 'تم إضافة +' + fmt(amount) + ' لحد ' + formatShortDate(selectedDateISO), id);
+      showToast(msg, id);
+      render();
+    }
+
+    function returnFromSavings(returnAll) {
+      const m = calculateMetrics();
+      if (m.savedStash <= 0.01) {
+        showToast('حصالة التوفير فاضية حالياً');
+        return;
+      }
+      const input = document.getElementById('quick-custom-input');
+      const req = returnAll ? m.savedStash : (parseFloat(input.value) || 0);
+      if (req <= 0) {
+        input.focus();
+        return;
+      }
+      const amount = Math.min(req, m.savedStash);
+      const id = Date.now();
+      state.transactions.unshift({
+        id: id,
+        type: 'unsave',
+        amount: amount,
+        category: 'إرجاع من التوفير',
+        note: '',
+        date: selectedDateISO
+      });
+      saveState();
+      showToast('↩ رجّعت ' + fmt(amount) + ' من التوفير لحد ' + formatShortDate(selectedDateISO), id);
+      render();
+    }
+
+    function withdrawFromSavings(clearAll) {
+      const m = calculateMetrics();
+      if (m.savedStash <= 0.01) {
+        showToast('حصالة التوفير فاضية حالياً');
+        return;
+      }
+      const input = document.getElementById('quick-custom-input');
+      const req = clearAll ? m.savedStash : (parseFloat(input.value) || 0);
+      if (req <= 0) {
+        input.focus();
+        return;
+      }
+      const amount = Math.min(req, m.savedStash);
+      const id = Date.now();
+      state.transactions.unshift({
+        id: id,
+        type: 'withdraw_save',
+        amount: amount,
+        category: 'سحب من التوفير',
+        note: '',
+        date: selectedDateISO
+      });
+      saveState();
+      showToast('💸 تم شيل ' + fmt(amount) + ' من حصالة التوفير', id);
       render();
     }
 
@@ -691,20 +824,40 @@
       const adjArr = new Array(totalDays).fill(0);
       const netAdjArr = new Array(totalDays).fill(0);
       const dailySpentMap = {};
+      const dailySavedMap = {};
       const dailyIncomeMap = {};
-      let extraIncome = 0, totalSpent = 0, spentToday = 0;
+
+      let extraIncome = 0;
+      let totalSpent = 0;
+      let spentToday = 0;
+      let savedToday = 0;
+      let savedStash = 0;
+      let totalWithdrawnFromSavings = 0;
 
       state.transactions.forEach(function(tx) {
         if (tx.date >= state.startDate && tx.date <= state.endDate) {
+          const dIdx = dayIndexMap[tx.date];
           if (tx.type === 'income') {
             extraIncome += tx.amount;
             dailyIncomeMap[tx.date] = (dailyIncomeMap[tx.date] || 0) + tx.amount;
-            const dIdx = dayIndexMap[tx.date];
             if (dIdx !== undefined) {
-              // Add 100% of added income to THAT day's limit only (not divided across all days)
               adjArr[dIdx] += tx.amount;
               netAdjArr[dIdx] += tx.amount;
             }
+          } else if (tx.type === 'save') {
+            savedStash += tx.amount;
+            dailySavedMap[tx.date] = (dailySavedMap[tx.date] || 0) + tx.amount;
+            if (tx.date === todayISO) savedToday += tx.amount;
+          } else if (tx.type === 'unsave') {
+            savedStash -= tx.amount;
+            dailyIncomeMap[tx.date] = (dailyIncomeMap[tx.date] || 0) + tx.amount;
+            if (dIdx !== undefined) {
+              adjArr[dIdx] += tx.amount;
+              netAdjArr[dIdx] += tx.amount;
+            }
+          } else if (tx.type === 'withdraw_save') {
+            savedStash -= tx.amount;
+            totalWithdrawnFromSavings += tx.amount;
           } else {
             totalSpent += tx.amount;
             dailySpentMap[tx.date] = (dailySpentMap[tx.date] || 0) + tx.amount;
@@ -713,8 +866,10 @@
         }
       });
 
+      savedStash = Math.max(0, savedStash);
       const effectiveBudget = initialPool + extraIncome;
-      const remainingBudget = effectiveBudget - totalSpent;
+      // Spendable remaining budget excludes money currently locked in savings or withdrawn from savings
+      const remainingBudget = effectiveBudget - totalSpent - savedStash - totalWithdrawnFromSavings;
       const baseDailyLimit = initialDaily;
 
       const futureAndTodayDays = allDays.filter(function(d) { return d >= todayISO; });
@@ -744,7 +899,9 @@
 
         if (iso <= todayISO) {
           const spent = dailySpentMap[iso] || 0;
-          const diff = rawLimit - spent;
+          const saved = dailySavedMap[iso] || 0;
+          const used = spent + saved;
+          const diff = rawLimit - used;
 
           if (diff > 0.0001) {
             if (idx + 1 < totalDays) {
@@ -775,7 +932,8 @@
       const todayNormalDaily = dayBaseLimits[todayISO] !== undefined ? dayBaseLimits[todayISO] : baseDailyLimit;
       const todayNetAdj = dayNetAdj[todayISO] || 0;
       const todayIncome = dailyIncomeMap[todayISO] || 0;
-      const todayDiff = spentToday - todayTargetLimit;
+      const todayUsed = spentToday + savedToday;
+      const todayDiff = todayUsed - todayTargetLimit;
 
       const tomorrowISO = futureDaysOnly.length > 0 ? futureDaysOnly[0] : null;
       const tomorrowLimit = tomorrowISO ? dayLimits[tomorrowISO] : 0;
@@ -795,8 +953,11 @@
         effectiveBudget: effectiveBudget,
         totalSpent: totalSpent,
         remainingBudget: remainingBudget,
+        savedStash: savedStash,
         baseDailyLimit: baseDailyLimit,
         spentToday: spentToday,
+        savedToday: savedToday,
+        todayUsed: todayUsed,
         todayIncome: todayIncome,
         todayTargetLimit: todayTargetLimit,
         todayNormalDaily: todayNormalDaily,
@@ -810,6 +971,7 @@
         daysLeftAfterToday: daysLeftAfterToday,
         futureDaysOnly: futureDaysOnly,
         dailySpentMap: dailySpentMap,
+        dailySavedMap: dailySavedMap,
         dailyIncomeMap: dailyIncomeMap,
         dayLimits: dayLimits,
         dayBaseLimits: dayBaseLimits,
@@ -818,9 +980,9 @@
     }
 
     function getInspectISO(m) {
-      const selSpent = m.dailySpentMap[selectedDateISO] || 0;
+      const selUsed = (m.dailySpentMap[selectedDateISO] || 0) + (m.dailySavedMap[selectedDateISO] || 0);
       const selLimit = m.dayLimits[selectedDateISO] !== undefined ? m.dayLimits[selectedDateISO] : m.todayTargetLimit;
-      if (selectedDateISO <= todayISO && selSpent > selLimit + 0.5) {
+      if (selectedDateISO <= todayISO && selUsed > selLimit + 0.5) {
         return selectedDateISO;
       }
       if (m.todayDiff > 0.5) {
@@ -869,6 +1031,24 @@
       const remEl = document.getElementById('remaining-budget');
       remEl.textContent = fmt(m.remainingBudget);
       remEl.style.color = m.remainingBudget < 0 ? 'var(--red)' : 'var(--text)';
+
+      // Savings pill & card
+      const savedPill = document.getElementById('saved-pill-badge');
+      const savedTotalDisp = document.getElementById('saved-total-display');
+      const savingsControls = document.getElementById('savings-controls');
+      const savingsHint = document.getElementById('savings-hint');
+
+      savedTotalDisp.textContent = fmt(m.savedStash);
+      if (m.savedStash > 0.01) {
+        savedPill.style.display = 'inline-block';
+        savedPill.textContent = '🏦 موفّر: ' + fmt(m.savedStash);
+        savingsControls.style.display = 'block';
+        savingsHint.textContent = 'اكتب المبلغ فوق واضغط رجّع لليوم أو شيل من التوفير';
+      } else {
+        savedPill.style.display = 'none';
+        savingsControls.style.display = 'none';
+        savingsHint.textContent = 'اضغط "وفر المبلغ" فوق عشان تحفظ أي مبلغ على جنب';
+      }
 
       const activeSpent = m.dailySpentMap[selectedDateISO] || 0;
       const activeLimit = m.dayLimits[selectedDateISO] !== undefined ? m.dayLimits[selectedDateISO] : m.todayTargetLimit;
@@ -957,8 +1137,10 @@
 
       if (inspectISO && remAfterInspect > 0) {
         const insSpent = m.dailySpentMap[inspectISO] || 0;
+        const insSaved = m.dailySavedMap[inspectISO] || 0;
+        const insUsed = insSpent + insSaved;
         const insLimit = m.dayLimits[inspectISO] || 0;
-        const insDeficit = insSpent - insLimit;
+        const insDeficit = insUsed - insLimit;
         const insBase = m.dayBaseLimits[inspectISO] || m.baseDailyLimit;
         const pinnedChoice = state.manualPlans[inspectISO];
         const activeChoice = pinnedChoice !== undefined ? pinnedChoice : previewChoice;
@@ -968,7 +1150,7 @@
           ? '⚠️ تجاوزت حدك اليوم بـ ' + fmt(insDeficit)
           : '⚠️ تجاوزت الحد يوم ' + formatShortDate(inspectISO) + ' بـ ' + fmt(insDeficit);
 
-        desc.innerHTML = 'حد هذا اليوم كان <b>' + fmt(insLimit) + '</b> وصرفت <b>' + fmt(insSpent) + '</b>. باقي الأيام ما تغيرت وبقيت على حدها الطبيعي (<b>' + fmt(insBase) + '</b>/يوم).';
+        desc.innerHTML = 'حد هذا اليوم كان <b>' + fmt(insLimit) + '</b> والمستخدم <b>' + fmt(insUsed) + '</b>. باقي الأيام ما تغيرت وبقيت على حدها الطبيعي (<b>' + fmt(insBase) + '</b>/يوم).';
         panel.style.display = 'block';
 
         document.querySelectorAll('#recovery-pills .pill').forEach(function(btn) {
@@ -1003,14 +1185,15 @@
         const isApplied = pinnedChoice !== undefined;
         applyBtn.textContent = isApplied ? '✅ الخصم مثبت على التقويم (اضغط للإلغاء)' : 'تثبيت خصم التعويض على التقويم';
         applyBtn.classList.toggle('applied', isApplied);
-      } else if (m.spentToday > 0 && m.todayDiff <= 0) {
+      } else if (m.todayUsed > 0 && m.todayDiff <= 0) {
         card.className = 'card advisor good';
         panel.style.display = 'none';
         title.textContent = '🔥 ممتاز، تحت الحد اليومي';
+        const saveNote = m.savedToday > 0 ? ' (منها <b>' + fmt(m.savedToday) + '</b> في حصالة التوفير)' : '';
         if (m.daysLeftAfterToday > 0) {
-          desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>. لو ما صرفتها، بتترحل بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> (وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>).';
+          desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>' + saveNote + '. لو ما صرفتها أو وفرتها، بتترحل بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b>.';
         } else {
-          desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b> (آخر يوم في الفترة).';
+          desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>' + saveNote + ' (آخر يوم في الفترة).';
         }
       } else {
         card.className = 'card advisor good';
@@ -1022,10 +1205,10 @@
           } else if (m.todayNetAdj < -0.5) {
             desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (مخصوم منه <b>' + fmt(Math.abs(m.todayNetAdj)) + '</b> تعويض أنت ثبتّه). باقي الأيام ثابتة على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           } else {
-            desc.innerHTML = 'تقدر تصرف اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>. لو ما صرفت شي اليوم، بتنضاف بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
+            desc.innerHTML = 'تقدر تصرف أو توفر اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>. لو ما صرفت شي اليوم، بتنضاف بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           }
         } else {
-          desc.innerHTML = 'تقدر تصرف اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b> (آخر يوم في الفترة).';
+          desc.innerHTML = 'تقدر تصرف أو توفر اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b> (آخر يوم في الفترة).';
         }
       }
     }
@@ -1037,6 +1220,8 @@
 
       m.allDays.forEach(function(iso) {
         const spent = m.dailySpentMap[iso] || 0;
+        const saved = m.dailySavedMap[iso] || 0;
+        const used = spent + saved;
         const inc = m.dailyIncomeMap[iso] || 0;
         const expectedLimit = m.dayLimits[iso] !== undefined ? m.dayLimits[iso] : m.baseDailyLimit;
         const netAdj = m.dayNetAdj[iso] || 0;
@@ -1051,14 +1236,16 @@
         if (netAdj < -0.5) div.classList.add('recovery');
         else if (netAdj > 0.5) div.classList.add('rollover');
 
-        if (spent > expectedLimit + 0.5) div.classList.add('over');
-        else if (iso <= todayISO && spent > 0) div.classList.add('under');
+        if (used > expectedLimit + 0.5) div.classList.add('over');
+        else if (iso <= todayISO && used > 0) div.classList.add('under');
 
         let adjBadge = '';
         if (netAdj > 0.5) {
           adjBadge = '<div class="cal-roll">+' + fmt(netAdj) + (inc > 0 ? ' إضافي' : ' مرحل') + '</div>';
         } else if (netAdj < -0.5) {
           adjBadge = '<div class="cal-roll neg">-' + fmt(Math.abs(netAdj)) + ' تعويض</div>';
+        } else if (saved > 0) {
+          adjBadge = '<div class="cal-roll" style="color:#22d3ee;">🏦 ' + fmt(saved) + '</div>';
         }
 
         div.innerHTML = '<div class="cal-date">' + (iso === todayISO ? 'اليوم ' + formatShortDate(iso) : formatShortDate(iso)) + '</div>' +
@@ -1127,15 +1314,20 @@
       }
 
       list.innerHTML = filtered.map(function(tx) {
+        let cls = 'exp';
+        let prefix = '-';
+        if (tx.type === 'income') { cls = 'inc'; prefix = '+'; }
+        else if (tx.type === 'save') { cls = 'sav'; prefix = '🏦 +'; }
+        else if (tx.type === 'unsave') { cls = 'unsav'; prefix = '↩ +'; }
+        else if (tx.type === 'withdraw_save') { cls = 'wsav'; prefix = '💸 -'; }
+
         return '<div class="tx-item">' +
           '<div class="tx-info">' +
             '<span class="tx-title">' + (tx.note || tx.category) + '</span>' +
             '<span class="tx-meta">' + tx.category + ' • ' + formatShortDate(tx.date) + '</span>' +
           '</div>' +
           '<div class="tx-right">' +
-            '<span class="tx-amount ' + (tx.type === 'expense' ? 'exp' : 'inc') + '">' +
-              (tx.type === 'expense' ? '-' : '+') + fmt(tx.amount) +
-            '</span>' +
+            '<span class="tx-amount ' + cls + '">' + prefix + fmt(tx.amount) + '</span>' +
             '<button type="button" class="del-btn" onclick="deleteTx(' + tx.id + ')">×</button>' +
           '</div>' +
         '</div>';
