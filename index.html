@@ -119,9 +119,11 @@
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .stat-box { background: var(--surface-2); border-radius: 12px; padding: 8px 4px; text-align: center; border: 1px solid transparent; }
     .stat-box.highlight { border-color: rgba(59, 130, 246, 0.45); background: rgba(59, 130, 246, 0.1); }
+    .stat-box.rem-box { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); }
     .stat-box .val { font-size: 14px; font-weight: 800; display: block; margin-top: 1px; }
     .stat-box .sub { font-size: 9.5px; color: #60a5fa; font-weight: 700; display: block; margin-top: 1px; }
     .stat-box .sub.neg { color: var(--amber); }
+    .stat-box .sub.muted { color: var(--muted); }
     .quick-presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
     .preset-btn {
       background: var(--red-bg); border: 1px solid rgba(239, 68, 68, 0.35);
@@ -157,7 +159,6 @@
       height: 44px; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px;
       background: var(--green-bg); color: var(--green); font-weight: 800; font-size: 13px; cursor: pointer;
     }
-    /* Savings Stash Card */
     .savings-card {
       border-color: rgba(6, 182, 212, 0.42);
       background: linear-gradient(180deg, rgba(6, 182, 212, 0.08), var(--surface));
@@ -334,10 +335,10 @@
           <span class="label-sm" id="stat-spent-label">صرفت اليوم</span>
           <span class="val" id="today-spent">0</span>
         </div>
-        <div class="stat-box">
-          <span class="label-sm" id="stat-limit-label">حدك اليوم</span>
+        <div class="stat-box rem-box" id="today-rem-box">
+          <span class="label-sm" id="stat-limit-label">باقي لك اليوم</span>
           <span class="val" id="today-limit">100</span>
-          <span class="sub" id="today-carry-sub" style="display:none;"></span>
+          <span class="sub muted" id="today-carry-sub">من حد 100</span>
         </div>
         <div class="stat-box highlight" id="tomorrow-stat-box">
           <span class="label-sm" id="stat-next-label">حدك بكرة</span>
@@ -868,7 +869,6 @@
 
       savedStash = Math.max(0, savedStash);
       const effectiveBudget = initialPool + extraIncome;
-      // Spendable remaining budget excludes money currently locked in savings or withdrawn from savings
       const remainingBudget = effectiveBudget - totalSpent - savedStash - totalWithdrawnFromSavings;
       const baseDailyLimit = initialDaily;
 
@@ -1051,26 +1051,40 @@
       }
 
       const activeSpent = m.dailySpentMap[selectedDateISO] || 0;
+      const activeSaved = m.dailySavedMap[selectedDateISO] || 0;
+      const activeUsed = activeSpent + activeSaved;
       const activeLimit = m.dayLimits[selectedDateISO] !== undefined ? m.dayLimits[selectedDateISO] : m.todayTargetLimit;
+      const activeRemainingToday = activeLimit - activeUsed;
       const activeNetAdj = m.dayNetAdj[selectedDateISO] || 0;
-      const activeInc = m.dailyIncomeMap[selectedDateISO] || 0;
 
       document.getElementById('stat-spent-label').textContent = isViewingToday ? 'صرفت اليوم' : 'صرف ' + formatShortDate(selectedDateISO);
-      document.getElementById('stat-limit-label').textContent = isViewingToday ? 'حدك اليوم' : 'حد ' + formatShortDate(selectedDateISO);
+      document.getElementById('stat-limit-label').textContent = isViewingToday ? 'باقي لك اليوم' : 'باقي ' + formatShortDate(selectedDateISO);
       document.getElementById('today-spent').textContent = fmt(activeSpent);
-      document.getElementById('today-limit').textContent = fmt(activeLimit);
+
+      const remTodayEl = document.getElementById('today-limit');
+      const remTodayBox = document.getElementById('today-rem-box');
+      remTodayEl.textContent = fmt(activeRemainingToday);
+      if (activeRemainingToday < -0.5) {
+        remTodayEl.style.color = 'var(--red)';
+        remTodayBox.style.borderColor = 'rgba(239, 68, 68, 0.45)';
+        remTodayBox.style.background = 'rgba(239, 68, 68, 0.09)';
+      } else {
+        remTodayEl.style.color = '#6ee7b7';
+        remTodayBox.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+        remTodayBox.style.background = 'rgba(16, 185, 129, 0.08)';
+      }
 
       const todayCarrySub = document.getElementById('today-carry-sub');
+      todayCarrySub.style.display = 'block';
       if (activeNetAdj > 0.5) {
-        todayCarrySub.style.display = 'block';
         todayCarrySub.className = 'sub';
-        todayCarrySub.textContent = '+' + fmt(activeNetAdj) + (activeInc > 0 ? ' إضافي' : ' مرحّل');
+        todayCarrySub.textContent = 'حد ' + fmt(activeLimit) + ' (+' + fmt(activeNetAdj) + ')';
       } else if (activeNetAdj < -0.5) {
-        todayCarrySub.style.display = 'block';
         todayCarrySub.className = 'sub neg';
-        todayCarrySub.textContent = '-' + fmt(Math.abs(activeNetAdj)) + ' تعويض';
+        todayCarrySub.textContent = 'حد ' + fmt(activeLimit) + ' (-' + fmt(Math.abs(activeNetAdj)) + ')';
       } else {
-        todayCarrySub.style.display = 'none';
+        todayCarrySub.className = 'sub muted';
+        todayCarrySub.textContent = 'من حد ' + fmt(activeLimit);
       }
 
       const selectedIdx = m.allDays.indexOf(selectedDateISO);
@@ -1201,9 +1215,9 @@
         title.textContent = '💡 خطتك اليومية جاهزة';
         if (m.daysLeftAfterToday > 0) {
           if (m.todayNetAdj > 0.5) {
-            desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (منها <b>' + fmt(m.todayNetAdj) + '</b> إضافي/مرحّل لليوم). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
+            desc.innerHTML = 'باقي لك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (منها <b>' + fmt(m.todayNetAdj) + '</b> إضافي/مرحّل لليوم). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           } else if (m.todayNetAdj < -0.5) {
-            desc.innerHTML = 'حدك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (مخصوم منه <b>' + fmt(Math.abs(m.todayNetAdj)) + '</b> تعويض أنت ثبتّه). باقي الأيام ثابتة على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
+            desc.innerHTML = 'باقي لك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (مخصوم منه <b>' + fmt(Math.abs(m.todayNetAdj)) + '</b> تعويض أنت ثبتّه). باقي الأيام ثابتة على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           } else {
             desc.innerHTML = 'تقدر تصرف أو توفر اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>. لو ما صرفت شي اليوم، بتنضاف بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           }
