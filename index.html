@@ -14,15 +14,17 @@
   <link rel="apple-touch-icon" href="icon-512.png" />
   <style>
     :root {
-      --bg: #0b0f19;
-      --surface: #131a2a;
-      --surface-2: #1b2438;
-      --border: #26324d;
-      --text: #f1f5f9;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #182234;
+      --surface-3: #1f2b42;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #3b82f6;
       --cyan: #06b6d4;
-      --cyan-bg: rgba(6, 182, 212, 0.15);
+      --cyan-bg: rgba(6, 182, 212, 0.14);
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.14);
       --red: #ef4444;
@@ -41,242 +43,315 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 70px;
+      padding-bottom: 76px;
       line-height: 1.5;
     }
-    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
+    .container { max-width: 500px; margin: 0 auto; padding: 14px; }
+
+    /* Header */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .logo {
-      width: 38px; height: 38px; border-radius: 11px;
-      background: linear-gradient(135deg, #3b82f6, #10b981);
+      width: 42px; height: 42px; border-radius: 13px;
+      background: radial-gradient(circle at 30% 20%, rgba(16,185,129,0.28), rgba(6,182,212,0.12) 60%, #111827);
+      border: 1px solid rgba(16, 185, 129, 0.38);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 18px; color: #fff;
+      color: #34d399;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.14);
+      flex-shrink: 0;
     }
-    .brand-text h1 { font-size: 16px; font-weight: 800; line-height: 1.2; }
-    .brand-text span { font-size: 11.5px; color: var(--muted); }
-    .header-actions { display: flex; gap: 6px; }
+    .brand-text h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2; }
+    .brand-text span { font-size: 11.5px; color: var(--muted); display: block; margin-top: 2px; }
+    .header-actions { display: flex; gap: 7px; }
     .icon-btn {
       background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 7px 11px; border-radius: 11px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
     .icon-btn:active { transform: scale(0.96); }
     .icon-btn.accent {
-      background: rgba(59, 130, 246, 0.15);
-      border-color: rgba(59, 130, 246, 0.4);
-      color: #60a5fa;
+      background: rgba(6, 182, 212, 0.12);
+      border-color: rgba(6, 182, 212, 0.35);
+      color: #22d3ee;
     }
+
+    /* Toast */
     .toast {
       position: fixed; top: 16px; left: 50%;
-      transform: translateX(-50%) translateY(-150%);
+      transform: translateX(-50%) translateY(-160%);
       background: #10b981; color: #052e16; font-weight: 800; font-size: 13px;
       padding: 9px 16px; border-radius: 999px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55); z-index: 999;
-      transition: transform 0.25s ease; white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6); z-index: 999;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); white-space: nowrap;
       display: flex; align-items: center; gap: 10px;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .toast-undo {
-      background: rgba(5, 46, 22, 0.2); border: none; color: #052e16;
-      font-weight: 800; font-size: 12px; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+      background: rgba(5, 46, 22, 0.18); border: none; color: #052e16;
+      font-weight: 800; font-size: 12px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
     }
+
+    /* Cards */
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      border-radius: 18px; padding: 15px; margin-bottom: 12px;
     }
+
+    /* Hero Balance Card */
     .balance-box {
-      background: linear-gradient(145deg, #162033, #111827);
-      border: 1px solid #2b3a59; border-radius: 18px;
-      padding: 16px; margin-bottom: 12px; text-align: center;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(16, 185, 129, 0.13) 0%, rgba(6, 182, 212, 0.06) 45%, var(--surface) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 22px;
+      padding: 18px 15px 15px;
+      margin-bottom: 12px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .balance-caption {
+      font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 2px;
     }
     .balance-number {
-      font-size: 42px; font-weight: 900; letter-spacing: -1px; line-height: 1.1;
+      font-size: 44px; font-weight: 900; letter-spacing: -1.2px; line-height: 1.08;
       font-variant-numeric: tabular-nums;
     }
-    .balance-subrow { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .balance-subrow { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
     .label-sm { font-size: 11px; color: var(--muted); display: block; }
-    .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
-    .badge.green { background: var(--green-bg); color: var(--green); }
-    .badge.red { background: var(--red-bg); color: var(--red); }
-    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .badge.green { background: var(--green-bg); color: #34d399; }
+    .badge.red { background: var(--red-bg); color: #f87171; }
+    .badge.amber { background: var(--amber-bg); color: #fbbf24; }
     .badge.blue { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
     .badge.cyan { background: var(--cyan-bg); color: #22d3ee; }
+
     .progress-wrap {
-      background: var(--surface-2); height: 8px; border-radius: 999px;
-      overflow: hidden; margin: 12px 0;
+      background: rgba(9, 13, 22, 0.7); height: 7px; border-radius: 999px;
+      overflow: hidden; margin: 14px 0;
     }
     .progress-fill {
-      height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6);
-      border-radius: 999px; transition: width 0.3s ease;
+      height: 100%; background: linear-gradient(90deg, #10b981, #06b6d4);
+      border-radius: 999px; transition: width 0.35s ease;
     }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .stat-box { background: var(--surface-2); border-radius: 12px; padding: 8px 4px; text-align: center; border: 1px solid transparent; }
-    .stat-box.highlight { border-color: rgba(59, 130, 246, 0.45); background: rgba(59, 130, 246, 0.1); }
-    .stat-box.rem-box { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); }
-    .stat-box .val { font-size: 14px; font-weight: 800; display: block; margin-top: 1px; }
-    .stat-box .sub { font-size: 9.5px; color: #60a5fa; font-weight: 700; display: block; margin-top: 1px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .stat-box {
+      background: rgba(24, 34, 52, 0.75); border-radius: 14px; padding: 9px 4px;
+      text-align: center; border: 1px solid var(--border);
+    }
+    .stat-box.highlight { border-color: rgba(6, 182, 212, 0.38); background: rgba(6, 182, 212, 0.08); }
+    .stat-box.rem-box { border-color: rgba(16, 185, 129, 0.38); background: rgba(16, 185, 129, 0.08); }
+    .stat-ico {
+      width: 22px; height: 22px; border-radius: 7px; margin: 0 auto 4px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(148, 163, 184, 0.1); color: var(--muted);
+    }
+    .stat-box.rem-box .stat-ico { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .stat-box.highlight .stat-ico { background: rgba(6, 182, 212, 0.16); color: #22d3ee; }
+    .stat-box .val { font-size: 14.5px; font-weight: 800; display: block; margin-top: 1px; font-variant-numeric: tabular-nums; }
+    .stat-box .sub { font-size: 9.5px; color: #38bdf8; font-weight: 700; display: block; margin-top: 2px; }
     .stat-box .sub.neg { color: var(--amber); }
     .stat-box .sub.muted { color: var(--muted); }
+
+    /* Quick Action Pad */
     .quick-presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
     .preset-btn {
-      background: var(--red-bg); border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5; font-weight: 800; font-size: 14px;
-      padding: 11px 4px; border-radius: 12px; cursor: pointer;
+      background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.28);
+      color: #fca5a5; font-weight: 800; font-size: 13.5px;
+      padding: 10px 4px; border-radius: 12px; cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
     }
     .preset-btn:active { transform: scale(0.94); background: var(--red); color: #fff; }
-    .stepper-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .stepper-row { display: flex; align-items: center; gap: 6px; margin-bottom: 9px; }
     .step-btn {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      font-weight: 800; font-size: 13px; height: 44px; min-width: 48px;
-      padding: 0 8px; border-radius: 12px; cursor: pointer; flex-shrink: 0;
+      font-weight: 800; font-size: 13px; height: 46px; min-width: 48px;
+      padding: 0 8px; border-radius: 13px; cursor: pointer; flex-shrink: 0;
     }
-    .step-btn:active { transform: scale(0.94); background: var(--border); }
+    .step-btn:active { transform: scale(0.94); background: var(--surface-3); }
     .step-btn.minus { color: #fca5a5; }
     .step-btn.plus { color: #6ee7b7; }
     .custom-amount-input {
-      flex: 1; height: 44px; text-align: center; font-size: 18px; font-weight: 800;
-      background: #0b0f19; border: 1px solid var(--border); color: var(--text);
-      border-radius: 12px; padding: 0 8px; min-width: 0;
+      flex: 1; height: 46px; text-align: center; font-size: 20px; font-weight: 900;
+      background: var(--bg); border: 1px solid var(--border-strong); color: var(--text);
+      border-radius: 13px; padding: 0 8px; min-width: 0;
+      font-variant-numeric: tabular-nums;
     }
-    .action-btns-row { display: grid; grid-template-columns: 1.35fr 1.25fr 0.95fr; gap: 6px; }
+    .action-btns-row { display: grid; grid-template-columns: 1.35fr 1.25fr 0.95fr; gap: 7px; }
+    .action-btn {
+      height: 46px; border-radius: 13px; font-weight: 800; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease;
+    }
+    .action-btn:active { transform: scale(0.96); }
     .quick-deduct-submit {
-      height: 44px; border: none; border-radius: 12px; background: var(--red);
-      color: #fff; font-weight: 800; font-size: 13.5px; cursor: pointer;
+      border: none; background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff;
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25);
     }
-    .quick-deduct-submit:active, .quick-save-submit:active, .quick-income-submit:active { transform: scale(0.96); }
     .quick-save-submit {
-      height: 44px; border: 1px solid rgba(6, 182, 212, 0.45); border-radius: 12px;
-      background: var(--cyan-bg); color: #22d3ee; font-weight: 800; font-size: 13.5px; cursor: pointer;
+      border: 1px solid rgba(6, 182, 212, 0.42); background: var(--cyan-bg); color: #22d3ee;
     }
     .quick-income-submit {
-      height: 44px; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px;
-      background: var(--green-bg); color: var(--green); font-weight: 800; font-size: 13px; cursor: pointer;
+      border: 1px solid rgba(16, 185, 129, 0.38); background: var(--green-bg); color: #34d399;
     }
+
+    /* Savings Stash Card */
     .savings-card {
-      border-color: rgba(6, 182, 212, 0.42);
-      background: linear-gradient(180deg, rgba(6, 182, 212, 0.08), var(--surface));
+      border-color: rgba(6, 182, 212, 0.35);
+      background: linear-gradient(145deg, rgba(6, 182, 212, 0.09), var(--surface));
     }
     .savings-top {
-      display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .savings-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .savings-icon-box {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.3);
+      color: #22d3ee; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .savings-amount {
-      font-size: 22px; font-weight: 900; color: #22d3ee; font-variant-numeric: tabular-nums;
+      font-size: 24px; font-weight: 900; color: #22d3ee; font-variant-numeric: tabular-nums;
     }
     .savings-actions {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 11px;
     }
     .sav-btn {
-      padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 9px 8px; border-radius: 11px; font-size: 12px; font-weight: 800; cursor: pointer;
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .sav-btn:active { transform: scale(0.96); }
     .sav-btn.return {
-      background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.36); color: #6ee7b7;
     }
     .sav-btn.withdraw {
-      background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.36); color: #fcd34d;
     }
     .sav-sub-actions {
-      display: flex; gap: 6px; margin-top: 6px;
+      display: flex; gap: 7px; margin-top: 7px;
     }
     .sav-mini-btn {
-      flex: 1; padding: 6px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
-      background: rgba(11, 15, 25, 0.55); border: 1px solid var(--border); color: var(--muted);
+      flex: 1; padding: 7px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+      background: rgba(9, 13, 22, 0.55); border: 1px solid var(--border); color: var(--muted);
     }
     .sav-mini-btn:active { transform: scale(0.97); }
-    .advisor { border-color: rgba(245, 158, 11, 0.45); background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--surface)); }
-    .advisor.danger { border-color: rgba(239, 68, 68, 0.5); background: linear-gradient(180deg, rgba(239, 68, 68, 0.1), var(--surface)); }
-    .advisor.good { border-color: rgba(16, 185, 129, 0.4); background: linear-gradient(180deg, rgba(16, 185, 129, 0.07), var(--surface)); }
-    .advisor-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
-    .advisor-desc { font-size: 13px; color: #cbd5e1; }
-    .recovery-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
+
+    /* Advisor */
+    .advisor { border-color: rgba(245, 158, 11, 0.38); background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--surface)); }
+    .advisor.danger { border-color: rgba(239, 68, 68, 0.45); background: linear-gradient(180deg, rgba(239, 68, 68, 0.1), var(--surface)); }
+    .advisor.good { border-color: rgba(16, 185, 129, 0.32); background: linear-gradient(180deg, rgba(16, 185, 129, 0.07), var(--surface)); }
+    .advisor-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .advisor-title { font-size: 14px; font-weight: 800; }
+    .advisor-desc { font-size: 12.8px; color: #cbd5e1; line-height: 1.55; }
+    .recovery-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 12px; margin-top: 10px; }
     .day-pills { display: flex; gap: 6px; margin: 8px 0 10px; flex-wrap: wrap; }
     .pill {
       background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .plan-result {
-      font-size: 12.5px; background: rgba(11, 15, 25, 0.6); padding: 10px;
+      font-size: 12.5px; background: rgba(9, 13, 22, 0.65); padding: 10px;
       border-radius: 10px; margin-bottom: 10px; border-right: 3px solid var(--amber);
     }
     .btn-sm {
-      width: 100%; padding: 9px; border-radius: 10px; border: none;
-      background: var(--amber); color: #1c1917; font-weight: 800; font-size: 12px; cursor: pointer;
+      width: 100%; padding: 10px; border-radius: 11px; border: none;
+      background: var(--amber); color: #1c1917; font-weight: 800; font-size: 12.5px; cursor: pointer;
     }
     .btn-sm.applied { background: var(--green); color: #052e16; }
-    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+
+    /* Section Headers & Calendar */
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; }
+    .section-title-group { display: flex; align-items: center; gap: 7px; color: var(--text); }
+    .section-title-group svg { color: #38bdf8; }
     .section-head h2 { font-size: 14px; font-weight: 800; }
     .cal-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .cal-strip::-webkit-scrollbar { display: none; }
     .cal-day {
-      min-width: 72px; background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 6px; text-align: center; cursor: pointer; flex-shrink: 0;
+      min-width: 74px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 9px 6px; text-align: center; cursor: pointer; flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease;
     }
+    .cal-day:active { transform: scale(0.95); }
     .cal-day.today { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
-    .cal-day.selected { background: rgba(59, 130, 246, 0.22); border-color: #60a5fa; }
-    .cal-day.over { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.08); }
-    .cal-day.under { border-color: rgba(16, 185, 129, 0.45); }
+    .cal-day.selected { background: rgba(59, 130, 246, 0.2); border-color: #60a5fa; }
+    .cal-day.over { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.08); }
+    .cal-day.under { border-color: rgba(16, 185, 129, 0.42); }
     .cal-day.recovery { border-style: dashed; border-color: var(--amber); background: rgba(245, 158, 11, 0.07); }
-    .cal-day.rollover { border-color: rgba(59, 130, 246, 0.65); background: rgba(59, 130, 246, 0.08); }
+    .cal-day.rollover { border-color: rgba(6, 182, 212, 0.55); background: rgba(6, 182, 212, 0.08); }
     .cal-date { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .cal-spent { font-size: 13px; font-weight: 800; margin-top: 2px; }
-    .cal-limit { font-size: 10.5px; color: var(--text); font-weight: 700; margin-top: 2px; }
-    .cal-roll { font-size: 9.5px; color: #60a5fa; font-weight: 700; margin-top: 1px; }
+    .cal-spent { font-size: 13.5px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .cal-limit { font-size: 10.5px; color: var(--text); font-weight: 700; margin-top: 2px; opacity: 0.85; }
+    .cal-roll { font-size: 9.5px; color: #22d3ee; font-weight: 700; margin-top: 2px; }
     .cal-roll.neg { color: var(--amber); }
+
+    /* Form & Transactions */
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     input, select {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
       color: var(--text); padding: 10px 12px; border-radius: 12px; font-size: 13.5px; outline: none;
     }
+    input:focus, select:focus { border-color: rgba(59, 130, 246, 0.6); }
     .submit-btn {
       width: 100%; padding: 11px; border: none; border-radius: 12px;
-      background: var(--primary); color: #fff; font-weight: 800; font-size: 13.5px; cursor: pointer;
+      background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
+      font-weight: 800; font-size: 13.5px; cursor: pointer;
     }
     .tx-list { display: flex; flex-direction: column; gap: 8px; }
     .tx-item {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface-2); padding: 10px 12px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-2); padding: 10px 12px; border-radius: 14px;
+      border: 1px solid var(--border);
     }
-    .tx-info { display: flex; flex-direction: column; }
-    .tx-title { font-size: 13px; font-weight: 700; }
+    .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tx-cat-ico {
+      width: 36px; height: 36px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .tx-info { display: flex; flex-direction: column; min-width: 0; }
+    .tx-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tx-meta { font-size: 11px; color: var(--muted); }
-    .tx-right { display: flex; align-items: center; gap: 10px; }
-    .tx-amount { font-size: 14px; font-weight: 800; }
-    .tx-amount.exp { color: var(--red); }
-    .tx-amount.inc { color: var(--green); }
+    .tx-right { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .tx-amount { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tx-amount.exp { color: #f87171; }
+    .tx-amount.inc { color: #34d399; }
     .tx-amount.sav { color: #22d3ee; }
     .tx-amount.unsav { color: #6ee7b7; }
-    .tx-amount.wsav { color: var(--amber); }
+    .tx-amount.wsav { color: #fbbf24; }
     .del-btn {
-      background: rgba(239, 68, 68, 0.15); color: var(--red); border: none;
-      width: 26px; height: 26px; border-radius: 8px; font-weight: 800; cursor: pointer;
+      background: rgba(239, 68, 68, 0.14); color: #f87171; border: none;
+      width: 28px; height: 28px; border-radius: 9px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
     }
+
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 22px;
       width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; padding: 18px;
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-head h3 { font-size: 16px; font-weight: 800; }
+    .modal-head h3 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
     .close-btn {
-      background: var(--surface-2); border: none; color: var(--text);
-      width: 30px; height: 30px; border-radius: 10px; font-size: 16px; cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      width: 32px; height: 32px; border-radius: 10px; font-size: 17px; cursor: pointer;
     }
     .mode-switch {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: #0b0f19; padding: 5px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); padding: 5px; border-radius: 13px; border: 1px solid var(--border);
       margin-bottom: 12px;
     }
     .mode-opt {
@@ -288,15 +363,15 @@
     .field-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     .hint-box {
       font-size: 11.5px; color: #93c5fd; background: rgba(59, 130, 246, 0.1);
-      border: 1px solid rgba(59, 130, 246, 0.25); padding: 8px 10px; border-radius: 10px; margin-bottom: 12px;
+      border: 1px solid rgba(59, 130, 246, 0.25); padding: 9px 11px; border-radius: 11px; margin-bottom: 12px;
     }
     .code-box {
-      background: #070a12; border: 1px solid var(--border); padding: 10px; border-radius: 10px;
-      font-family: monospace; font-size: 12px; color: #60a5fa;
+      background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 10px;
+      font-family: monospace; font-size: 12px; color: #22d3ee;
       direction: ltr; text-align: left; word-break: break-all; margin: 6px 0;
     }
-    .step-card { background: var(--surface-2); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 12.5px; }
-    .step-card strong { color: #60a5fa; display: block; margin-bottom: 3px; }
+    .step-card { background: var(--surface-2); padding: 11px 12px; border-radius: 13px; margin-bottom: 8px; font-size: 12.5px; border: 1px solid var(--border); }
+    .step-card strong { color: #38bdf8; display: block; margin-bottom: 3px; }
   </style>
 </head>
 <body>
@@ -308,44 +383,68 @@
   <div class="container">
     <header>
       <div class="brand">
-        <div class="logo">م</div>
+        <div class="logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </div>
         <div class="brand-text">
           <h1>مراقب المصاريف</h1>
           <span id="today-label">...</span>
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="icon-btn accent" onclick="openModal('auto-modal')">⚡ الأتمتة</button>
-        <button type="button" class="icon-btn" onclick="openModal('settings-modal')">⚙️ الميزانية</button>
+        <button type="button" class="icon-btn accent" onclick="openModal('auto-modal')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          الأتمتة
+        </button>
+        <button type="button" class="icon-btn" onclick="openModal('settings-modal')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          الميزانية
+        </button>
       </div>
     </header>
 
     <div class="balance-box">
+      <div class="balance-caption">المتبقي للصرف في الفترة</div>
       <div class="balance-number" id="remaining-budget">3,000</div>
       <div class="balance-subrow">
-        <span id="status-badge" class="badge green">ضمن الحد</span>
-        <span id="saved-pill-badge" class="badge cyan" style="display:none;">🏦 موفّر: 0</span>
-        <button type="button" id="back-to-today-btn" class="badge blue" style="display:none; border:none; cursor:pointer;" onclick="selectToday()">↩ رجوع لليوم</button>
+        <span id="status-badge" class="badge green">ماشي صح</span>
+        <span id="saved-pill-badge" class="badge cyan" style="display:none;">موفّر: 0</span>
+        <button type="button" id="back-to-today-btn" class="badge blue" style="display:none; border:none; cursor:pointer;" onclick="selectToday()">رجوع لليوم</button>
       </div>
       <div class="progress-wrap">
         <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
       </div>
       <div class="stats-grid">
         <div class="stat-box">
+          <div class="stat-ico">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </div>
           <span class="label-sm" id="stat-spent-label">صرفت اليوم</span>
           <span class="val" id="today-spent">0</span>
         </div>
         <div class="stat-box rem-box" id="today-rem-box">
+          <div class="stat-ico">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+          </div>
           <span class="label-sm" id="stat-limit-label">باقي لك اليوم</span>
           <span class="val" id="today-limit">100</span>
           <span class="sub muted" id="today-carry-sub">من حد 100</span>
         </div>
         <div class="stat-box highlight" id="tomorrow-stat-box">
+          <div class="stat-ico">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+          </div>
           <span class="label-sm" id="stat-next-label">حدك بكرة</span>
           <span class="val" id="tomorrow-limit">100</span>
           <span class="sub" id="tomorrow-carry-sub" style="display:none;"></span>
         </div>
         <div class="stat-box">
+          <div class="stat-ico">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
           <span class="label-sm">باقي أيام</span>
           <span class="val" id="days-left">30</span>
         </div>
@@ -353,8 +452,11 @@
     </div>
 
     <div class="card">
-      <div class="section-head" style="margin-bottom:8px;">
-        <h2>⚡ خصم وتوفير سريع</h2>
+      <div class="section-head" style="margin-bottom:9px;">
+        <div class="section-title-group">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <h2>خصم وتوفير سريع</h2>
+        </div>
         <span class="label-sm" id="quick-target-date-label">اليوم</span>
       </div>
 
@@ -375,36 +477,59 @@
       </div>
 
       <div class="action-btns-row">
-        <button type="button" class="quick-deduct-submit" onclick="submitQuickCustom('expense')">خصم المبلغ</button>
-        <button type="button" class="quick-save-submit" onclick="submitQuickCustom('save')">🏦 وفر المبلغ</button>
-        <button type="button" class="quick-income-submit" onclick="submitQuickCustom('income')">+ دخل</button>
+        <button type="button" class="action-btn quick-deduct-submit" onclick="submitQuickCustom('expense')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          خصم المبلغ
+        </button>
+        <button type="button" class="action-btn quick-save-submit" onclick="submitQuickCustom('save')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>
+          وفر المبلغ
+        </button>
+        <button type="button" class="action-btn quick-income-submit" onclick="submitQuickCustom('income')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          دخل
+        </button>
       </div>
     </div>
 
     <!-- حصالة التوفير (الموفّر) -->
     <div class="card savings-card" id="savings-card">
       <div class="savings-top">
-        <div>
-          <h2 style="font-size:14px; font-weight:800;">🏦 حصالة التوفير (الموفّر)</h2>
-          <span class="label-sm" id="savings-hint">المبلغ المحفوظ على جنب بعيد عن الصرف اليومي</span>
+        <div class="savings-title-wrap">
+          <div class="savings-icon-box">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h2 style="font-size:14px; font-weight:800;">حصالة التوفير (الموفّر)</h2>
+            <span class="label-sm" id="savings-hint">المبلغ المحفوظ على جنب بعيد عن الصرف اليومي</span>
+          </div>
         </div>
         <div class="savings-amount" id="saved-total-display">0</div>
       </div>
 
       <div id="savings-controls" style="display:none;">
         <div class="savings-actions">
-          <button type="button" class="sav-btn return" onclick="returnFromSavings(false)">↩ رجّع المبلغ لليوم</button>
-          <button type="button" class="sav-btn withdraw" onclick="withdrawFromSavings(false)">💸 شيل المبلغ من التوفير</button>
+          <button type="button" class="sav-btn return" onclick="returnFromSavings(false)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            رجّع المبلغ لليوم
+          </button>
+          <button type="button" class="sav-btn withdraw" onclick="withdrawFromSavings(false)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            شيل المبلغ من التوفير
+          </button>
         </div>
         <div class="sav-sub-actions">
-          <button type="button" class="sav-mini-btn" onclick="returnFromSavings(true)">↩ رجّع كل الموفّر للميزانية</button>
-          <button type="button" class="sav-mini-btn" onclick="withdrawFromSavings(true)">🗑️ تصفير / سحب الكل</button>
+          <button type="button" class="sav-mini-btn" onclick="returnFromSavings(true)">رجّع كل الموفّر للميزانية</button>
+          <button type="button" class="sav-mini-btn" onclick="withdrawFromSavings(true)">تصفير / سحب الكل</button>
         </div>
       </div>
     </div>
 
     <div id="advisor-card" class="card advisor good">
-      <div class="advisor-title" id="advisor-title">💡 خطتك اليومية جاهزة</div>
+      <div class="advisor-head">
+        <span id="advisor-icon" style="color:#34d399; display:flex;"></span>
+        <div class="advisor-title" id="advisor-title">خطتك اليومية جاهزة</div>
+      </div>
       <div class="advisor-desc" id="advisor-desc">...</div>
 
       <div id="recovery-panel" class="recovery-box" style="display:none;">
@@ -423,7 +548,10 @@
 
     <div class="card">
       <div class="section-head">
-        <h2>تقويم الشهر</h2>
+        <div class="section-title-group">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <h2>تقويم الشهر</h2>
+        </div>
         <span class="label-sm">اضغط أي يوم لمعاينة حده</span>
       </div>
       <div class="cal-strip" id="cal-strip"></div>
@@ -431,26 +559,32 @@
 
     <div class="card">
       <div class="section-head">
-        <h2 id="tx-list-title">عمليات اليوم</h2>
-        <button type="button" class="icon-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleShowAllTx()" id="toggle-tx-btn">عرض الكل</button>
+        <div class="section-title-group">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <h2 id="tx-list-title">عمليات اليوم</h2>
+        </div>
+        <button type="button" class="icon-btn" style="padding:5px 9px;font-size:11px;" onclick="toggleShowAllTx()" id="toggle-tx-btn">عرض الكل</button>
       </div>
       <div class="tx-list" id="tx-list"></div>
     </div>
 
     <div class="card">
       <div class="section-head">
-        <h2>📝 تسجيل بتفاصيل (اختياري)</h2>
+        <div class="section-title-group">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <h2>تسجيل بتفاصيل (اختياري)</h2>
+        </div>
       </div>
       <form onsubmit="handleAddTx(event)">
         <div class="form-row">
           <input type="number" id="tx-amount" step="any" min="0.1" placeholder="المبلغ" required />
           <select id="tx-category">
-            <option value="أكل وقهوة">☕ أكل وقهوة</option>
-            <option value="مشاوير">🚗 مشاوير</option>
-            <option value="تسوق">🛍️ تسوق</option>
-            <option value="فواتير">🧾 فواتير</option>
-            <option value="ترفيه">🎮 ترفيه</option>
-            <option value="أخرى">📌 أخرى</option>
+            <option value="أكل وقهوة">أكل وقهوة</option>
+            <option value="مشاوير">مشاوير</option>
+            <option value="تسوق">تسوق</option>
+            <option value="فواتير">فواتير</option>
+            <option value="ترفيه">ترفيه</option>
+            <option value="أخرى">أخرى</option>
           </select>
         </div>
         <div class="form-row">
@@ -462,10 +596,14 @@
     </div>
   </div>
 
+  <!-- Settings Modal -->
   <div id="settings-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'settings-modal')">
     <div class="modal">
       <div class="modal-head">
-        <h3>⚙️ إعدادات الميزانية</h3>
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          إعدادات الميزانية
+        </h3>
         <button type="button" class="close-btn" onclick="closeModal('settings-modal')">×</button>
       </div>
 
@@ -500,16 +638,20 @@
 
       <button type="button" class="submit-btn" onclick="saveSettings()">حفظ التعديلات</button>
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button type="button" class="icon-btn" style="flex:1; justify-content:center;" onclick="exportBackup()">📤 نسخ احتياطي</button>
-        <button type="button" class="icon-btn" style="flex:1; justify-content:center; color:var(--red);" onclick="resetAllData()">🗑️ تصفير الشهر</button>
+        <button type="button" class="icon-btn" style="flex:1; justify-content:center;" onclick="exportBackup()">نسخ احتياطي</button>
+        <button type="button" class="icon-btn" style="flex:1; justify-content:center; color:#f87171;" onclick="resetAllData()">تصفير الشهر</button>
       </div>
     </div>
   </div>
 
+  <!-- Automation Modal -->
   <div id="auto-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'auto-modal')">
     <div class="modal">
       <div class="modal-head">
-        <h3>⚡ التثبيت والربط التلقائي</h3>
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          التثبيت والربط التلقائي
+        </h3>
         <button type="button" class="close-btn" onclick="closeModal('auto-modal')">×</button>
       </div>
       <div class="step-card">
@@ -520,12 +662,12 @@
         <strong>2. رابط الإضافة التلقائية:</strong>
         أي زيارة لهذا الرابط تسجل المبلغ تلقائياً في تاريخ اليوم:
         <div class="code-box" id="auto-url-box"></div>
-        <button type="button" class="icon-btn accent" style="width:100%; justify-content:center;" onclick="copyAutoUrl()">📋 نسخ رابط الأتمتة</button>
+        <button type="button" class="icon-btn accent" style="width:100%; justify-content:center;" onclick="copyAutoUrl()">نسخ رابط الأتمتة</button>
       </div>
       <div class="step-card">
         <strong>3. روتينات سامسونج:</strong>
-        • <b>ملخص نهاية اليوم:</b> الوقت <code>10:00 PM</code> → إظهار إشعار مخصص يفتح التطبيق.<br>
-        • <b>تسجيل البنك:</b> استلام إشعار من البنك → فتح رابط الأتمتة أعلاه.
+        • <b>ملخص نهاية اليوم:</b> الوقت <code>10:00 PM</code> ← إظهار إشعار مخصص يفتح التطبيق.<br>
+        • <b>تسجيل البنك:</b> استلام إشعار من البنك ← فتح رابط الأتمتة أعلاه.
       </div>
     </div>
   </div>
@@ -682,7 +824,7 @@
               date: todayISO
             });
             saveState();
-            showToast('⚡ تم تسجيل ' + val + ' تلقائياً', id);
+            showToast('تم تسجيل ' + val + ' تلقائياً', id);
           }
         }
         window.history.replaceState({}, document.title, window.location.pathname);
@@ -737,7 +879,7 @@
         msg = 'تم إضافة +' + fmt(amount) + ' لحد ' + formatShortDate(selectedDateISO);
       } else if (type === 'save') {
         cat = 'توفير';
-        msg = '🏦 تم توفير ' + fmt(amount) + ' في الحصالة';
+        msg = 'تم توفير ' + fmt(amount) + ' في الحصالة';
       }
 
       state.transactions.unshift({
@@ -776,7 +918,7 @@
         date: selectedDateISO
       });
       saveState();
-      showToast('↩ رجّعت ' + fmt(amount) + ' من التوفير لحد ' + formatShortDate(selectedDateISO), id);
+      showToast('رجّعت ' + fmt(amount) + ' من التوفير لحد ' + formatShortDate(selectedDateISO), id);
       render();
     }
 
@@ -803,7 +945,7 @@
         date: selectedDateISO
       });
       saveState();
-      showToast('💸 تم شيل ' + fmt(amount) + ' من حصالة التوفير', id);
+      showToast('تم شيل ' + fmt(amount) + ' من حصالة التوفير', id);
       render();
     }
 
@@ -1012,10 +1154,72 @@
         showToast('تم إلغاء خصم التعويض ورجعت الأيام لحدها الطبيعي');
       } else {
         state.manualPlans[inspectISO] = previewChoice;
-        showToast('✅ تم تثبيت خصم التعويض على التقويم');
+        showToast('تم تثبيت خصم التعويض على التقويم');
       }
       saveState();
       render();
+    }
+
+    function getCategoryBadge(tx) {
+      if (tx.type === 'save') {
+        return {
+          bg: 'rgba(6, 182, 212, 0.16)', color: '#22d3ee',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+        };
+      }
+      if (tx.type === 'unsave') {
+        return {
+          bg: 'rgba(16, 185, 129, 0.16)', color: '#34d399',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>'
+        };
+      }
+      if (tx.type === 'withdraw_save') {
+        return {
+          bg: 'rgba(245, 158, 11, 0.16)', color: '#fbbf24',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+        };
+      }
+      if (tx.type === 'income') {
+        return {
+          bg: 'rgba(16, 185, 129, 0.16)', color: '#34d399',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
+        };
+      }
+      const c = tx.category || '';
+      if (c.indexOf('أكل') !== -1) {
+        return {
+          bg: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>'
+        };
+      }
+      if (c.indexOf('مشاوير') !== -1) {
+        return {
+          bg: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>'
+        };
+      }
+      if (c.indexOf('تسوق') !== -1) {
+        return {
+          bg: 'rgba(168, 85, 247, 0.15)', color: '#c084fc',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+        };
+      }
+      if (c.indexOf('فواتير') !== -1) {
+        return {
+          bg: 'rgba(236, 72, 153, 0.15)', color: '#f472b6',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+        };
+      }
+      if (c.indexOf('ترفيه') !== -1) {
+        return {
+          bg: 'rgba(99, 102, 241, 0.15)', color: '#818cf8',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>'
+        };
+      }
+      return {
+        bg: 'rgba(239, 68, 68, 0.14)', color: '#f87171',
+        svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>'
+      };
     }
 
     function render() {
@@ -1030,7 +1234,7 @@
 
       const remEl = document.getElementById('remaining-budget');
       remEl.textContent = fmt(m.remainingBudget);
-      remEl.style.color = m.remainingBudget < 0 ? 'var(--red)' : 'var(--text)';
+      remEl.style.color = m.remainingBudget < 0 ? '#f87171' : 'var(--text)';
 
       // Savings pill & card
       const savedPill = document.getElementById('saved-pill-badge');
@@ -1040,8 +1244,8 @@
 
       savedTotalDisp.textContent = fmt(m.savedStash);
       if (m.savedStash > 0.01) {
-        savedPill.style.display = 'inline-block';
-        savedPill.textContent = '🏦 موفّر: ' + fmt(m.savedStash);
+        savedPill.style.display = 'inline-flex';
+        savedPill.textContent = 'موفّر: ' + fmt(m.savedStash);
         savingsControls.style.display = 'block';
         savingsHint.textContent = 'اكتب المبلغ فوق واضغط رجّع لليوم أو شيل من التوفير';
       } else {
@@ -1065,12 +1269,12 @@
       const remTodayBox = document.getElementById('today-rem-box');
       remTodayEl.textContent = fmt(activeRemainingToday);
       if (activeRemainingToday < -0.5) {
-        remTodayEl.style.color = 'var(--red)';
+        remTodayEl.style.color = '#f87171';
         remTodayBox.style.borderColor = 'rgba(239, 68, 68, 0.45)';
         remTodayBox.style.background = 'rgba(239, 68, 68, 0.09)';
       } else {
-        remTodayEl.style.color = '#6ee7b7';
-        remTodayBox.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+        remTodayEl.style.color = '#34d399';
+        remTodayBox.style.borderColor = 'rgba(16, 185, 129, 0.38)';
         remTodayBox.style.background = 'rgba(16, 185, 129, 0.08)';
       }
 
@@ -1114,24 +1318,24 @@
       const pct = m.effectiveBudget > 0 ? Math.min(100, Math.max(0, (m.totalSpent / m.effectiveBudget) * 100)) : 100;
       const fill = document.getElementById('progress-fill');
       fill.style.width = pct + '%';
-      fill.style.background = m.remainingBudget < 0 ? 'var(--red)' : (m.todayDiff > 0 ? 'var(--amber)' : 'linear-gradient(90deg, #10b981, #3b82f6)');
+      fill.style.background = m.remainingBudget < 0 ? '#ef4444' : (m.todayDiff > 0 ? '#f59e0b' : 'linear-gradient(90deg, #10b981, #06b6d4)');
 
       const badge = document.getElementById('status-badge');
       if (m.remainingBudget < 0) {
         badge.className = 'badge red';
-        badge.textContent = 'تجاوزت الميزانية!';
+        badge.textContent = 'تجاوزت الميزانية';
       } else if (m.todayDiff > 0.5) {
         badge.className = 'badge amber';
         badge.textContent = 'تجاوزت حد اليوم بـ ' + fmt(m.todayDiff);
       } else if (m.todayNetAdj > 0.5) {
         badge.className = 'badge green';
-        badge.textContent = 'مضاف لك اليوم +' + fmt(m.todayNetAdj) + ' 👌';
+        badge.textContent = 'مضاف لك اليوم +' + fmt(m.todayNetAdj);
       } else if (m.todayNetAdj < -0.5) {
         badge.className = 'badge amber';
         badge.textContent = 'مخصوم اليوم -' + fmt(Math.abs(m.todayNetAdj)) + ' تعويض';
       } else {
         badge.className = 'badge green';
-        badge.textContent = 'ماشي صح 👌';
+        badge.textContent = 'ماشي صح';
       }
 
       renderAdvisor(m);
@@ -1141,6 +1345,7 @@
 
     function renderAdvisor(m) {
       const card = document.getElementById('advisor-card');
+      const ico = document.getElementById('advisor-icon');
       const title = document.getElementById('advisor-title');
       const desc = document.getElementById('advisor-desc');
       const panel = document.getElementById('recovery-panel');
@@ -1160,9 +1365,11 @@
         const activeChoice = pinnedChoice !== undefined ? pinnedChoice : previewChoice;
 
         card.className = 'card advisor danger';
+        ico.style.color = '#f87171';
+        ico.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
         title.textContent = (inspectISO === todayISO)
-          ? '⚠️ تجاوزت حدك اليوم بـ ' + fmt(insDeficit)
-          : '⚠️ تجاوزت الحد يوم ' + formatShortDate(inspectISO) + ' بـ ' + fmt(insDeficit);
+          ? 'تجاوزت حدك اليوم بـ ' + fmt(insDeficit)
+          : 'تجاوزت الحد يوم ' + formatShortDate(inspectISO) + ' بـ ' + fmt(insDeficit);
 
         desc.innerHTML = 'حد هذا اليوم كان <b>' + fmt(insLimit) + '</b> والمستخدم <b>' + fmt(insUsed) + '</b>. باقي الأيام ما تغيرت وبقيت على حدها الطبيعي (<b>' + fmt(insBase) + '</b>/يوم).';
         panel.style.display = 'block';
@@ -1182,7 +1389,7 @@
 
         if (activeChoice === 'all') {
           const perAll = Math.max(0, insBase - (insDeficit / remAfterInspect));
-          planRes.innerHTML = '📌 لو وزعتها على باقي الشهر (' + remAfterInspect + ' يوم): يصير حد كل يوم <b>' + fmt(perAll) + '</b> بدل <b>' + fmt(insBase) + '</b>.';
+          planRes.innerHTML = 'لو وزعتها على باقي الشهر (' + remAfterInspect + ' يوم): يصير حد كل يوم <b>' + fmt(perAll) + '</b> بدل <b>' + fmt(insBase) + '</b>.';
         } else {
           const nDays = Math.min(Number(activeChoice), remAfterInspect);
           const perDayDeduct = insDeficit / nDays;
@@ -1192,17 +1399,19 @@
           const returnText = returnISO
             ? 'وبعدها من <b>' + formatShortDate(returnISO) + '</b> يرجع حدك الطبيعي <b>' + fmt(insBase) + '</b>.'
             : 'حتى نهاية الفترة.';
-          planRes.innerHTML = '📌 لو خصمتها من (' + recDates + '): يصير حدهم <b>' + fmt(newCap) + '</b>/يوم (ينخصم <b>' + fmt(perDayDeduct) + '</b> كل يوم). ' + returnText;
+          planRes.innerHTML = 'لو خصمتها من (' + recDates + '): يصير حدهم <b>' + fmt(newCap) + '</b>/يوم (ينخصم <b>' + fmt(perDayDeduct) + '</b> كل يوم). ' + returnText;
         }
 
         const applyBtn = document.getElementById('apply-plan-btn');
         const isApplied = pinnedChoice !== undefined;
-        applyBtn.textContent = isApplied ? '✅ الخصم مثبت على التقويم (اضغط للإلغاء)' : 'تثبيت خصم التعويض على التقويم';
+        applyBtn.textContent = isApplied ? 'الخصم مثبت على التقويم (اضغط للإلغاء)' : 'تثبيت خصم التعويض على التقويم';
         applyBtn.classList.toggle('applied', isApplied);
       } else if (m.todayUsed > 0 && m.todayDiff <= 0) {
         card.className = 'card advisor good';
         panel.style.display = 'none';
-        title.textContent = '🔥 ممتاز، تحت الحد اليومي';
+        ico.style.color = '#34d399';
+        ico.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+        title.textContent = 'ممتاز، تحت الحد اليومي';
         const saveNote = m.savedToday > 0 ? ' (منها <b>' + fmt(m.savedToday) + '</b> في حصالة التوفير)' : '';
         if (m.daysLeftAfterToday > 0) {
           desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>' + saveNote + '. لو ما صرفتها أو وفرتها، بتترحل بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b>.';
@@ -1212,7 +1421,9 @@
       } else {
         card.className = 'card advisor good';
         panel.style.display = 'none';
-        title.textContent = '💡 خطتك اليومية جاهزة';
+        ico.style.color = '#38bdf8';
+        ico.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+        title.textContent = 'خطتك اليومية جاهزة';
         if (m.daysLeftAfterToday > 0) {
           if (m.todayNetAdj > 0.5) {
             desc.innerHTML = 'باقي لك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (منها <b>' + fmt(m.todayNetAdj) + '</b> إضافي/مرحّل لليوم). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
@@ -1259,7 +1470,7 @@
         } else if (netAdj < -0.5) {
           adjBadge = '<div class="cal-roll neg">-' + fmt(Math.abs(netAdj)) + ' تعويض</div>';
         } else if (saved > 0) {
-          adjBadge = '<div class="cal-roll" style="color:#22d3ee;">🏦 ' + fmt(saved) + '</div>';
+          adjBadge = '<div class="cal-roll" style="color:#22d3ee;">موفّر ' + fmt(saved) + '</div>';
         }
 
         div.innerHTML = '<div class="cal-date">' + (iso === todayISO ? 'اليوم ' + formatShortDate(iso) : formatShortDate(iso)) + '</div>' +
@@ -1323,7 +1534,7 @@
       toggleBtn.textContent = showAllTx ? 'عمليات اليوم المحدد' : 'عرض الكل';
 
       if (filtered.length === 0) {
-        list.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">لا توجد عمليات مسجلة هنا</div>';
+        list.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:14px;">لا توجد عمليات مسجلة هنا</div>';
         return;
       }
 
@@ -1331,14 +1542,19 @@
         let cls = 'exp';
         let prefix = '-';
         if (tx.type === 'income') { cls = 'inc'; prefix = '+'; }
-        else if (tx.type === 'save') { cls = 'sav'; prefix = '🏦 +'; }
-        else if (tx.type === 'unsave') { cls = 'unsav'; prefix = '↩ +'; }
-        else if (tx.type === 'withdraw_save') { cls = 'wsav'; prefix = '💸 -'; }
+        else if (tx.type === 'save') { cls = 'sav'; prefix = '+'; }
+        else if (tx.type === 'unsave') { cls = 'unsav'; prefix = '+'; }
+        else if (tx.type === 'withdraw_save') { cls = 'wsav'; prefix = '-'; }
+
+        const badge = getCategoryBadge(tx);
 
         return '<div class="tx-item">' +
-          '<div class="tx-info">' +
-            '<span class="tx-title">' + (tx.note || tx.category) + '</span>' +
-            '<span class="tx-meta">' + tx.category + ' • ' + formatShortDate(tx.date) + '</span>' +
+          '<div class="tx-left">' +
+            '<div class="tx-cat-ico" style="background:' + badge.bg + '; color:' + badge.color + ';">' + badge.svg + '</div>' +
+            '<div class="tx-info">' +
+              '<span class="tx-title">' + (tx.note || tx.category) + '</span>' +
+              '<span class="tx-meta">' + tx.category + ' • ' + formatShortDate(tx.date) + '</span>' +
+            '</div>' +
           '</div>' +
           '<div class="tx-right">' +
             '<span class="tx-amount ' + cls + '">' + prefix + fmt(tx.amount) + '</span>' +
@@ -1365,10 +1581,10 @@
 
       if (modalMode === 'daily') {
         const dVal = parseFloat(document.getElementById('set-daily-limit').value) || 0;
-        box.innerHTML = '📅 عدد الأيام: <b>' + daysCount + ' يوم</b> • إجمالي ميزانية الفترة: <b>' + fmt(dVal * daysCount) + '</b> (كل يوم يبدأ بحد ثابت <b>' + fmt(dVal) + '</b>).';
+        box.innerHTML = 'عدد الأيام: <b>' + daysCount + ' يوم</b> • إجمالي ميزانية الفترة: <b>' + fmt(dVal * daysCount) + '</b> (كل يوم يبدأ بحد ثابت <b>' + fmt(dVal) + '</b>).';
       } else {
         const tVal = parseFloat(document.getElementById('set-budget').value) || 0;
-        box.innerHTML = '📅 عدد الأيام: <b>' + daysCount + ' يوم</b> • الحد اليومي المحسوب: <b>' + fmt(tVal / daysCount) + '</b> لكل يوم.';
+        box.innerHTML = 'عدد الأيام: <b>' + daysCount + ' يوم</b> • الحد اليومي المحسوب: <b>' + fmt(tVal / daysCount) + '</b> لكل يوم.';
       }
     }
 
@@ -1430,7 +1646,7 @@
     function copyAutoUrl() {
       const text = document.getElementById('auto-url-box').textContent;
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(function() { showToast('📋 تم نسخ رابط الأتمتة'); });
+        navigator.clipboard.writeText(text).then(function() { showToast('تم نسخ رابط الأتمتة'); });
       }
     }
 
