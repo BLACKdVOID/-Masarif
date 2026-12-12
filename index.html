@@ -1,71 +1,2109 @@
 
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080b12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
-  <title>مصاريف v16</title>
+  <title>مصاريف v18</title>
   <link rel="manifest" href="manifest.json" />
-<!-- ... existing code ... -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #0f1420;
+      --surface-2: #151c2c;
+      --surface-3: #1c2538;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #8b96a8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --green: #10b981;
+      --green-bright: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.13);
+      --red-text: #fda4af;
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.13);
+      --safe-top: env(safe-area-inset-top, 10px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-top: calc(var(--safe-top) + 6px);
+      padding-bottom: calc(var(--safe-bottom) + 92px);
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* Fullscreen Arcade Pixel FX Canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-180%);
+      background: #10b981;
+      color: #03261c;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      z-index: 950;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 92vw;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .toast-undo {
+      background: rgba(3, 38, 28, 0.2);
+      border: none;
+      color: #03261c;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.2), rgba(59, 130, 246, 0.1));
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--green-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      line-height: 1.1;
+    }
+
+    .ver-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-date {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .hdr-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .hdr-icon-btn:active { transform: scale(0.91); }
+    .hdr-icon-btn.muted { opacity: 0.55; border-color: var(--border); }
+    .hdr-icon-btn.cameo-active {
+      background: var(--purple-soft);
+      border-color: rgba(167, 139, 250, 0.45);
+      box-shadow: 0 0 12px rgba(167, 139, 250, 0.25);
+    }
+
+    /* Hero Card */
+    .hero {
+      background: linear-gradient(165deg, #131b2e 0%, #0d121d 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 15px;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .hero-balance-col { flex: 1; min-width: 0; }
+
+    .hero-lbl {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hero-num-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 2px 0;
+    }
+
+    .hero-num {
+      font-size: 2.55rem;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -1px;
+      color: var(--green-bright);
+      font-variant-numeric: tabular-nums;
+      transition: color 0.25s ease;
+      display: inline-block;
+    }
+
+    .hero-num.warn { color: var(--amber); }
+    .hero-num.danger { color: var(--red-text); }
+
+    .hero-num.hit-shake {
+      animation: hitShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      color: #ff4d6d !important;
+      text-shadow: 0 0 18px rgba(244, 63, 94, 0.65);
+    }
+
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px) scale(0.96); }
+      40% { transform: translateX(5px) scale(1.03); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .hero-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .hero-sub strong { color: var(--text-soft); font-weight: 800; }
+
+    /* Cameo Badge Pill */
+    .cameo-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: rgba(167, 139, 250, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.42);
+      color: #ddd6fe;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .cameo-pill.show { display: inline-flex; }
+    .cameo-pill:active { transform: scale(0.94); }
+    .cameo-pill .x-exit {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      margin-right: 2px;
+    }
+
+    /* Mascot (108x108) + Connected Speech Bubble */
+    .companion-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mascot-wrap {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #mascot-canvas {
+      width: 108px;
+      height: 108px;
+      display: block;
+    }
+
+    .poke-floater {
+      position: absolute;
+      left: 50%;
+      top: 18%;
+      font-size: 16px;
+      pointer-events: none;
+      animation: floatUpFade 0.85s ease-out forwards;
+      z-index: 10;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(var(--dx, 0px), 0) scale(0.7); }
+      100% { opacity: 0; transform: translate(var(--dx, 0px), -44px) scale(1.25); }
+    }
+
+    .speech-bubble {
+      flex: 1;
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.45;
+      cursor: pointer;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .speech-bubble.pop { animation: bubblePop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes bubblePop {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      60% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-left: 8px solid var(--border-strong);
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 7px solid var(--surface-2);
+    }
+
+    .speech-bubble.good { border-color: rgba(52, 211, 153, 0.34); }
+    .speech-bubble.warn { border-color: rgba(251, 191, 36, 0.38); }
+    .speech-bubble.danger { border-color: rgba(244, 63, 94, 0.42); }
+    .speech-bubble.violet { border-color: rgba(167, 139, 250, 0.45); }
+
+    /* Monthly Bar inside Hero */
+    .month-bar-wrap {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .month-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      margin-bottom: 6px;
+    }
+
+    .month-bar-head span { color: var(--muted); font-weight: 700; }
+    .month-bar-head strong {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      transition: width 0.35s ease, background 0.3s ease;
+    }
+
+    .piggy-deduct-note {
+      font-size: 0.69rem;
+      color: var(--purple);
+      font-weight: 700;
+      margin-top: 5px;
+      display: none;
+    }
+
+    /* 3 Stat Tiles */
+    .stats-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-tile .lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+    }
+
+    .stat-tile .val {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--text);
+      display: block;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-tile .val.purple { color: var(--purple); }
+
+    /* Slim 2-line Smart Runway Banner */
+    .action-strip {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+    }
+
+    .action-strip.show { display: block; }
+    .action-strip.warn { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.32); }
+    .action-strip.good { background: var(--green-soft); border-color: rgba(16, 185, 129, 0.32); }
+    .action-strip.danger { background: var(--red-soft); border-color: rgba(244, 63, 94, 0.35); }
+
+    .action-strip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .action-strip-msg {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+      line-height: 1.38;
+    }
+
+    .action-strip-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .action-strip.warn .action-strip-btn { background: var(--amber); color: #1c1917; }
+    .action-strip.good .action-strip-btn { background: var(--green); color: #03261c; }
+    .action-strip.danger .action-strip-btn { background: var(--red); color: #fff; }
+
+    /* Recovery Drawer */
+    .recovery-drawer {
+      display: none;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+
+    .recovery-drawer.open { display: block; }
+
+    .rec-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 8px;
+    }
+
+    .rec-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rec-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .rec-preview {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      background: rgba(8, 11, 18, 0.55);
+      padding: 7px 9px;
+      border-radius: 9px;
+      margin-bottom: 7px;
+    }
+
+    .rec-apply-btn {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      padding: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--amber);
+      color: #1c1917;
+      cursor: pointer;
+    }
+
+    .rec-apply-btn.applied { background: var(--green); color: #03261c; }
+
+    /* Quick Deduct Row */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .sec-title { font-size: 0.8rem; font-weight: 800; color: var(--muted); }
+    .sec-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .quick-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .q-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--red-text);
+      border-radius: 13px;
+      padding: 10px 2px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      direction: ltr;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .q-btn:active {
+      transform: scale(0.94);
+      background: var(--red-soft);
+      border-color: var(--red);
+    }
+
+    /* Transaction List */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .tx-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+    .tx-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .tx-info { display: flex; flex-direction: column; min-width: 0; }
+    .tx-title {
+      font-size: 0.83rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-meta { font-size: 0.69rem; color: var(--muted); }
+    .tx-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .tx-amt {
+      font-size: 0.88rem;
+      font-weight: 900;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tx-amt.expense { color: var(--red-text); }
+    .tx-amt.income { color: var(--green-bright); }
+    .tx-amt.save { color: var(--purple); }
+    .tx-amt.unsave { color: #6ee7b7; }
+    .tx-amt.withdraw_save { color: var(--amber); }
+
+    .tx-del {
+      background: var(--red-soft);
+      color: var(--red-text);
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 18px 12px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 68px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 99px;
+      padding: 11px 22px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.45);
+      cursor: pointer;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fab:active { transform: translateX(-50%) scale(0.95); }
+
+    /* Bottom Sheet */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 80;
+    }
+
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 460px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 16px calc(var(--safe-bottom) + 18px);
+      transform: translateY(105%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 90;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .sheet.open { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+      margin: 0 auto 12px;
+    }
+
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 8px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active.expense { background: var(--red-soft); color: var(--red-text); }
+    .seg-btn.active.income { background: var(--green-soft); color: var(--green-bright); }
+    .seg-btn.active.save { background: var(--purple-soft); color: var(--purple); }
+
+    .field {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 10px 13px;
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+      margin-bottom: 9px;
+    }
+
+    .field:focus { border-color: var(--accent); }
+
+    .field.big-amt {
+      font-size: 1.55rem;
+      font-weight: 900;
+      text-align: center;
+      padding: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .amt-builder {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .amt-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      border-radius: 10px;
+      padding: 7px 2px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      direction: ltr;
+    }
+
+    .amt-chip.clr { color: var(--red-text); direction: rtl; }
+    .amt-chip:active { transform: scale(0.94); }
+
+    .cat-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .cat-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cat-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary-btn:active { opacity: 0.92; }
+
+    /* Secondary Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 11px;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .cal-head {
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 3px;
+    }
+
+    .cal-day {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 2px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .cal-day.today { border-color: var(--green-bright); }
+    .cal-day.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .cal-day.over { border-color: rgba(244, 63, 94, 0.5); background: var(--red-soft); }
+    .cal-day.good { background: var(--green-soft); border-color: rgba(16, 185, 129, 0.3); }
+    .cal-day.pre { opacity: 0.38; }
+
+    .cal-d { font-size: 0.74rem; font-weight: 800; display: block; }
+    .cal-v { font-size: 0.61rem; color: var(--muted); display: block; font-variant-numeric: tabular-nums; }
+
+    /* Piggy Hero */
+    .piggy-hero {
+      text-align: center;
+      padding: 18px 14px;
+      background: linear-gradient(160deg, rgba(167, 139, 250, 0.14), var(--surface));
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-radius: 20px;
+      margin-bottom: 11px;
+    }
+
+    .piggy-big {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: var(--purple);
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .ghost-btn {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .danger-btn {
+      width: 100%;
+      background: var(--red-soft);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: var(--red-text);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lbl {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .sum-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .sum-box span {
+      display: block;
+      font-size: 0.67rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .sum-box strong {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 900;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .url-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: #93c5fd;
+      direction: ltr;
+      text-align: left;
+      word-break: break-all;
+      margin: 6px 0 8px;
+    }
+
+    /* Custom Confirmation Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .modal-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 6px; }
+    .modal-card p { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+
+    /* Bottom Nav */
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(8, 11, 18, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px calc(var(--safe-bottom) + 5px);
+      z-index: 50;
+    }
+
+    .nav-grid {
+      max-width: 460px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 5px 4px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--green-bright);
+      background: rgba(16, 185, 129, 0.11);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <div id="toast" class="toast">
+    <span id="toast-msg">تم</span>
+    <button id="toast-undo" class="toast-undo" style="display:none;" onclick="undoLastTx()">تراجع</button>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </div>
         <h1>مصاريف</h1>
-        <span class="ver-pill">v16</span>
+        <span class="ver-pill">v18</span>
       </div>
-      <span id="top-date" class="top-date">...</span>
-<!-- ... existing code ... -->
-              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                if (!sessionStorage.getItem('masarif_v16_reloaded')) {
-                  sessionStorage.setItem('masarif_v16_reloaded', '1');
-                  window.location.reload();
-                }
-              }
-            });
-          });
-        }).catch(() => {});
+      <div class="top-right">
+        <span id="top-date" class="top-date">...</span>
+        <button type="button" id="cameo-dice-btn" class="hdr-icon-btn" onclick="triggerRandomCameo(true)" title="شطحة عشوائية">🎲</button>
+        <button type="button" id="sound-toggle-btn" class="hdr-icon-btn" onclick="toggleSound()" title="الصوت">🔊</button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: الرئيسية ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="hero-top">
+          <div class="hero-balance-col">
+            <div class="hero-lbl"><span>باقي لك اليوم</span> <span id="hero-emoji">💵</span></div>
+            <div class="hero-num-row">
+              <span id="today-left-num" class="hero-num">100</span>
+            </div>
+            <div id="today-sub-txt" class="hero-sub">من حد اليوم <strong>100</strong></div>
+          </div>
+          <button type="button" id="cameo-pill" class="cameo-pill" onclick="onCameoPillClick()">
+            <span id="cameo-pill-label">🎭 لوفي</span>
+            <span class="x-exit" onclick="event.stopPropagation(); exitCameo(true)">×</span>
+          </button>
+        </div>
+
+        <!-- 60fps Anime Mascot (108x108) + Speech Bubble -->
+        <div class="companion-row">
+          <div class="mascot-wrap" id="mascot-wrap" onclick="pokeMascot()">
+            <canvas id="mascot-canvas" width="108" height="108"></canvas>
+          </div>
+          <div id="speech-bubble" class="speech-bubble good" onclick="cycleSpeech()">
+            <span id="speech-text">يا مرحب! وش مسوي اليوم؟</span>
+          </div>
+        </div>
+
+        <!-- Monthly Remaining Bar -->
+        <div class="month-bar-wrap">
+          <div class="month-bar-head">
+            <span id="month-rem-lbl">المتبقي للشهر (20 يوم)</span>
+            <strong id="month-rem-val">2,000</strong>
+          </div>
+          <div class="bar-track">
+            <div id="month-bar-fill" class="bar-fill" style="width: 100%"></div>
+          </div>
+          <div id="piggy-deduct-note" class="piggy-deduct-note">بعد خصم 0 للحصالة</div>
+        </div>
+      </div>
+
+      <!-- 3 Stat Tiles -->
+      <div class="stats-3">
+        <div class="stat-tile">
+          <span class="lbl">صرفت اليوم 💸</span>
+          <span id="stat-spent" class="val">0</span>
+        </div>
+        <div class="stat-tile">
+          <span class="lbl">حد بكرة 📅</span>
+          <span id="stat-tomorrow" class="val">100</span>
+        </div>
+        <div class="stat-tile" onclick="switchView('piggy')" style="cursor:pointer;">
+          <span class="lbl">الحصالة 🔒</span>
+          <span id="stat-piggy" class="val purple">0</span>
+        </div>
+      </div>
+
+      <!-- Slim 2-Line Smart Runway Banner -->
+      <div id="action-strip" class="action-strip">
+        <div class="action-strip-row">
+          <span id="action-strip-msg" class="action-strip-msg"></span>
+          <button type="button" id="action-strip-btn" class="action-strip-btn" onclick="handleStripAction()"></button>
+        </div>
+        <div id="recovery-drawer" class="recovery-drawer">
+          <span class="lbl">اختر كم يوم توزّع عليه زيادة اليوم:</span>
+          <div class="rec-pills" id="rec-pills">
+            <button type="button" class="rec-pill" data-ch="1" onclick="pickRecovery(1)">بكرة</button>
+            <button type="button" class="rec-pill active" data-ch="2" onclick="pickRecovery(2)">يومين</button>
+            <button type="button" class="rec-pill" data-ch="3" onclick="pickRecovery(3)">3 أيام</button>
+            <button type="button" class="rec-pill" data-ch="5" onclick="pickRecovery(5)">5 أيام</button>
+            <button type="button" class="rec-pill" data-ch="all" onclick="pickRecovery('all')">باقي الشهر</button>
+          </div>
+          <div id="rec-preview" class="rec-preview"></div>
+          <button type="button" id="rec-apply-btn" class="rec-apply-btn" onclick="toggleRecoveryPin()">تثبيت التعويض على التقويم</button>
+        </div>
+      </div>
+
+      <!-- Quick Deduct 5 Buttons -->
+      <div class="sec-head">
+        <span class="sec-title">خصم سريع ⚡</span>
+      </div>
+      <div class="quick-5">
+        <button type="button" class="q-btn" onclick="quickDeduct(10)">-10</button>
+        <button type="button" class="q-btn" onclick="quickDeduct(20)">-20</button>
+        <button type="button" class="q-btn" onclick="quickDeduct(50)">-50</button>
+        <button type="button" class="q-btn" onclick="quickDeduct(100)">-100</button>
+        <button type="button" class="q-btn" onclick="quickDeduct(200)">-200</button>
+      </div>
+
+      <!-- Recent Operations -->
+      <div class="sec-head">
+        <span class="sec-title">أحدث العمليات</span>
+        <button type="button" class="sec-link" onclick="switchView('history')">السجل الكامل ‹</button>
+      </div>
+      <div id="home-tx-list" class="tx-list"></div>
+    </section>
+
+    <!-- ==================== TAB 2: السجل ==================== -->
+    <section id="view-history" class="view">
+      <div class="panel">
+        <div class="panel-title">
+          <span>تقويم الشهر 📅</span>
+          <span id="cal-month-lbl" style="font-size:0.75rem;color:var(--muted);"></span>
+        </div>
+        <div id="cal-grid" class="cal-grid"></div>
+      </div>
+
+      <div class="sec-head">
+        <span id="history-list-title" class="sec-title">كل العمليات</span>
+        <button type="button" id="toggle-day-btn" class="sec-link" onclick="toggleHistoryFilter()">تصفية باليوم</button>
+      </div>
+      <div id="full-tx-list" class="tx-list"></div>
+    </section>
+
+    <!-- ==================== TAB 3: الحصالة ==================== -->
+    <section id="view-piggy" class="view">
+      <div class="piggy-hero">
+        <div style="font-size:0.8rem;color:var(--muted);font-weight:700;">رصيد حصالة التوفير 🔒</div>
+        <div id="piggy-big-val" class="piggy-big">0</div>
+        <div style="font-size:0.73rem;color:var(--muted);">مخصوم مباشرة من إجمالي الشهر ومحفوظ على جنب</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>إدارة الحصالة 🐷</span></div>
+        <input id="piggy-amt-input" type="number" inputmode="decimal" class="field" placeholder="أدخل المبلغ..." />
+        <button type="button" class="primary-btn" style="background:#7c3aed;margin-bottom:8px;" onclick="piggyAction('save')">+ إيداع في الحصالة</button>
+        <div class="two-col">
+          <button type="button" class="ghost-btn" style="color:var(--green-bright);" onclick="piggyAction('unsave')">↩ استعادة للميزانية</button>
+          <button type="button" class="ghost-btn" style="color:var(--amber);" onclick="piggyAction('withdraw_save')">↓ صرف من الحصالة</button>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title">سجل الحصالة</span>
+      </div>
+      <div id="piggy-tx-list" class="tx-list"></div>
+    </section>
+
+    <!-- ==================== TAB 4: الميزانية ==================== -->
+    <section id="view-budget" class="view">
+      <div class="panel">
+        <div class="panel-title"><span>ملخص صافي الميزانية 💳</span></div>
+        <div class="summary-grid">
+          <div class="sum-box">
+            <span>المبلغ الكلي</span>
+            <strong id="sum-gross">0</strong>
+          </div>
+          <div class="sum-box">
+            <span>محجوز بالحصالة</span>
+            <strong id="sum-piggy" style="color:var(--purple);">0</strong>
+          </div>
+          <div class="sum-box">
+            <span>صافي المتاح</span>
+            <strong id="sum-net" style="color:var(--green-bright);">0</strong>
+          </div>
+        </div>
+
+        <label class="lbl">نظام الميزانية</label>
+        <select id="cfg-mode" class="field" onchange="onCfgModeChange()">
+          <option value="total">ميزانية إجمالية تتقسم على الأيام</option>
+          <option value="fixed">حد يومي ثابت</option>
+        </select>
+
+        <div id="cfg-total-wrap">
+          <label class="lbl">الميزانية الإجمالية للفترة</label>
+          <input id="cfg-total" type="number" inputmode="decimal" class="field" placeholder="3000" />
+        </div>
+
+        <label class="lbl">الحد اليومي</label>
+        <input id="cfg-daily" type="number" inputmode="decimal" class="field" placeholder="100" />
+
+        <div class="two-col">
+          <div>
+            <label class="lbl">تاريخ البداية</label>
+            <input id="cfg-start" type="date" class="field" />
+          </div>
+          <div>
+            <label class="lbl">تاريخ النهاية</label>
+            <input id="cfg-end" type="date" class="field" />
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" onclick="saveBudgetSettings()">حفظ إعدادات الميزانية</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>التحديث والنسخ الاحتياطي 💾</span></div>
+        <button type="button" class="primary-btn" style="margin-bottom:8px;" onclick="forceRefreshApp()">🔄 تحديث التطبيق (مسح الكاش)</button>
+        <div class="two-col" style="margin-bottom:8px;">
+          <button type="button" class="ghost-btn" onclick="exportBackup()">📤 تصدير JSON</button>
+          <button type="button" class="ghost-btn" onclick="document.getElementById('import-file').click()">📥 استيراد ملف</button>
+          <input id="import-file" type="file" accept=".json,application/json,text/plain,*/*" style="display:none;" onchange="importBackupFile(event)" />
+        </div>
+        <button type="button" class="ghost-btn" style="width:100%;margin-bottom:8px;" onclick="togglePasteBox()">📋 لصق نص النسخة (JSON)</button>
+        <div id="paste-box" style="display:none;margin-bottom:8px;">
+          <textarea id="paste-area" rows="3" class="field" style="direction:ltr;font-size:13px;" placeholder="الصق نص النسخة الاحتياطية هنا..."></textarea>
+          <button type="button" class="primary-btn" onclick="importPastedJson()">استيراد النص الآن</button>
+        </div>
+        <button type="button" class="danger-btn" onclick="openResetModal()">🗑️ تصفير الشهر والبدء من اليوم</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>⚡ أتمتة روتينات سامسونج</span></div>
+        <div style="font-size:0.74rem;color:var(--muted);">افتح الرابط التالي تلقائياً من Samsung Routines عند استلام رسالة البنك:</div>
+        <div id="auto-url-box" class="url-box"></div>
+        <button type="button" class="ghost-btn" style="width:100%;" onclick="copyAutoUrl()">نسخ رابط الأتمتة</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating + Button -->
+  <button type="button" id="fab-btn" class="fab" onclick="openSheet()">+ عملية جديدة</button>
+
+  <!-- Bottom Sheet (Anti-Auto-Keyboard) -->
+  <div id="sheet-backdrop" class="backdrop" onclick="closeSheet()"></div>
+  <div id="entry-sheet" class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="seg-3">
+      <button type="button" id="seg-expense" class="seg-btn active expense" onclick="setSheetMode('expense')">مصروف 💸</button>
+      <button type="button" id="seg-income" class="seg-btn income" onclick="setSheetMode('income')">+ دخل 👑</button>
+      <button type="button" id="seg-save" class="seg-btn save" onclick="setSheetMode('save')">للحصالة 🔒</button>
+    </div>
+
+    <input id="in-amount" type="number" inputmode="decimal" class="field big-amt" placeholder="0" readonly />
+
+    <div class="amt-builder">
+      <button type="button" class="amt-chip" onclick="addSheetAmt(10)">+10</button>
+      <button type="button" class="amt-chip" onclick="addSheetAmt(25)">+25</button>
+      <button type="button" class="amt-chip" onclick="addSheetAmt(50)">+50</button>
+      <button type="button" class="amt-chip" onclick="addSheetAmt(100)">+100</button>
+      <button type="button" class="amt-chip clr" onclick="clearSheetAmt()">مسح</button>
+    </div>
+
+    <div class="two-col">
+      <input id="in-note" type="text" class="field" placeholder="ملاحظة اختيارية..." readonly />
+      <input id="in-date" type="date" class="field" />
+    </div>
+
+    <div id="sheet-cats" class="cat-wrap">
+      <button type="button" class="cat-chip active" onclick="pickSheetCat(this, 'عام')">عام</button>
+      <button type="button" class="cat-chip" onclick="pickSheetCat(this, 'قهوة')">☕ قهوة</button>
+      <button type="button" class="cat-chip" onclick="pickSheetCat(this, 'أكل')">🍔 أكل</button>
+      <button type="button" class="cat-chip" onclick="pickSheetCat(this, 'مشاوير')">🚗 مشاوير</button>
+      <button type="button" class="cat-chip" onclick="pickSheetCat(this, 'تسوق')">🛍️ تسوق</button>
+      <button type="button" class="cat-chip" onclick="pickSheetCat(this, 'فواتير')">🧾 فواتير</button>
+    </div>
+
+    <button type="button" id="sheet-submit" class="primary-btn" onclick="submitSheet()">خصم المبلغ</button>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="modal-bg" onclick="if(event.target.id==='reset-modal') closeResetModal()">
+    <div class="modal-card">
+      <h3>تصفير بيانات الشهر؟</h3>
+      <p>سيتم مسح جميع العمليات الحالية والبدء من تاريخ اليوم بنفس إعدادات ميزانيتك.</p>
+      <div class="two-col">
+        <button type="button" class="ghost-btn" onclick="closeResetModal()">إلغاء</button>
+        <button type="button" class="danger-btn" onclick="confirmResetAll()">نعم، صفّر الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="nav">
+    <div class="nav-grid">
+      <button type="button" id="nav-home" class="nav-btn active" onclick="switchView('home')">
+        <span>🏠</span>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" id="nav-history" class="nav-btn" onclick="switchView('history')">
+        <span>📅</span>
+        <span>السجل</span>
+      </button>
+      <button type="button" id="nav-piggy" class="nav-btn" onclick="switchView('piggy')">
+        <span>🔒</span>
+        <span>الحصالة</span>
+      </button>
+      <button type="button" id="nav-budget" class="nav-btn" onclick="switchView('budget')">
+        <span>⚙️</span>
+        <span>الميزانية</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /* ==================== 1. 8-BIT ARCADE SOUND ENGINE (WEB AUDIO API) ==================== */
+    const SoundEngine = (() => {
+      let ctx = null;
+
+      function ensureCtx() {
+        if (!state || state.soundEnabled === false) return null;
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+          }
+          if (ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        } catch (e) { return null; }
+      }
+
+      function unlock() {
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+        } catch (e) {}
+      }
+
+      window.addEventListener('pointerdown', unlock, { passive: true });
+      window.addEventListener('click', unlock, { passive: true });
+
+      function playTone(type, freqStart, freqEnd, duration, gainPeak = 0.09, delay = 0) {
+        const c = ensureCtx();
+        if (!c) return;
+        const t0 = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, t0);
+        if (freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(gainPeak, t0 + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t0);
+        osc.stop(t0 + duration + 0.02);
+      }
+
+      function playNoise(duration, gainPeak = 0.08, delay = 0) {
+        const c = ensureCtx();
+        if (!c) return;
+        const t0 = c.currentTime + delay;
+        const bufferSize = Math.floor(c.sampleRate * duration);
+        const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource();
+        src.buffer = buffer;
+        const filter = c.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100, t0);
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(gainPeak, t0);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        src.start(t0);
+        src.stop(t0 + duration + 0.01);
+      }
+
+      return {
+        playDeduct() {
+          playTone('square', 520, 140, 0.16, 0.09, 0);
+          playTone('square', 220, 75, 0.14, 0.08, 0.12);
+          playNoise(0.11, 0.08, 0.28);
+        },
+        playIncome() {
+          playTone('square', 523.25, 523.25, 0.09, 0.09, 0);
+          playTone('square', 659.25, 659.25, 0.09, 0.09, 0.08);
+          playTone('square', 783.99, 783.99, 0.10, 0.10, 0.16);
+          playTone('triangle', 1046.5, 1080, 0.24, 0.12, 0.24);
+        },
+        playSave() {
+          playTone('sine', 987.77, 987.77, 0.08, 0.11, 0);
+          playTone('triangle', 1318.51, 1340, 0.22, 0.12, 0.075);
+        },
+        playBeggar() {
+          playTone('triangle', 840, 620, 0.06, 0.08, 0);
+          playTone('square', 392.0, 385.0, 0.14, 0.08, 0.08);
+          playTone('square', 311.13, 290.0, 0.26, 0.09, 0.23);
+        },
+        playCameo(id) {
+          // Cartoon smoke poof + iconic mini 8-bit jingle
+          playNoise(0.09, 0.07, 0);
+          if (id === 'mario') {
+            playTone('square', 987.77, 987.77, 0.07, 0.09, 0.06);
+            playTone('square', 1318.51, 1318.51, 0.22, 0.1, 0.13);
+          } else if (id === 'gojo') {
+            playTone('sine', 660, 1320, 0.22, 0.09, 0.05);
+            playTone('triangle', 990, 1480, 0.24, 0.08, 0.14);
+          } else if (id === 'goku') {
+            playTone('sawtooth', 260, 880, 0.26, 0.07, 0.05);
+            playTone('square', 520, 1040, 0.16, 0.07, 0.18);
+          } else if (id === 'batman' || id === 'kratos' || id === 'geralt') {
+            playTone('sawtooth', 165, 130, 0.16, 0.08, 0.05);
+            playTone('square', 130, 98, 0.24, 0.09, 0.16);
+          } else if (id === 'saitama') {
+            playTone('triangle', 440, 440, 0.08, 0.08, 0.08);
+          } else if (id === 'zoro') {
+            playTone('sawtooth', 1400, 420, 0.12, 0.07, 0.05);
+            playTone('triangle', 880, 1200, 0.1, 0.07, 0.14);
+          } else {
+            playTone('square', 440, 587, 0.09, 0.08, 0.05);
+            playTone('square', 587, 880, 0.16, 0.09, 0.13);
+          }
+        },
+        playPoke(comboLevel = 1, outfit = 'none') {
+          if (comboLevel >= 7) {
+            playTone('sine', 640, 320, 0.12, 0.09, 0);
+            playTone('sine', 340, 720, 0.12, 0.09, 0.11);
+            playTone('sine', 700, 280, 0.16, 0.09, 0.22);
+            return;
+          }
+          if (outfit === 'beggar' && comboLevel <= 2) {
+            playTone('triangle', 920, 680, 0.07, 0.1, 0);
+            playTone('triangle', 760, 520, 0.09, 0.07, 0.06);
+            return;
+          }
+          if (outfit === 'king' && comboLevel <= 2) {
+            playTone('triangle', 783.99, 783.99, 0.07, 0.09, 0);
+            playTone('sine', 1046.5, 1046.5, 0.14, 0.1, 0.06);
+            return;
+          }
+          const base = 280 + Math.min(comboLevel, 6) * 55;
+          playTone('triangle', base, base * 1.45, 0.11, 0.1, 0);
+        },
+        playTap() {
+          playTone('sine', 680, 520, 0.03, 0.04, 0);
+        }
+      };
+    })();
+
+    /* ==================== 2. SAFE MATH & DATE HELPERS ==================== */
+    function round1(n) { return Math.round((Number(n || 0) + Number.EPSILON) * 10) / 10; }
+    function cleanZero(n) { const r = round1(n); return Math.abs(r) < 0.05 ? 0 : r; }
+    function fmt(n) { return cleanZero(n).toLocaleString('en-US'); }
+
+    function normalizeDigits(str) {
+      return String(str || '')
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+    }
+
+    function parseNum(val) {
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      const s = normalizeDigits(val).replace(/,/g, '.').replace(/[^\d.-]/g, '');
+      const n = parseFloat(s);
+      return isFinite(n) ? n : 0;
+    }
+
+    function toLocalISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTodayDate() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function getTodayISO() { return toLocalISO(getTodayDate()); }
+
+    function getDatesBetween(startISO, endISO) {
+      const list = [];
+      const [sy, sm, sd] = startISO.split('-').map(Number);
+      const [ey, em, ed] = endISO.split('-').map(Number);
+      let cur = new Date(sy, sm - 1, sd);
+      const end = new Date(ey, em - 1, ed);
+      let guard = 0;
+      while (cur <= end && guard < 400) {
+        list.push(toLocalISO(cur));
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+      }
+      return list.length ? list : [startISO];
+    }
+
+    function normalizeDateISO(raw, fallback) {
+      if (!raw) return fallback;
+      const s = normalizeDigits(String(raw)).trim();
+      const m = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? fallback : toLocalISO(d);
+    }
+
+    const DAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+    function shortArDate(iso) {
+      const [, m, d] = iso.split('-').map(Number);
+      return `${d} ${MONTHS_AR[m - 1]}`;
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function haptic(ms = 14) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+    }
+
+    /* ==================== 3. DUAL STORAGE (LOCALSTORAGE + INDEXEDDB) ==================== */
+    const STORAGE_KEY = 'masarif_smart_v8';
+    const LEGACY_KEYS = ['masarif_v9_state', 'masarif_smart_v7', 'masarif_smart_v6', 'masarif_smart_v5', 'masarif_smart_v4', 'masarif_smart_v3', 'masarif_smart_v2', 'masarif_smart_v1'];
+    const IDB_NAME = 'masarif_idb_v8';
+    const IDB_STORE = 'app_state';
+
+    function defaultState(keepMode = 'total', keepTotal = 3000, keepDaily = null, keepSound = true) {
+      const today = getTodayDate();
+      const startISO = toLocalISO(today);
+      const endISO = toLocalISO(new Date(today.getFullYear(), today.getMonth() + 1, 0));
+      const days = Math.max(1, getDatesBetween(startISO, endISO).length);
+      const daily = keepDaily || Math.max(1, Math.floor(keepTotal / days));
+      const total = keepMode === 'fixed' ? round1(daily * days) : round1(keepTotal);
+      return {
+        version: '18',
+        soundEnabled: keepSound !== false,
+        budgetMode: keepMode,
+        totalBudget: total,
+        fixedDailyLimit: daily,
+        startDate: startISO,
+        endDate: endISO,
+        manualPlans: {},
+        transactions: [],
+        updatedAt: Date.now()
+      };
+    }
+
+    function normalizePayload(rawInput) {
+      if (!rawInput) return null;
+      let obj = typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
+      if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+        if (obj.data && typeof obj.data === 'object') obj = obj.data;
+        else if (obj.state && typeof obj.state === 'object') obj = obj.state;
+      }
+      if (!obj || typeof obj !== 'object') return null;
+
+      const todayISO = getTodayISO();
+      const endDef = toLocalISO(new Date(getTodayDate().getFullYear(), getTodayDate().getMonth() + 1, 0));
+      let startDate = normalizeDateISO(obj.startDate || obj.start, todayISO);
+      let endDate = normalizeDateISO(obj.endDate || obj.end, endDef);
+      if (endDate < startDate) endDate = endDef >= startDate ? endDef : startDate;
+
+      const days = Math.max(1, getDatesBetween(startDate, endDate).length);
+      const rawMode = obj.budgetMode || obj.mode;
+      const budgetMode = (rawMode === 'fixed' || rawMode === 'daily') ? 'fixed' : 'total';
+      const fixedDailyLimit = round1(parseNum(obj.fixedDailyLimit || obj.dailyLimit || 100) || 100);
+      const totalBudget = round1(parseNum(obj.totalBudget || obj.budget) || (fixedDailyLimit * days));
+
+      const rawTxs = Array.isArray(obj.transactions) ? obj.transactions : [];
+      const transactions = rawTxs.map((tx, i) => {
+        if (!tx || typeof tx !== 'object') return null;
+        const amount = Math.abs(round1(parseNum(tx.amount || tx.val || tx.value)));
+        if (amount <= 0) return null;
+        let t = String(tx.type || 'expense').toLowerCase();
+        if (t === 'piggy_in' || t === 'sav') t = 'save';
+        else if (t === 'piggy_out' || t === 'unsav') t = 'unsave';
+        else if (t === 'wsav') t = 'withdraw_save';
+        else if (t === 'inc' || t === 'add') t = 'income';
+        else if (t === 'exp' || t === 'deduct') t = 'expense';
+        if (!['expense', 'income', 'save', 'unsave', 'withdraw_save'].includes(t)) t = 'expense';
+        return {
+          id: tx.id || (Date.now() + i),
+          type: t,
+          amount,
+          category: String(tx.category || tx.cat || (t === 'income' ? 'دخل إضافي' : t === 'save' ? 'توفير' : 'عام')),
+          note: String(tx.note || ''),
+          date: normalizeDateISO(tx.date, todayISO)
+        };
+      }).filter(Boolean);
+
+      return {
+        version: '18',
+        soundEnabled: obj.soundEnabled !== false,
+        budgetMode,
+        totalBudget,
+        fixedDailyLimit,
+        startDate,
+        endDate,
+        manualPlans: (obj.manualPlans && typeof obj.manualPlans === 'object') ? obj.manualPlans : {},
+        transactions,
+        updatedAt: obj.updatedAt || Date.now()
+      };
+    }
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject('no-idb');
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = () => reject('idb-err');
       });
     }
 
-    function forceRefreshApp() {
-      showToast('جاري مسح الكاش وتحديث التطبيق...');
-      persistState();
+    function saveToIDB(snapshot) {
+      return openIDB().then(db => new Promise(resolve => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(snapshot, 'current');
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      })).catch(() => false);
+    }
+
+    function loadFromIDB() {
+      return openIDB().then(db => new Promise(resolve => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get('current');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      })).catch(() => null);
+    }
+
+    function loadInitialState() {
       try {
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = normalizePayload(raw);
+          if (parsed) return parsed;
         }
-        if ('caches' in window) {
-          caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+        for (const k of LEGACY_KEYS) {
+          const old = localStorage.getItem(k);
+          if (old) {
+            const parsed = normalizePayload(old);
+            if (parsed) return parsed;
+          }
         }
       } catch (e) {}
-      setTimeout(() => {
-        const clean = window.location.href.split('?')[0].split('#')[0];
-        window.location.replace(`${clean}?v=16&t=${Date.now()}`);
-      }, 400);
+      return defaultState();
     }
-<!-- ... existing code ... -->
-      return {
-        version: '16.0',
-        budgetMode: keepMode,
-        totalBudget: round1(totalBudget),
-<!-- ... existing code ... -->
-      return {
-        version: '16.0',
-        budgetMode,
-        totalBudget,
-<!-- ... existing code ... -->
-      afterIncome: [
-        "أوه يا هلا بالفلوس! انتعش الرصيد وصار {monthRem} 💵✨",
-        "الحمد لله، دخل جديد يفتح النفس ويعدّل المزاج!",
-        "يا سلام! الفلوس دايم تحل كل شي، رصيدك الحين {monthRem}",
-        "أخيراً شي يدخل بدل ما يطلع 😂 رصيدك صار {monthRem}",
-        "مبروك الدخل الإضافي! بس لا تتحمس وتصرفه بنفس اليوم ها",
-        "محفظتك تقول لك شكراً من أعماق قلبها 💚",
-        "رزق جديد! رصيدك {monthRem}، وزّعها صح ولا تتهور",
-        "يا زين اللون الأخضر يوم يزيد الرصيد، صار {monthRem}",
-        "انتعاش مالي فوري! تقدر تحط جزء منها بالحصالة لو تبي",
-        "أحلى إشعار ممكن أشوفه اليوم! رصيدك {monthRem}"
+
+    let state = loadInitialState();
+
+    function persistState() {
+      state.updatedAt = Date.now();
+      const snap = JSON.parse(JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snap)); } catch (e) {}
+      return saveToIDB(snap);
+    }
+
+    loadFromIDB().then(idbObj => {
+      if (!idbObj) return;
+      const norm = normalizePayload(idbObj);
+      if (!norm) return;
+      if ((norm.updatedAt || 0) > (state.updatedAt || 0) || (state.transactions.length === 0 && norm.transactions.length > 0)) {
+        state = norm;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        syncSoundUI();
+        syncBudgetInputs();
+        render(false);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') persistState();
+    });
+    window.addEventListener('pagehide', () => persistState());
+
+    function syncSoundUI() {
+      const btn = document.getElementById('sound-toggle-btn');
+      const on = state.soundEnabled !== false;
+      btn.textContent = on ? '🔊' : '🔇';
+      btn.classList.toggle('muted', !on);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !(state.soundEnabled !== false);
+      syncSoundUI();
+      persistState();
+      if (state.soundEnabled) SoundEngine.playTap();
+      showToast(state.soundEnabled ? 'تم تشغيل الأصوات 🔊' : 'تم كتم الأصوات 🔇');
+    }
+
+    /* ==================== 4. 12 ICONIC CAMEOS ("خارجيات") + 280+ PHRASES ==================== */
+    const CAMEOS = {
+      luffy: {
+        name: 'لوفي',
+        emoji: '🏴‍☠️',
+        tone: 'warn',
+        body: { r: 253, g: 215, b: 170 },
+        lines: [
+          "أنا بصير ملك التوفير! 🍖🏴‍☠️",
+          "الون بيس الحقيقي هو الرصيد الباقي ({monthRem})! ✨",
+          "شيشيشي! صرفت {spent}؟ جيب لي لحم وخلاص! 🍖",
+          "يا طاقم! حدنا اليوم {limit}، لا حد يضيع الكنز! 🏴‍☠️",
+          "جير فايف على التبذير! باقي لك {rem} اليوم 🔥",
+          "حصالتك فيها {piggy}؟ هذي تكفي وليمة لحم كاملة! 🍖😂",
+          "باقي {days} يوم ونوصل لجزيرة الراتب! استعدوا ⛵"
+        ]
+      },
+      zoro: {
+        name: 'زورو',
+        emoji: '⚔️',
+        tone: 'good',
+        body: { r: 235, g: 214, b: 188 },
+        lines: [
+          "وين راح الرصيد؟ شكلي ضيّعت الطريق للمحفظة ⚔️",
+          "ثلاثة سيوف ضد التبذير! باقي لك {rem} اليوم ⚔️💚",
+          "ما ضعت... المحفظة هي اللي تحركت من مكانها! 😤",
+          "صرفت {spent}؟ سأقطع هذه الفاتورة بنصفين! ⚔️",
+          "باقي {days} يوم؟ دلّوني على الطريق يمين ولا يسار؟ 🧭",
+          "رصيدك {monthRem}... لا شيء حدث في المحفظة اليوم 🩸⚔️",
+          "إذا ما مسكت يدك عن الصرف، بضيع طريق الحصالة ({piggy})!"
+        ]
+      },
+      mario: {
+        name: 'ماريو',
+        emoji: '🍄',
+        tone: 'danger',
+        body: { r: 254, g: 215, b: 175 },
+        lines: [
+          "It's-a me! كل ريال توفره يطلع صوت كوين 🪙🍄",
+          "ماما ميا! صرفنا {spent} اليوم! 🍄😱",
+          "لا تطيح في الحفرة المالية، باقي لك {rem} اليوم! 🕳️",
+          "رصيدك {monthRem}؟ خذ فطر أحمر وكبّر الميزانية! 🍄✨",
+          "ياهوو! حصالتك فيها {piggy} كوين ذهبي 🪙",
+          "باوزر يبي يسرق ميزانيتك ({limit})، انتبه منه! 🔥",
+          "باقي {days} مراحل ونوصل للقلعة! Let's-a go! 🏰"
+        ]
+      },
+      gojo: {
+        name: 'غوجو',
+        emoji: '🤞',
+        tone: 'violet',
+        body: { r: 241, g: 245, b: 249 },
+        lines: [
+          "توسيع المجال: توفير لا نهائي 🤞✨",
+          "لا تخاف على الميزانية ({monthRem})... لأني الأقوى 😎",
+          "حدك اليوم {limit}؟ سهل، ما يلمسني الصرف أصلاً ♾️",
+          "الأزرق يشفط الفلوس والأحمر يطرد الفواتير.. بنفسجي! 🟣",
+          "صرفت {spent}؟ عادي، عيناي الست تشوف كل ريال 👀✨",
+          "باقي {days} يوم؟ Nah, I'd save. 🤞",
+          "حصالتك فيها {piggy}.. مستوى خاص بدون منازع 💎"
+        ]
+      },
+      naruto: {
+        name: 'ناروتو',
+        emoji: '🍥',
+        tone: 'warn',
+        body: { r: 253, g: 216, b: 176 },
+        lines: [
+          "داتيبايو! هذا طريق النينجا في التوفير 🍥🔥",
+          "حتى لو سويت ألف نسخة ظل، ما حد بيدفع عنك فاتورة الرامن! 🍜",
+          "رصيدك {monthRem}، خلك قد الهوكاجي يا بطل! 🍥",
+          "راسينجان على الطلبات العشوائية! باقي لك {rem} 🌀",
+          "صرفت {spent} اليوم؟ شكلك رحت إيتشيراكو رامن بدوني 🍜😤",
+          "باقي {days} يوم على نهاية المهمة.. لا تستسلم أبداً! 💪",
+          "حصالتك فيها {piggy}، هذا هو الكنز الحقيقي داتيبايو! ✨"
+        ]
+      },
+      goku: {
+        name: 'غوكو',
+        emoji: '⚡',
+        tone: 'warn',
+        body: { r: 253, g: 216, b: 176 },
+        lines: [
+          "كاميهاميها على المصاريف الزايدة! ⚡🔥",
+          "قوة التوفير عندك تعدّت الـ 9000! رصيدك {monthRem} ⚡",
+          "أحتاج أكل كثير... بس حدك اليوم {limit} بس! 🍗😅",
+          "تحولت سوبر سايان عشان أحمي الـ {rem} الباقية اليوم! 💛⚡",
+          "صرفت {spent}؟ هذا خصم قوي، خلني أتدرب أكثر! 💪",
+          "جمعنا {piggy} في الحصالة.. باقي شوي ونجمع كرات التنين! 🐉",
+          "باقي {days} يوم في غرفة الزمان والمكان المالية! ⏳"
+        ]
+      },
+      batman: {
+        name: 'باتمان',
+        emoji: '🦇',
+        tone: 'violet',
+        body: { r: 30, g: 41, b: 59 },
+        lines: [
+          "المدينة تحتاجك... بس محفظتك تحتاجك أكثر 🦇",
+          "أنا الظلام... وأنا اللي أراقب فاتورة القهوة ({spent}) ☕🦇",
+          "العدالة ما تنام، والتوفير ما ينام.. باقي {rem} 🌙",
+          "ألفريد! كم باقي في خزينة غوثام؟ {monthRem}؟ جيد 🦇",
+          "مع وقت تحضير كافي، نقدر نعدي الـ {days} يوم بسلام 🧠",
+          "حصالتك فيها {piggy}.. تكفي نصلح الباتموبيل 🚗🦇",
+          "أقسمت أن أحمي حد اليوم ({limit}) من أي تبذير!"
+        ]
+      },
+      walter: {
+        name: 'هايزنبرغ',
+        emoji: '🎩',
+        tone: 'good',
+        body: { r: 245, g: 214, b: 182 },
+        lines: [
+          "أنا اللي أدق الباب... وأنا اللي أراقب الميزانية 🎩",
+          "نحتاج نطبخ خطة توفير نقية بنسبة 99.1%! 🧪💎",
+          "قل اسمي... أنت باقي لك {rem} اليوم 🎩😎",
+          "جيسي! ليش صرفنا {spent} اليوم يا جيسي?! 🧪😤",
+          "رصيد الشهر {monthRem}.. شغل نظيف ودقيق 100% 💎",
+          "حصالتك فيها {piggy}.. هذي البداية بس يا صاحبي 🎩",
+          "باقي {days} يوم، التزم بالمعادلة الكيميائية للتوفير!"
+        ]
+      },
+      kratos: {
+        name: 'كريتوس',
+        emoji: '🪓',
+        tone: 'danger',
+        body: { r: 226, g: 232, b: 240 },
+        lines: [
+          "يا ولدي (BOY)... امسك فلوسك! 🪓😠",
+          "الغضب الإسبارطي ما يدفع الإيجار، رصيدك {monthRem} 🪓",
+          "لا تتهور بالصرف، خلك محارب حكيم.. باقي {rem} 🛡️",
+          "صرفت {spent}؟ أين الانضباط يا ولدي؟! 🪓",
+          "حصالتك فيها {piggy}.. هذا يكفي لرحلة جبل الأولمب ⛰️",
+          "الآلهة تراقب حدك اليومي ({limit})، لا تخذلهم!",
+          "باقي {days} يوم.. استعد للمعركة المالية القادمة 🪓🔥"
+        ]
+      },
+      spiderman: {
+        name: 'سبايدرمان',
+        emoji: '🕷️',
+        tone: 'danger',
+        body: { r: 220, g: 38, b: 38 },
+        lines: [
+          "مع الميزانية الكبيرة تأتي مسؤولية كبيرة 🕷️",
+          "حاسة العنكبوت تحذرني من الطلب الجاي! باقي {rem} 🕸️",
+          "يا جارك الودود، حصالتك فيها {piggy}! 🕷️✨",
+          "صرفت {spent}؟ العم بن ما كان بيرضى بهالصرف 😅",
+          "رصيد الشهر {monthRem}، خلنا نتأرجح لنهاية الشهر بسلام 🕸️",
+          "حدك اليوم {limit}.. لا تخلي الفواتير تصيدك في الشبكة!",
+          "باقي {days} يوم ونخلص الشهر بدون أي إصابة مالية 🕷️💪"
+        ]
+      },
+      geralt: {
+        name: 'جيرالت',
+        emoji: '🐺',
+        tone: 'violet',
+        body: { r: 226, g: 232, b: 240 },
+        lines: [
+          "هممم... ريحة خصم قريب في الجو 🐺⚔️",
+          "ارمِ عملة لويتشر الميزانية.. رصيدك {monthRem} 🪙🐺",
+          "الوحوش سهلة، الصعب تمسك يدك عن التوصيل! 🍔⚔️",
+          "الميدالية تهتز... شكلك ناوي تصرف الـ {rem} الباقية 🐺",
+          "صرفت {spent}؟ هممم... تباً 🐺😐",
+          "سيف فضي للفواتير، وسيف فولاذي للتبذير! حدك {limit} ⚔️",
+          "باقي {days} يوم.. وش رايك بجولة غوينت بدال التسوق؟ 🃏"
+        ]
+      },
+      saitama: {
+        name: 'سايتاما',
+        emoji: '🥊',
+        tone: 'warn',
+        body: { r: 254, g: 224, b: 192 },
+        lines: [
+          "أوكي. 😐",
+          "بلكمة وحدة أصفّر المصاريف... بس اليوم فيه تخفيضات بالسوبرماركت! 🛒",
+          "صرفت {spent}؟ عادي، بس لا تفوت خصم الخضار اليوم 🥬😐",
+          "رصيدك {monthRem}.. ممتاز، نقدر نشتري لحم بالتخفيض 🥊",
+          "100 ضغط، 100 بطن، و0 صرف عشوائي كل يوم! 💪",
+          "باقي لك {rem} اليوم.. أوكي، يكفي كيس بطاطس 😐",
+          "حصالتك فيها {piggy}؟ جينوس بيكتب هذا في دفتر الملاحظات 📝"
+        ]
+      }
+    };
+    const CAMEO_KEYS = Object.keys(CAMEOS);
+
+    const PHRASES = {
+      welcome: [
+        "يا مرحب! وش مسوي اليوم؟ 👀",
+        "يا هلا بالحب، الأخبار؟ جاهز نضبط الميزانية؟ ✨",
+        "أهلاً أهلاً! نورت التطبيق، كيف الصرف اليوم؟ 😎",
+        "حيا الله الغالي! رصيدك {monthRem} ووضعك تحت السيطرة 💵",
+        "صباح أو مساء الفل! خلنا نشوف وش باقي لنا اليوم ✌️",
+        "يا هلا بالطش والرش! معك {rem} تصرفها اليوم 🪙",
+        "أرحب! جيت بوقتك، الميزانية كانت تسأل عنك 😂",
+        "هلا والله! ناوي توفر اليوم ولا ناوي تصرف؟ 🤔",
+        "نورت يا بطل! باقي على نهاية الفترة {days} يوم 💪",
+        "يا مرحبا ومسهلا! حدك اليوم {limit}، خلنا نعديها صح ✨",
+        "أهلين! اشتقنالك، رصيد الشهر حالياً {monthRem} 💚",
+        "هلا بالزين! وش خطتنا المالية لليوم؟ 🗓️",
+        "يا هلا! إن شاء الله اليوم يكون يوم توفير مو صرف 🐷",
+        "حياك! كل شي مرتب قدامك، معك {rem} لليوم 👑",
+        "أهلاً يا وحش! خلنا نمسك اليد شوي ونكمل الشهر مرتاحين 🔥"
+      ],
+      clean: [
+        "يوم نظيف بدون أي صرف للحين! كمل كذا 💪",
+        "صفر صرف اليوم؟ ياخي أنت أسطورة التوفير 🫡",
+        "المحفظة قاعدة تبتسم لك اليوم، ما انخصم منها ريال 😌",
+        "لو قفلت اليوم بدون صرف، بكرة يرتفع حدك لـ {tomorrow} 🔥",
+        "ما شاء الله عليك! ماسك يدك صح اليوم ✨",
+        "يوم نظيف 100%! تقدر ترحّل {rem} لبكرة أو تحطها بالحصالة 🐷",
+        "هدوء تام في المصاريف اليوم.. عساها دوم 💚",
+        "صرفك اليوم صفر! كذا نقدر نقول إنك مسيطر فعلاً 👑",
+        "ما صرفت شي للحين، معك {limit} كاملة جاهزة ✨",
+        "إنجاز عظيم! عدى جزء من اليوم بدون ما تفتح المحفظة 😎",
+        "الريالات قاعدة بمكانها مرتاحة اليوم، كفو عليك 💵",
+        "إذا استمريت كذا، آخر الشهر بتصير مليونير 😂",
+        "يوم أبيض ونظيف! باقي لك {rem} كاملة اليوم 🌿",
+        "صفر مصاريف! تحب تحط جزء من حد اليوم بالحصالة؟ 🔒",
+        "أحلى شي أشوفه هو رقم 0 عند (صرفت اليوم) 😌✨",
+        "ولا ريال طلع اليوم! المحفظة تقول لك الله يسعدك 💚",
+        "ما لمست الفلوس للحين؟ هذا الانضباط اللي نبيه 🫡",
+        "يوم توفير بامتياز، حد بكرة بينتعش ويصير {tomorrow} 🚀",
+        "عز الله إنك قدها! صفر صرف والرصيد {monthRem} 💵",
+        "خلها كذا لين الليل وتكسب يوم نظيف كامل ⭐"
+      ],
+      chill: [
+        "خطتك ماشية كويس جداً! صرفت {spent} وباقي لك {rem} 👍",
+        "وضعك رايق وموزون، لسه معك {rem} تكمل فيها يومك 😌",
+        "صرف خفيف ولطيف ({spent})، الأمور تمام التمام ✨",
+        "مسيطر على الوضع! رصيدك الشهري {monthRem} ووضعك سليم 💚",
+        "توازن رهيب اليوم، صرفت {spent} من أصل {limit} 👌",
+        "كفو! صرفك عقلاني جداً وباقي معك {rem} 💵",
+        "أمورك في السليم، لو وقفت هنا بكرة حدك {tomorrow} 🔥",
+        "يا زين الترتيب! ماشي على الخطة بالملي 🎯",
+        "صرفك اليوم {spent} بس، يعني لسه في المنطقة الآمنة 🛡️",
+        "مرتاحين اليوم! باقي لك {rem} وباقي للشهر {days} يوم 📅",
+        "أداء مالي ممتاز اليوم، استمر على نفس الرتم 💪",
+        "كل شي تحت السيطرة، المحفظة راضية عنك اليوم 😄",
+        "صرف هادي ومريح، باقي معك {rem} لليوم ✨",
+        "ما شاء الله، تحكم ممتاز بالمصاريف اليوم 🫡",
+        "الوضع مستتب! صرفت {spent} ولسه الخير واجد ({rem}) 💚",
+        "صرفك خفيف على القلب وعلى الجيب، كمل كذا 😌",
+        "باقي معك {rem} اليوم، يعني أمورك طيبة جداً 👍",
+        "حلو حلو! ماشي بهدوء وبدون أي تهور مالي ✨",
+        "كأنك وزير مالية اليوم، صرفك {spent} بس 😂💵",
+        "لسه معك مساحة حلوة اليوم ({rem})، استمتع بعقلانية 🌟"
+      ],
+      mid: [
+        "وصلنا نص الحد تقريباً! صرفت {spent} وباقي {rem} 👀",
+        "انتبه شوي، عديت نص ميزانية اليوم.. باقي لك {rem} ⚖️",
+        "نص الحد راح ({spent})، النص الثاني خله للأشياء المهمة بس 👍",
+        "ماشي تمام بس خفف الدعسة شوي باقي اليوم 🚗",
+        "صرفت {spent} من {limit}، لسه في الأمان بس ركّز 🧐",
+        "باقي لك {rem} اليوم، لا تخلصها كلها على قهوة 😂☕",
+        "النص الأول انصرف، خلنا نحافظ على الـ {rem} الباقية 💪",
+        "وضعك لسه كويس بس قربنا من النص الثاني، انتبه ⏱️",
+        "صرفت {spent}، لو مسكت يدك الحين بتقفل اليوم بسلام ✨",
+        "تذكير لطيف: باقي معك {rem} بس لباقي اليوم 📝",
+        "نسبة الصرف متوسطة، رصيد الشهر حالياً {monthRem} 💳",
+        "خل بالك على الـ {rem} الباقية، لا تروح على أشياء ما تسوى 👀",
+        "نص الطريق انقطع، باقي لك {rem} تكمل فيها يومك 🧭",
+        "صرفك {spent} لحد الحين، لا بأس بس لا تشدها زيادة 👍",
+        "المؤشر في النص بالضبط، أنت اللي تقرر تقفلها أخضر ولا أحمر ⚖️",
+        "حافظ على الـ {rem} الباقية، بكرة بتفيدك لو ترحّلت 📅",
+        "باقي نص الحد، يعني لسه في أمل نطلع بفائض اليوم 💪",
+        "هدّي شوي بعد هالـ {spent} عشان نكمل اليوم مرتاحين 😌"
+      ],
+      low: [
+        "صرفت كثير اليوم ({spent}) بس لسه في الحد! باقي {rem} 😅",
+        "يا ساتر! ما بقى لك اليوم إلا {rem}، أمسك فرامل 🛑",
+        "قربت تقفل حد اليوم، باقي معك {rem} تكمل فيها بهدوء 😰",
+        "هانت بس انتبه! {rem} بس اللي باقية لك اليوم 😅",
+        "المحفظة قاعدة تعرق، ما بقى من حد اليوم إلا {rem} 💧",
+        "خفف الصرف باقي اليوم عشان ما نلبس لبس الشحّاذ 😂🥣",
+        "وصلنا للخط الأصفر! باقي {rem} من أصل {limit} ⚠️",
+        "أي طلعة زيادة اليوم بتخلينا نتجاوز الحد، معك {rem} بس 👀",
+        "أمسك يدك يا بطل! باقي {rem} وتقفل حد اليوم بسلام 🙏",
+        "قريب جداً من الحد ({spent} من {limit})، هدّي اللعب شوي 😅",
+        "باقي لك {rem}، لو عديتها بدون صرف زيادة بتكون بطل 💪",
+        "تنبيه ودي: الـ {rem} هذي آخر شي لليوم، دير بالك عليها 🪙",
+        "على الحافة! ما بقى إلا {rem} ونطلع برا الحد 😰",
+        "قفل تطبيقات التوصيل الحين! باقي لك {rem} بس اليوم 🍔🚫",
+        "شوف قطرة العرق؟ هذا لأني خايف تصرف الـ {rem} الباقية 😅",
+        "امسك نفسك لين الساعة 12 بالليل وتعدي على خير 🕛",
+        "قربنا نصفر حد اليوم، {rem} بس اللي بقت لك ⚠️",
+        "لا تتهور في آخر اليوم! {rem} تكفيك لو هديت شوي 🙏"
+      ],
+      over: [
+        "تجاوزت حد اليوم! صرفت {spent} من أصل {limit} 😱",
+        "أوه لا! طلعنا برا الخط اليوم، تقدر تسوي خطة تعويض تحت 👇",
+        "المحفظة تصيح! صرفت {spent} وتجاوزت حدك اليوم 💸",
+        "هدّي يا وحش! عدينا الحد اليوم، خلنا نوزع الزيادة على الأيام الجاية 📉",
+        "صار اللي صار وتجاوزنا الحد، بس لا تشيل هم بنعوّضها 💪",
+        "صرفك اليوم {spent} زاد عن الحد ({limit})، وقف صرف الحين 🛑",
+        "دخلنا في الأحمر اليوم! راجع خطة التعويض عشان ما تتزنق آخر الشهر 🚨",
+        "يا ساتر على هالصرف ({spent})! شكلك كنت جوعان وطلبت كل المنيو 😂",
+        "تجاوزنا الحد اليوم، بكرة لازم نشد الحزام شوي 🪢",
+        "الإنذار شغال! صرفت {spent} والحد كان {limit} 🔊",
+        "ما عليه، كبوة جواد! اضغط على (خطة التعويض) ورتب الأيام الجاية 📅",
+        "المحفظة أعلنت حالة الطوارئ اليوم بسبب صرف {spent} 🚑",
+        "عدينا الحد اليوم يا صاحبي، خلاص سكر المحفظة لين بكرة 🔒",
+        "صرفك اليوم ({spent}) كسر السقف! خلنا نهدأ شوي 📉",
+        "أحمر في أحمر! بس تقدر ترتبها بخطة التعويض تحت 👇",
+        "يا ليل! تجاوزنا الحد اليوم، بكرة نبي يوم نظيف صفر صرف 💪",
+        "المحفظة تطلب اللجوء المالي بعد هالـ {spent} 😂💸",
+        "وقف كل شي! حد اليوم خلص وزدنا عليه، خلنا نعوضها بكرة 🛑"
       ],
       king: [
         "وسّعوا الطريق للملك 👑💰 رصيدك صار {monthRem}!",
         "نزل الدخل ولبسنا التاج.. وش الأوامر يا سموّك؟ 🤴✨",
         "يا هلا بالعز! الحين نطلب قهوة بدون تأنيب ضمير 👑☕",
         "العباءة الملكية تليق فينا يا طويل العمر، الرصيد {monthRem} 👑",
-        "أوه يا الغني! خل الفقراء يتفرجون على رصيدنا ({monthRem}) 😎👑",
         "مملكة الميزانية في أوج ازدهارها اليوم! معك {rem} لليوم 🏰✨",
         "تاج فوق الراس وفلوس في الجيب، وش نبي أكثر؟ 👑🪙",
         "سموّ الأمير قرر ينعش الخزينة! رصيد الشهر {monthRem} 🤴",
@@ -73,46 +2111,97 @@
         "الذهب يلمع والرصيد {monthRem} يضحك لنا ✨👑",
         "من قدّنا اليوم؟ لبسنا التاج والعباءة والمزاج ملكي 👑🔥",
         "الخزينة الملكية ممتلئة بـ {monthRem}، بس لا تسرف يا مولاي 🤴",
-        "يا زين الفلوس يوم تنزل وتخليك تحس إنك ملك العالم 🌍👑",
-        "أمرك مطاع يا فخامة الرئيس! باقي لك {rem} اليوم 👑",
         "عاش الملك! عاش الرصيد الأخضر ({monthRem}) 👑💚",
         "التاج ثقيل شوي بس الفلوس تهوّنه 😂👑",
-        "اليوم يوم الفخامة، رصيدك {monthRem} والوضع ملكي 100%",
-        "يا هلا بالثراء الفاحش! لا تنسى تحط كم قرش بالحصالة 👑🐷",
-        "سيدي الملك، مستشارك المالي يخبرك أن وضعك فوق الممتاز 🤴✨",
         "شوف الهيبة بس! تاج وعباءة ورصيد {monthRem} 👑😎",
-        "الفخامة عنواننا اليوم، حدك {limit} والباقي {rem} 👑",
         "انحناءة ملكية للرصيد الجديد ({monthRem}) 🙇‍♂️👑",
-        "خلاص ما عاد نعرف شي اسمه طفر، إحنا ملوك الحين 👑🪙",
-        "يا عيني على العز والدلال! رصيد الشهر {monthRem} ✨👑",
-        "خزينة المملكة بأمان، استمتع بيومك يا مولاي 👑💵"
+        "وضعك فوق الممتاز! عندك فائض وتقدر ترفع حدك لـ {safe} 👑✨",
+        "يا عيني على الثراء! رصيدك {monthRem} يكفي الـ {days} يوم وزيادة 💰",
+        "المستشار المالي الملكي يبلغك إن الخزينة في أمان تام 🏰",
+        "اليوم يوم الفخامة، رصيدك {monthRem} وحدك المقترح {safe} 👑",
+        "خلاص ما عاد نعرف شي اسمه طفر، إحنا ملوك الحين 😂👑"
       ],
       beggar: [
         "هل من متبرع بريالين يا أهل الخير؟ 🥣😭",
         "الطاسة فاضية وأنت لسه تصرف يا ظالم 💀🥣",
         "على هالصرف بنقعد عند الإشارة آخر الشهر 🚦🥣",
-        "وصلنا مرحلة ناكل إندومي ناشف بدون موية 😭",
         "بعت التاج حق أمس عشان أغطي صرفك اليوم 👑➡️🥣",
         "لله يا محسنين! صاحب التطبيق خلّص الميزانية 🥣😢",
         "شوف ملابسي كيف ترقّعت من كثر ما تخصم 😭🪡",
         "المحفظة طلع منها غبار وعثّة، وقف صرف تكفى 🦋💨",
         "صرفت {spent} والباقي {rem}؟ خلاص جهز الطاسة 🥣",
-        "حسنة قليلة تمنع بلاوي كثيرة.. قصدي ارحم الرصيد ({monthRem}) 😭",
-        "حتى الذبان صار يلف حول طاستنا الفاضية 🥣🪰",
         "من ملك أمس إلى شحّاذ اليوم.. سبحان مغير الأحوال 😂🥣",
         "ياخي ارحمني، ثوبي تقطع من كثر الخصومات 🪡😭",
         "لو سمحت عندك سلف لين آخر الشهر؟ باقي {days} يوم 🥣",
-        "الطاسة ترجف من الفقر وأنت لسه تدفع 💀",
-        "الوضع صار مأساوي، رصيدك {monthRem} ما يجيب كيس خبز 😭",
-        "ألو؟ الجمعية الخيرية؟ فيه واحد هنا طفر رسمياً 🥣📞",
-        "خلّصت الفلوس وبقى لنا الدعاء والغبار 💨😭",
-        "صرفت {spent}! أبشرك صرنا نجمع قوارير آخر الليل 🥣😂",
         "شوف اللصقة على خدي، هذي من صدمة آخر عملية 🩹😭",
         "ما بقى في الجيب إلا الهواء والذكريات الحلوة 💨🥣",
         "يا أهل الخير، أي ريال زيادة حطوه في (+ دخل) الله يجزاكم خير 🥣",
-        "وصلنا لمرحلة التقشف الأسطوري، باقي {rem} اليوم 💀",
         "طاستي فاضية ودمعتي على خدي، وقف صرف خلاص 😭🥣",
-        "الراتب باقي عليه {days} يوم وإحنا أعلنا الإفلاس 🏳️🥣"
+        "ألو؟ الجمعية الخيرية؟ فيه واحد هنا طفّر رسمياً ☎️🥣",
+        "وصلنا لمرحلة التقشف الأسطوري، باقي {days} يوم 💀",
+        "حتى الذبان صار يلف حول طاستنا الفاضية 🥣😂",
+        "الطاسة ترجف من الفقر وأنت لسه تدفع 💸😭",
+        "حسنة قليلة تمنع بلاوي كثيرة.. قصدي ارحم الرصيد ({monthRem}) 🥣"
+      ],
+      runwayShort: [
+        "انتبه! رصيدك ({monthRem}) ما يكفي {days} يوم على حدك الحالي ⚠️",
+        "لو كملت على حد {limit}، بتطفّر قبل نهاية الشهر! الحد الآمن {safe} 📉",
+        "رادار نهاية الشهر يقول: نزّل حدك إلى {safe} عشان تكمل مرتاح 🧭",
+        "باقي {days} يوم ورصيدك {monthRem}، الأفضل نضبط الحد على {safe} 👇",
+        "تحذير ودي: الصرف الحالي أسرع من الأيام الباقية ({days} يوم) ⏳",
+        "عشان ما تقعد آخر الشهر على الحديدة، اضبط حدك على {safe} اليوم 💡",
+        "المعادلة تقول: {monthRem} على {days} يوم = {safe} باليوم، اضبطها بزر واحد ✅",
+        "لا تخلينا نوصل لآخر الشهر مفلسين! الحد الآمن لك الحين {safe} 🙏",
+        "فيه عجز متوقع آخر الشهر لو استمريت على {limit}، خلها {safe} أريح لك 🛡️",
+        "شوف الشريط الأصفر تحت، بضغطة زر يضبط لك حدك على {safe} 🎯",
+        "رصيد الشهر {monthRem} يحتاج شوية تقشف ({safe} باليوم) لين نخلص الـ {days} يوم 📉",
+        "الوقاية خير من الإفلاس! خلنا ننزل الحد اليومي إلى {safe} 😅",
+        "خلنا نعدل المسار بدري، الحد الآمن لباقي الشهر هو {safe} 🧭",
+        "نصيحة أخوية: اضغط (اضبط على {safe}) عشان نعدي الشهر بسلام 🤝"
+      ],
+      afterSave: [
+        "كفو يا بطل! حطيت فلوس بالحصالة وصار فيها {piggy} 🔒✨",
+        "أحلى قرار سويته اليوم! الحصالة الحين فيها {piggy} 🐷💚",
+        "التوفير عادة العظماء! رصيد حصالتك وصل {piggy} 🌟",
+        "برافو عليك! انخصمت من الشهر وانحفظت لك بالحصالة ({piggy}) 🔒",
+        "شغل مرتب! بكرة تشكر نفسك على هالـ {piggy} اللي بالحصالة 💪",
+        "الحصالة صارت أثقل ({piggy})، استمر يا وحش 🐷🔥",
+        "يا زين الفلوس يوم تنحفظ على جنب بعيد عن الصرف ✨",
+        "خطوة ذكية جداً! حصالتك الحين فيها {piggy} 💎",
+        "قفّلنا عليها بالحصالة! المجموع المحفوظ {piggy} 🔐",
+        "عاش الموفّر! {piggy} في أمان تام بالحصالة 🫡",
+        "صوت القروش وهي تطيح بالحصالة يفتح النفس 🪙🐷",
+        "أحلى شي تسويه لنفسك، حصالتك صارت {piggy} 💚"
+      ],
+      pokeMild: [
+        "مسوي فلة يعني؟ 😂 وش تبي؟",
+        "آي! لا تنغزني وروح شف مصاريفك 👀",
+        "نعم يا الحبيب؟ فاضي تطقطق علي؟ 😏",
+        "تراني مو زر خصم، هدّي يدك 😂",
+        "هلا؟ تبي نصيحة؟ لا تصرف كثير وبس ✨",
+        "ياخي تدغدغني! خلاص اركد 😂",
+        "تحسب لو ضغطت علي بيطلع لك فلوس؟ 🪙",
+        "موجود موجود، باقي لك {rem} اليوم لا تشيل هم 👍"
+      ],
+      pokeSweat: [
+        "شوي شوي ياخي! بدأت أعرق من كثر الضغط 😅💧",
+        "يا صاحبي ترا صبري له حدود، هدّي يدك 😅",
+        "أوف! لسه تضغط؟ ترا شوي وأعصب ها 😅💢",
+        "يا ليل! تبي شي ولا بس تختبر أعصابي؟ 😅",
+        "ترا قطرة العرق نزلت، وقف نغز تكفى 😅💧"
+      ],
+      pokeAngry: [
+        "خلاص عاد! عصّبتني ياخي 💢😤",
+        "يا ليل! وقف ضغط ولا بخصم عليك 500 الحين 💢🔥",
+        "أوف! ما عندك شغل غير تنغزني؟ 😡💢",
+        "ترا بطلع لك من الشاشة الحين! هدّي اللعب 😤💨",
+        "آخر تحذير! ترا عرق الغضب طلع براسي 💢😡"
+      ],
+      pokeDizzy: [
+        "راسي داخ من كثر ما تضغط! نجوم نجوم 😵‍💫⭐",
+        "خلاص دارت فيني الدنيا.. أوقف العالم بنزل 😵‍💫💫",
+        "واحد.. اثنين.. عشرة.. كل شي يلف فيني 😵‍💫",
+        "ارحمني يا ظالم، خليتني أدوخ رسمياً 😵‍💫⭐"
       ],
       pokeKing: [
         "احترم التاج يا الحبيب! لا تنغز الملك 👑😤",
@@ -120,11 +2209,7 @@
         "شوي شوي لا يطيح التاج، توّنا شارينه بالرصيد ({monthRem}) 👑😂",
         "يا طويل العمر أنا ملك الحين، النغز ممنوع بالبروتوكول 🤴✨",
         "تضغط على الملك؟ تبي أخصم عليك ضريبة ملكية الحين؟ 👑😏",
-        "التاج يهتز ياخي! اركد وشف خزينتك ({monthRem}) 👑🪙",
-        "أوه تمون على صاحب السمو؟ 😂 طيب باقي لك {rem} اليوم",
-        "العباءة الملكية تتوسخ من يدك، هدّي شوي 👑✨",
-        "نعم يا مواطن؟ وش طلبك من القصر الملكي؟ 🤴",
-        "ترا الملك مشغول يعد الفلوس ({monthRem})، لا تشغله 👑💰"
+        "التاج يهتز ياخي! اركد وشف خزينتك ({monthRem}) 👑🪙"
       ],
       pokeBeggar: [
         "آي! حتى الشحّاذ ما سلم منك؟ حط ريال بالطاسة بدال النغز 🥣😭",
@@ -132,78 +2217,175 @@
         "لا تهزني يطيح الغبار اللي بقى بجيبي 💨😭",
         "بدال ما تنغزني، اضغط (+ دخل) ولبّسني التاج تكفى 🥣➡️👑",
         "ياخي ارحم ضعفي، ملابسي مرقّعة وما فيني حيل 😭🪡",
-        "تحسب بيطلع مني فلوس لو نغزتني؟ ما فيه إلا عثّة وغبار 🦋💨",
-        "لله يا محسنين، حتى لمستك تعوّر الجيب الفاضي 🥣😢",
-        "وقف نغز لا تنفك اللصقة اللي على خدي 🩹😭",
-        "ترا طاستي فاضية ورصيدك {monthRem}، كلنا بالهوا سوا 🥣",
-        "ارفق بحالي يا ظالم، صرفت {spent} وجاي تطقطق علي؟ 😭"
-      ],
-      pokeMild: [
-<!-- ... existing code ... -->
-    /* ==================== 5. 60FPS PROCEDURAL ANIME MASCOT ENGINE ==================== */
+        "وقف نغز لا تنفك اللصقة اللي على خدي 🩹😭"
+      ]
+    };
+
+    const shuffleBags = {};
+    function nextFromPool(key, pool, vars) {
+      if (!shuffleBags[key] || shuffleBags[key].length === 0) {
+        const indices = pool.map((_, i) => i);
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        shuffleBags[key] = indices;
+      }
+      const idx = shuffleBags[key].pop();
+      let txt = pool[idx];
+      if (vars) {
+        Object.keys(vars).forEach(k => { txt = txt.split(`{${k}}`).join(vars[k]); });
+      }
+      return txt;
+    }
+
+    function nextPhrase(poolName, vars) {
+      return nextFromPool(poolName, PHRASES[poolName] || PHRASES.chill, vars);
+    }
+
+    function nextCameoPhrase(cameoId, vars) {
+      const c = CAMEOS[cameoId];
+      return c ? nextFromPool(`cameo_${cameoId}`, c.lines, vars) : '';
+    }
+
+    /* ==================== 5. 60FPS ANIME MASCOT + NATURAL MOUTH + 12 CAMEOS ==================== */
     const MOOD_PRESETS = {
-      welcome:   { r: 56, g: 210, b: 195, browL: -0.1, browR: 0.1, browY: -3, eyeOpen: 1.0, squint: 0.1, pupil: 1.05, mouthCurve: 0.85, mouthOpen: 0.2, blush: 0.75, fx: 'sparkle', outfit: 'none' },
-      clean:     { r: 52, g: 211, b: 153, browL: -0.05, browR: 0.05, browY: -2, eyeOpen: 0.35, squint: 0.85, pupil: 1.0, mouthCurve: 0.8, mouthOpen: 0.0, blush: 0.65, fx: 'sparkle', outfit: 'none' },
-      surplus:   { r: 250, g: 204, b: 21, browL: -0.15, browR: 0.15, browY: -3, eyeOpen: 0.9, squint: 0.25, pupil: 1.15, mouthCurve: 1.0, mouthOpen: 0.2, blush: 0.7, fx: 'sparkle', outfit: 'king' },
-      king:      { r: 250, g: 204, b: 21, browL: -0.12, browR: 0.18, browY: -3.5, eyeOpen: 0.95, squint: 0.2, pupil: 1.18, mouthCurve: 1.0, mouthOpen: 0.22, blush: 0.75, fx: 'sparkle', outfit: 'king' },
-      chill:     { r: 34, g: 197, b: 148, browL: 0, browR: 0, browY: 0, eyeOpen: 1.0, squint: 0.0, pupil: 1.0, mouthCurve: 0.65, mouthOpen: 0.0, blush: 0.45, fx: 'none', outfit: 'none' },
-      mid:       { r: 96, g: 165, b: 250, browL: 0.08, browR: -0.12, browY: 0, eyeOpen: 0.92, squint: 0.0, pupil: 0.92, mouthCurve: -0.05, mouthOpen: 0.0, blush: 0.2, fx: 'none', outfit: 'none' },
-      low:       { r: 251, g: 175, b: 36, browL: -0.22, browR: 0.22, browY: -2, eyeOpen: 1.08, squint: 0.0, pupil: 0.78, mouthCurve: -0.45, mouthOpen: 0.12, blush: 0.3, fx: 'sweat', outfit: 'none' },
-      beggar:    { r: 156, g: 163, b: 175, browL: -0.32, browR: 0.32, browY: -1.5, eyeOpen: 1.05, squint: 0.0, pupil: 0.68, mouthCurve: -0.75, mouthOpen: 0.18, blush: 0.15, fx: 'sweat', outfit: 'beggar' },
-      over:      { r: 244, g: 63, b: 94, browL: 0.32, browR: -0.32, browY: 2, eyeOpen: 1.15, squint: 0.0, pupil: 0.65, mouthCurve: -0.7, mouthOpen: 0.65, blush: 0.5, fx: 'anger', outfit: 'beggar' },
-      broke:     { r: 148, g: 163, b: 184, browL: -0.35, browR: 0.35, browY: -1, eyeOpen: 0.88, squint: 0.0, pupil: 0.6, mouthCurve: -0.85, mouthOpen: 0.22, blush: 0.1, fx: 'tears', outfit: 'beggar' },
-      celebrate: { r: 167, g: 139, b: 250, browL: -0.15, browR: 0.15, browY: -4, eyeOpen: 0.3, squint: 0.9, pupil: 1.1, mouthCurve: 1.0, mouthOpen: 0.6, blush: 0.85, fx: 'sparkle', outfit: 'none' },
-      pokeSweat: { r: 251, g: 185, b: 60, browL: -0.25, browR: 0.25, browY: -2, eyeOpen: 1.05, squint: 0.0, pupil: 0.8, mouthCurve: -0.3, mouthOpen: 0.15, blush: 0.55, fx: 'sweat', outfit: 'none' },
-      pokeAngry: { r: 239, g: 68, b: 68, browL: 0.48, browR: -0.48, browY: 4, eyeOpen: 0.88, squint: 0.0, pupil: 0.68, mouthCurve: -0.85, mouthOpen: 0.45, blush: 0.65, fx: 'anger', outfit: 'none' },
-      dizzy:     { r: 192, g: 132, b: 252, browL: -0.2, browR: 0.2, browY: -1, eyeOpen: 1.0, squint: 0.0, pupil: 1.0, mouthCurve: -0.3, mouthOpen: 0.35, blush: 0.5, fx: 'dizzy', outfit: 'none' }
+      welcome:   { r: 56, g: 210, b: 195, browL: -0.1, browR: 0.1, browY: -3, eyeOpen: 1.0, squint: 0.1, pupil: 1.05, mouthCurve: 0.85, mouthOpen: 0.0, mouthStyle: 'cat', blush: 0.75, fx: 'sparkle', outfit: 'none' },
+      clean:     { r: 52, g: 211, b: 153, browL: -0.05, browR: 0.05, browY: -2, eyeOpen: 0.35, squint: 0.85, pupil: 1.0, mouthCurve: 0.85, mouthOpen: 0.0, mouthStyle: 'cat', blush: 0.65, fx: 'sparkle', outfit: 'none' },
+      king:      { r: 250, g: 204, b: 21, browL: -0.1, browR: 0.14, browY: -3, eyeOpen: 0.95, squint: 0.2, pupil: 1.15, mouthCurve: 0.92, mouthOpen: 0.0, mouthStyle: 'smile', blush: 0.72, fx: 'sparkle', outfit: 'king' },
+      chill:     { r: 34, g: 197, b: 148, browL: 0, browR: 0, browY: 0, eyeOpen: 1.0, squint: 0.0, pupil: 1.0, mouthCurve: 0.72, mouthOpen: 0.0, mouthStyle: 'smile', blush: 0.45, fx: 'none', outfit: 'none' },
+      mid:       { r: 96, g: 165, b: 250, browL: 0.08, browR: -0.12, browY: 0, eyeOpen: 0.92, squint: 0.0, pupil: 0.92, mouthCurve: 0.1, mouthOpen: 0.0, mouthStyle: 'smile', blush: 0.2, fx: 'none', outfit: 'none' },
+      low:       { r: 251, g: 175, b: 36, browL: -0.22, browR: 0.22, browY: -2, eyeOpen: 1.08, squint: 0.0, pupil: 0.78, mouthCurve: -0.45, mouthOpen: 0.0, mouthStyle: 'wavy', blush: 0.3, fx: 'sweat', outfit: 'none' },
+      beggar:    { r: 156, g: 163, b: 175, browL: -0.32, browR: 0.32, browY: -1.5, eyeOpen: 1.05, squint: 0.0, pupil: 0.68, mouthCurve: -0.8, mouthOpen: 0.0, mouthStyle: 'wavy', blush: 0.15, fx: 'sweat', outfit: 'beggar' },
+      over:      { r: 244, g: 63, b: 94, browL: 0.35, browR: -0.35, browY: 2.5, eyeOpen: 1.15, squint: 0.0, pupil: 0.65, mouthCurve: -0.75, mouthOpen: 0.42, mouthStyle: 'frown', blush: 0.5, fx: 'anger', outfit: 'beggar' },
+      broke:     { r: 148, g: 163, b: 184, browL: -0.35, browR: 0.35, browY: -1, eyeOpen: 0.88, squint: 0.0, pupil: 0.6, mouthCurve: -0.9, mouthOpen: 0.0, mouthStyle: 'wavy', blush: 0.1, fx: 'tears', outfit: 'beggar' },
+      celebrate: { r: 167, g: 139, b: 250, browL: -0.15, browR: 0.15, browY: -4, eyeOpen: 0.3, squint: 0.9, pupil: 1.1, mouthCurve: 0.95, mouthOpen: 0.0, mouthStyle: 'cat', blush: 0.85, fx: 'sparkle', outfit: 'none' },
+      pokeSweat: { r: 251, g: 185, b: 60, browL: -0.25, browR: 0.25, browY: -2, eyeOpen: 1.05, squint: 0.0, pupil: 0.8, mouthCurve: -0.35, mouthOpen: 0.0, mouthStyle: 'wavy', blush: 0.55, fx: 'sweat', outfit: 'none' },
+      pokeAngry: { r: 239, g: 68, b: 68, browL: 0.48, browR: -0.48, browY: 4, eyeOpen: 0.88, squint: 0.0, pupil: 0.68, mouthCurve: -0.85, mouthOpen: 0.35, mouthStyle: 'frown', blush: 0.65, fx: 'anger', outfit: 'none' },
+      dizzy:     { r: 192, g: 132, b: 252, browL: -0.2, browR: 0.2, browY: -1, eyeOpen: 1.0, squint: 0.0, pupil: 1.0, mouthCurve: -0.3, mouthOpen: 0.28, mouthStyle: 'frown', blush: 0.5, fx: 'dizzy', outfit: 'none' }
     };
 
     const mascot = {
       mood: 'welcome',
-      outfit: 'none', // 'none' | 'king' | 'beggar'
-      // Spring physics
+      outfit: 'none',
+      cameo: null,
       sx: 1, vx: 0,
       sy: 1, vy: 0,
       oy: 0, voy: 0,
       rot: 0, vrot: 0,
       shiver: 0,
-      // Costume physics
       crownY: 0, crownVy: 0,
       bowlShake: 0,
-      // Interpolated rig
       rig: { ...MOOD_PRESETS.welcome },
-      // Blinking
+      // Natural spring-damped mouth parameters
+      mOpen: 0, vmOpen: 0,
+      mWidth: 1, vmWidth: 0,
+      mCurve: 0.8, vmCurve: 0,
+      talkTimeline: [],
+      talkStart: 0,
+      talkDuration: 0,
+      // Blinking & eye tracking
       blinkVal: 0,
       blinkState: 'open',
-      nextBlinkAt: performance.now() + 2600,
+      nextBlinkAt: performance.now() + 2400,
       doubleBlinkPending: false,
-      // Eye saccades
       lookX: 0, lookY: 0,
       targetLookX: 0, targetLookY: 0,
-      nextGlanceAt: performance.now() + 2000,
-      // Talking lip-sync
-      talkUntil: 0,
+      nextGlanceAt: performance.now() + 1800,
+      pointerTrackUntil: 0,
       // Particles
       steams: [],
       dusts: [],
-      moths: []
+      moths: [],
+      poofs: []
     };
+
+    const mascotCanvas = document.getElementById('mascot-canvas');
+    const mCtx = mascotCanvas.getContext('2d');
+
+    function setupMascotCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      mascotCanvas.width = 108 * dpr;
+      mascotCanvas.height = 108 * dpr;
+      mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    setupMascotCanvas();
+
+    window.addEventListener('pointerdown', (e) => {
+      const rect = mascotCanvas.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const dx = (e.clientX - cx) / Math.max(120, window.innerWidth * 0.5);
+      const dy = (e.clientY - cy) / Math.max(120, window.innerHeight * 0.5);
+      mascot.targetLookX = Math.max(-3.2, Math.min(3.2, dx * 4.5));
+      mascot.targetLookY = Math.max(-2.2, Math.min(2.2, dy * 3.5));
+      mascot.pointerTrackUntil = performance.now() + 1600;
+    }, { passive: true });
+
+    function spawnCameoPoof() {
+      for (let i = 0; i < 14; i++) {
+        const ang = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
+        const spd = 28 + Math.random() * 44;
+        mascot.poofs.push({
+          x: 54 + Math.cos(ang) * 8,
+          y: 56 + Math.sin(ang) * 8,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 10,
+          r: 8 + Math.random() * 9,
+          a: 0.92
+        });
+      }
+    }
+
+    function triggerMascotTalk(text = '') {
+      const clean = String(text || '').replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, '').trim();
+      const words = clean ? clean.split(/\s+/) : ['هلا'];
+      const timeline = [];
+      let cursor = 0;
+
+      words.forEach((word, wIdx) => {
+        const syllCount = Math.max(1, Math.min(3, Math.ceil(word.length / 2.8)));
+        for (let s = 0; s < syllCount; s++) {
+          const dur = 0.085 + Math.random() * 0.06;
+          const isRound = (wIdx + s) % 3 === 1;
+          timeline.push({
+            start: cursor,
+            end: cursor + dur,
+            open: 0.32 + Math.random() * 0.45,
+            width: isRound ? (0.65 + Math.random() * 0.18) : (0.9 + Math.random() * 0.22)
+          });
+          cursor += dur + 0.03;
+        }
+        cursor += 0.065;
+      });
+
+      const totalDur = Math.max(1.0, Math.min(2.4, cursor));
+      const scale = cursor > totalDur ? (totalDur / cursor) : 1;
+      mascot.talkTimeline = timeline.map(seg => ({
+        start: seg.start * scale,
+        end: seg.end * scale,
+        open: seg.open,
+        width: seg.width
+      }));
+      mascot.talkStart = performance.now();
+      mascot.talkDuration = totalDur * 1000;
+    }
 
     function spawnBeggarDustAndMoths() {
       for (let i = 0; i < 6; i++) {
         mascot.dusts.push({
-          x: (Math.random() - 0.5) * 44,
-          y: 12 + (Math.random() - 0.5) * 18,
-          vx: (Math.random() - 0.5) * 32,
-          vy: -12 - Math.random() * 20,
-          r: 4 + Math.random() * 5,
+          x: (Math.random() - 0.5) * 42,
+          y: 12 + (Math.random() - 0.5) * 16,
+          vx: (Math.random() - 0.5) * 30,
+          vy: -12 - Math.random() * 18,
+          r: 3.5 + Math.random() * 4.5,
           a: 0.75
         });
       }
       for (let i = 0; i < 2; i++) {
         mascot.moths.push({
-          x: (Math.random() - 0.5) * 20,
-          y: -5 + (Math.random() - 0.5) * 16,
+          x: (Math.random() - 0.5) * 18,
+          y: -6 + (Math.random() - 0.5) * 14,
           vx: (Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 14),
           vy: -14 - Math.random() * 12,
           phase: Math.random() * 6,
@@ -219,525 +2401,1787 @@
       mascot.vrot += drot;
     }
 
-    function triggerMascotTalk(durationMs = 950) {
-      mascot.talkUntil = performance.now() + durationMs;
-    }
-
     function setMascotMood(moodName, forcedOutfit = null) {
       const nextMood = MOOD_PRESETS[moodName] ? moodName : 'chill';
       const prevOutfit = mascot.outfit;
-      const nextOutfit = forcedOutfit || MOOD_PRESETS[nextMood].outfit || 'none';
+      const nextOutfit = forcedOutfit !== null ? forcedOutfit : (MOOD_PRESETS[nextMood].outfit || 'none');
       mascot.mood = nextMood;
       mascot.outfit = nextOutfit;
 
-      if (nextOutfit === 'king' && prevOutfit !== 'king') {
-        mascot.crownY = -30;
-        mascot.crownVy = 0;
-      } else if (nextOutfit === 'beggar' && prevOutfit !== 'beggar') {
-        mascot.bowlShake = 1.0;
-        spawnBeggarDustAndMoths();
+      if (!mascot.cameo) {
+        if (nextOutfit === 'king' && prevOutfit !== 'king') {
+          mascot.crownY = -30;
+          mascot.crownVy = 0;
+        } else if (nextOutfit === 'beggar' && prevOutfit !== 'beggar') {
+          mascot.bowlShake = 1.0;
+          spawnBeggarDustAndMoths();
+        }
       }
     }
-<!-- ... existing code ... -->
-      mascot.vrot += ((0 - mascot.rot) * 140 - mascot.vrot * 11) * dt;
-      mascot.rot += mascot.vrot * dt;
-      mascot.shiver = Math.max(0, mascot.shiver - dt * 2.8);
 
-      // Crown & Bowl spring/decay
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    /**
+     * CRITICAL FIX #1: NATURAL ORGANIC ANIME MOUTH
+     * - Closed (< 0.16): Clean single organic stroke (smile, :3 cat-mouth, frown, wavy, or Saitama deadpan dash).
+     * - Open (>= 0.16): Soft rounded teardrop / D-shape / oval 'O' (NEVER a flat rectangle or teeth bar!).
+     */
+    function drawNaturalAnimeMouth(ctx, now, target) {
+      if (mascot.cameo === 'spiderman') return; // Masked!
+
+      const open = Math.max(0, Math.min(1, mascot.mOpen));
+      const widthScale = Math.max(0.55, Math.min(1.22, mascot.mWidth));
+      const curve = Math.max(-1, Math.min(1, mascot.mCurve));
+      const style = mascot.cameo === 'saitama' ? 'deadpan' : (target.mouthStyle || 'smile');
+
+      ctx.save();
+      ctx.translate(0, 12);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (open < 0.16) {
+        ctx.strokeStyle = '#2b1218';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+
+        if (style === 'deadpan') {
+          // Saitama tiny deadpan dash
+          ctx.moveTo(-4, 0.5);
+          ctx.lineTo(4, 0.5);
+        } else if (style === 'cat' && curve > 0.35 && !mascot.cameo) {
+          // Cute playful :3 anime cat-mouth
+          ctx.moveTo(-6.5, -0.5);
+          ctx.quadraticCurveTo(-3.2, 3.6, 0, 0.2);
+          ctx.quadraticCurveTo(3.2, 3.6, 6.5, -0.5);
+        } else if (style === 'wavy') {
+          // Nervous wavy squiggle
+          const w = Math.sin(now * 0.025) * 0.8;
+          ctx.moveTo(-6.5, 1.2);
+          ctx.bezierCurveTo(-2.5, -2.0 + w, 2.5, 3.2 - w, 6.5, 0.8);
+        } else {
+          // Clean gentle smile or subtle frown
+          const hw = 6.2 * widthScale;
+          const cy = curve * 5.6;
+          ctx.moveTo(-hw, -curve * 0.9);
+          ctx.quadraticCurveTo(0, cy, hw, -curve * 0.9);
+        }
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      // OPEN / TALKING: Soft organic rounded D-shape / oval 'O' (NEVER a flat rectangle!)
+      const rx = 4.6 * widthScale + open * 2.2;
+      const ry = 2.6 + open * 5.2;
+
+      ctx.beginPath();
+      if (curve >= -0.1) {
+        // Soft rounded happy D-shape / oval
+        ctx.moveTo(-rx, -ry * 0.35);
+        ctx.quadraticCurveTo(0, -ry * 0.72, rx, -ry * 0.35);
+        ctx.bezierCurveTo(rx * 1.05, ry * 0.95, -rx * 1.05, ry * 0.95, -rx, -ry * 0.35);
+      } else {
+        // Rounded surprised/sad oval
+        ctx.ellipse(0, 1.2, rx * 0.92, ry * 0.85, 0, 0, Math.PI * 2);
+      }
+      ctx.closePath();
+
+      // Fill deep warm berry-dark cavity & clip inner details
+      ctx.save();
+      ctx.fillStyle = '#3d0e1a';
+      ctx.fill();
+      ctx.clip();
+
+      // Soft pink tongue crescent at bottom when open > 0.35
+      if (open > 0.35) {
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.ellipse(0, ry * 0.88, rx * 0.68, ry * 0.52, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Tiny soft upper tooth glint ONLY when wide laughing
+      if (open > 0.72 && curve > 0.35) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.beginPath();
+        ctx.ellipse(0, -ry * 0.58, rx * 0.45, 1.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Soft dark outline
+      ctx.strokeStyle = '#2b1218';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * Draws procedural back-layer props for cameos (e.g., Zoro's katana, Saitama's white cape, Goku's aura)
+     */
+    function drawCameoBack(ctx, id, t) {
+      if (id === 'zoro') {
+        // Miniature katana hilt peeking behind right shoulder
+        ctx.save();
+        ctx.translate(22, -6);
+        ctx.rotate(0.55);
+        ctx.fillStyle = '#14532d';
+        ctx.fillRect(-2.5, -22, 5, 18);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-5.5, -5, 11, 2.5);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(-1.5, -2, 3, 10);
+        ctx.restore();
+      } else if (id === 'goku') {
+        // Crackling golden Super Saiyan aura sparks
+        ctx.save();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 4; i++) {
+          const a = t * 5 + i * 1.57;
+          const x = Math.cos(a) * 34;
+          const y = Math.sin(a) * 32;
+          ctx.beginPath();
+          ctx.moveTo(x - 3, y - 4);
+          ctx.lineTo(x + 2, y);
+          ctx.lineTo(x - 2, y + 4);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (id === 'saitama') {
+        // White cape behind body
+        ctx.save();
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath();
+        ctx.moveTo(-26, 14);
+        ctx.quadraticCurveTo(-36, 28, -31, 38);
+        ctx.quadraticCurveTo(0, 42, 31, 38);
+        ctx.quadraticCurveTo(36, 28, 26, 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else if (id === 'batman') {
+        // Dark scalloped cape
+        ctx.save();
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.moveTo(-28, 12);
+        ctx.lineTo(-37, 36);
+        ctx.quadraticCurveTo(-20, 32, -10, 38);
+        ctx.quadraticCurveTo(0, 33, 10, 38);
+        ctx.quadraticCurveTo(20, 32, 37, 36);
+        ctx.lineTo(28, 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    /**
+     * Draws procedural front-layer costume, hair, hats, scars, and collars for all 12 iconic cameos!
+     */
+    function drawCameoFront(ctx, id, t) {
+      ctx.save();
+      if (id === 'luffy') {
+        // Red vest collar
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(-28, 20); ctx.quadraticCurveTo(0, 32, 28, 20);
+        ctx.lineTo(25, 34); ctx.quadraticCurveTo(0, 38, -25, 34); ctx.closePath();
+        ctx.fill();
+        // Small scar with stitches under left eye
+        ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(12, 5.5, 4.5, 0.2, 1.3); ctx.stroke();
+        // Iconic Yellow Straw Hat with red ribbon
+        ctx.translate(0, -27);
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.ellipse(0, 2, 33, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 1, 19, Math.PI, 0); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-18.5, -4, 37, 5);
+      } else if (id === 'zoro') {
+        // Green coat collar
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.moveTo(-28, 21); ctx.quadraticCurveTo(0, 32, 28, 21);
+        ctx.lineTo(25, 34); ctx.quadraticCurveTo(0, 38, -25, 34); ctx.closePath();
+        ctx.fill();
+        // Spiky green hair
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.moveTo(-26, -14); ctx.lineTo(-22, -31); ctx.lineTo(-12, -26);
+        ctx.lineTo(-5, -37); ctx.lineTo(3, -27); ctx.lineTo(13, -36);
+        ctx.lineTo(19, -25); ctx.lineTo(27, -28); ctx.lineTo(26, -14);
+        ctx.quadraticCurveTo(0, -21, -26, -14); ctx.fill();
+        // Vertical scar over left eye
+        ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(11.5, -10); ctx.lineTo(11.5, 6); ctx.stroke();
+        // 3 tiny gold earrings on right side
+        ctx.fillStyle = '#facc15';
+        [[-31, 4], [-31, 7.5], [-30, 11]].forEach(([x, y]) => {
+          ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (id === 'mario') {
+        // Blue overall straps & yellow buttons
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(-20, 22, 7, 13); ctx.fillRect(13, 22, 7, 13);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(-16.5, 27, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(16.5, 27, 2.3, 0, Math.PI * 2); ctx.fill();
+        // Bumpy black mustache
+        ctx.fillStyle = '#18181b';
+        [-9, -4.5, 0, 4.5, 9].forEach(mx => {
+          ctx.beginPath(); ctx.arc(mx, 8.5, 3.6, 0, Math.PI * 2); ctx.fill();
+        });
+        // Iconic Red Cap with white circle & M
+        ctx.translate(0, -24);
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(0, 2, 24, Math.PI, 0); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 2, 29, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(0, -8, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('M', 0, -4.5);
+      } else if (id === 'gojo') {
+        // Dark high collar
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(-29, 20); ctx.quadraticCurveTo(0, 28, 29, 20);
+        ctx.lineTo(26, 35); ctx.quadraticCurveTo(0, 39, -26, 35); ctx.closePath();
+        ctx.fill();
+        // Sleek black blindfold with subtle cyan infinity glow
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(-31, -9, 62, 14);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.beginPath(); ctx.arc(-11.5, -2, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(11.5, -2, 3.2, 0, Math.PI * 2); ctx.fill();
+        // Spiky white hair
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(-29, -11); ctx.lineTo(-28, -32); ctx.lineTo(-16, -25);
+        ctx.lineTo(-8, -40); ctx.lineTo(0, -28); ctx.lineTo(10, -41);
+        ctx.lineTo(18, -26); ctx.lineTo(29, -33); ctx.lineTo(29, -11);
+        ctx.quadraticCurveTo(0, -18, -29, -11); ctx.fill();
+      } else if (id === 'naruto') {
+        // Orange jacket collar
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(-28, 20); ctx.quadraticCurveTo(0, 31, 28, 20);
+        ctx.lineTo(25, 34); ctx.quadraticCurveTo(0, 38, -25, 34); ctx.closePath();
+        ctx.fill();
+        // 3 whiskers on each cheek
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.2;
+        [-1, 1].forEach(side => {
+          [4, 7, 10].forEach(wy => {
+            ctx.beginPath();
+            ctx.moveTo(side * 16, wy);
+            ctx.lineTo(side * 24, wy + 0.8);
+            ctx.stroke();
+          });
+        });
+        // Konoha headband
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(-29, -18, 58, 7);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(-10, -18.5, 20, 8);
+        // Spiky yellow hair
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-28, -18); ctx.lineTo(-26, -33); ctx.lineTo(-14, -27);
+        ctx.lineTo(-4, -39); ctx.lineTo(4, -27); ctx.lineTo(15, -38);
+        ctx.lineTo(26, -31); ctx.lineTo(28, -18); ctx.closePath(); ctx.fill();
+      } else if (id === 'goku') {
+        // Orange martial arts gi collar
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.moveTo(-29, 20); ctx.lineTo(0, 30); ctx.lineTo(29, 20);
+        ctx.lineTo(25, 35); ctx.quadraticCurveTo(0, 39, -25, 35); ctx.closePath();
+        ctx.fill();
+        // Sharp glowing golden Super Saiyan hair
+        ctx.fillStyle = '#fde047';
+        ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-29, -12); ctx.lineTo(-35, -28); ctx.lineTo(-19, -24);
+        ctx.lineTo(-16, -42); ctx.lineTo(-4, -30); ctx.lineTo(2, -45);
+        ctx.lineTo(10, -30); ctx.lineTo(21, -41); ctx.lineTo(21, -24);
+        ctx.lineTo(35, -27); ctx.lineTo(29, -12); ctx.quadraticCurveTo(0, -19, -29, -12);
+        ctx.fill(); ctx.stroke();
+      } else if (id === 'batman') {
+        // Pointed bat ears
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath(); ctx.moveTo(-24, -18); ctx.lineTo(-22, -41); ctx.lineTo(-10, -25); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(24, -18); ctx.lineTo(22, -41); ctx.lineTo(10, -25); ctx.closePath(); ctx.fill();
+        // Yellow utility emblem at collar
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.ellipse(0, 27, 7, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (id === 'walter') {
+        // Dark sunglasses
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-20, -6, 16, 9); ctx.fillRect(4, -6, 16, 9);
+        ctx.fillRect(-4, -4, 8, 2);
+        // Classic goatee
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, 13.5, 6.5, 0.2, Math.PI - 0.2); ctx.stroke();
+        // Black pork-pie hat
+        ctx.translate(0, -26);
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.ellipse(0, 2, 30, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(-18, -11, 36, 13);
+        ctx.fillStyle = '#3f3f46'; ctx.fillRect(-18, -2, 36, 3);
+      } else if (id === 'kratos') {
+        // Bold red Spartan stripe over left eye
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(6, -30); ctx.lineTo(16, -28); ctx.lineTo(14, 6); ctx.lineTo(7, 4); ctx.closePath();
+        ctx.fill();
+        // Dark beard
+        ctx.fillStyle = '#292524';
+        ctx.beginPath();
+        ctx.moveTo(-16, 16); ctx.quadraticCurveTo(0, 36, 16, 16);
+        ctx.quadraticCurveTo(0, 22, -16, 16); ctx.fill();
+        // Brown leather shoulder strap
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-24, 18); ctx.lineTo(22, 32); ctx.stroke();
+      } else if (id === 'spiderman') {
+        // Subtle dark web lines
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)'; ctx.lineWidth = 1;
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 31, Math.sin(a) * 31); ctx.stroke();
+        }
+        // Big expressive white-lens eyes with thick black rims
+        [-11.5, 11.5].forEach((ex, i) => {
+          ctx.save();
+          ctx.translate(ex, -2);
+          ctx.rotate(i === 0 ? 0.22 : -0.22);
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#090d16';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 8, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+      } else if (id === 'geralt') {
+        // Sleek white hair
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(-30, -8); ctx.quadraticCurveTo(-30, -34, 0, -34);
+        ctx.quadraticCurveTo(30, -34, 30, -8); ctx.quadraticCurveTo(0, -22, -30, -8); ctx.fill();
+        // Vertical scar
+        ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(12, -10); ctx.lineTo(10, 6); ctx.stroke();
+        // Dark armor collar + silver wolf medallion
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(-28, 21); ctx.quadraticCurveTo(0, 31, 28, 21);
+        ctx.lineTo(25, 35); ctx.quadraticCurveTo(0, 38, -25, 35); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.arc(0, 28, 3.8, 0, Math.PI * 2); ctx.fill();
+      } else if (id === 'saitama') {
+        // Bright anime bald head shine glare
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.beginPath(); ctx.ellipse(-10, -20, 8, 3.5, -0.45, 0, Math.PI * 2); ctx.fill();
+        // Yellow suit collar with black clasp
+        ctx.fillStyle = '#eab308';
+        ctx.beginPath();
+        ctx.moveTo(-28, 21); ctx.quadraticCurveTo(0, 30, 28, 21);
+        ctx.lineTo(25, 34); ctx.quadraticCurveTo(0, 38, -25, 34); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-5, 24, 10, 4.5);
+      }
+      ctx.restore();
+    }
+
+    function drawMascot(now, dt) {
+      const ctx = mCtx;
+      ctx.clearRect(0, 0, 108, 108);
+      const t = now * 0.001;
+
+      const target = MOOD_PRESETS[mascot.mood] || MOOD_PRESETS.chill;
+      const rig = mascot.rig;
+      const sp = Math.min(1, dt * 8);
+      const cameoCfg = mascot.cameo ? CAMEOS[mascot.cameo] : null;
+      const tR = cameoCfg ? cameoCfg.body.r : target.r;
+      const tG = cameoCfg ? cameoCfg.body.g : target.g;
+      const tB = cameoCfg ? cameoCfg.body.b : target.b;
+
+      rig.r = lerp(rig.r, tR, sp);
+      rig.g = lerp(rig.g, tG, sp);
+      rig.b = lerp(rig.b, tB, sp);
+      ['browL','browR','browY','eyeOpen','squint','pupil','blush'].forEach(k => {
+        rig[k] = lerp(rig[k], target[k], sp);
+      });
+
+      // Evaluate syllable lip-sync timeline
+      let targetOpen = target.mouthOpen;
+      let targetWidth = 1.0;
+      let targetCurve = target.mouthCurve;
+
+      const elapsedTalk = (now - mascot.talkStart) * 0.001;
+      if (now < mascot.talkStart + mascot.talkDuration && mascot.talkTimeline.length > 0) {
+        let activeSeg = null;
+        for (let i = 0; i < mascot.talkTimeline.length; i++) {
+          const seg = mascot.talkTimeline[i];
+          if (elapsedTalk >= seg.start && elapsedTalk <= seg.end) { activeSeg = seg; break; }
+        }
+        if (activeSeg) {
+          const p = (elapsedTalk - activeSeg.start) / Math.max(0.01, activeSeg.end - activeSeg.start);
+          const env = Math.sin(p * Math.PI);
+          targetOpen = activeSeg.open * env;
+          targetWidth = lerp(1.0, activeSeg.width, env);
+        } else {
+          targetOpen = 0.0;
+        }
+      }
+
+      mascot.vmOpen += ((targetOpen - mascot.mOpen) * 300 - mascot.vmOpen * 22) * dt;
+      mascot.mOpen += mascot.vmOpen * dt;
+      mascot.vmWidth += ((targetWidth - mascot.mWidth) * 220 - mascot.vmWidth * 18) * dt;
+      mascot.mWidth += mascot.vmWidth * dt;
+      mascot.vmCurve += ((targetCurve - mascot.mCurve) * 180 - mascot.vmCurve * 16) * dt;
+      mascot.mCurve += mascot.vmCurve * dt;
+
+      // Body spring physics
+      mascot.vx += ((1 - mascot.sx) * 200 - mascot.vx * 12) * dt;
+      mascot.sx += mascot.vx * dt;
+      mascot.vy += ((1 - mascot.sy) * 200 - mascot.vy * 12) * dt;
+      mascot.sy += mascot.vy * dt;
+      mascot.voy += ((0 - mascot.oy) * 180 - mascot.voy * 12) * dt;
+      mascot.oy += mascot.voy * dt;
+      mascot.vrot += ((0 - mascot.rot) * 150 - mascot.vrot * 11) * dt;
+      mascot.rot += mascot.vrot * dt;
+      mascot.shiver = Math.max(0, mascot.shiver - dt * 2.6);
+
       mascot.crownVy += ((0 - mascot.crownY) * 210 - mascot.crownVy * 11) * dt;
       mascot.crownY += mascot.crownVy * dt;
       mascot.bowlShake = Math.max(0, mascot.bowlShake - dt * 2.2);
-<!-- ... existing code ... -->
-      // Idle float & breathe (droops slightly in beggar mode)
-      const isBeggar = mascot.outfit === 'beggar';
-      const isKing = mascot.outfit === 'king';
-      const floatY = isBeggar ? (Math.sin(t * 1.8) * 1.6 + 3.5) : Math.sin(t * 2.4) * 3.5;
+
+      // Natural blinking
+      if (mascot.blinkState === 'open' && now >= mascot.nextBlinkAt) {
+        mascot.blinkState = 'closing';
+        mascot.doubleBlinkPending = Math.random() < 0.25;
+      } else if (mascot.blinkState === 'closing') {
+        mascot.blinkVal = Math.min(1, mascot.blinkVal + dt * 15);
+        if (mascot.blinkVal >= 1) mascot.blinkState = 'opening';
+      } else if (mascot.blinkState === 'opening') {
+        mascot.blinkVal = Math.max(0, mascot.blinkVal - dt * 13);
+        if (mascot.blinkVal <= 0) {
+          mascot.blinkState = 'open';
+          if (mascot.doubleBlinkPending) {
+            mascot.doubleBlinkPending = false;
+            mascot.nextBlinkAt = now + 140;
+          } else {
+            mascot.nextBlinkAt = now + 2200 + Math.random() * 2600;
+          }
+        }
+      }
+
+      if (now >= mascot.pointerTrackUntil && now >= mascot.nextGlanceAt) {
+        mascot.targetLookX = (Math.random() - 0.5) * 4.2;
+        mascot.targetLookY = (Math.random() - 0.5) * 2.4;
+        mascot.nextGlanceAt = now + 1600 + Math.random() * 2200;
+      }
+      mascot.lookX = lerp(mascot.lookX, mascot.targetLookX, dt * 6);
+      mascot.lookY = lerp(mascot.lookY, mascot.targetLookY, dt * 6);
+
+      if (!mascot.cameo && target.fx === 'anger' && Math.random() < dt * 4) {
+        mascot.steams.push({ x: (Math.random() > 0.5 ? 1 : -1) * 24, y: -16, r: 3, a: 0.7 });
+      }
+
+      const isBeggar = !mascot.cameo && mascot.outfit === 'beggar';
+      const isKing = !mascot.cameo && mascot.outfit === 'king';
+      const floatY = isBeggar ? (Math.sin(t * 1.8) * 1.5 + 3.2) : Math.sin(t * 2.4) * 3.2;
       const breatheX = 1 + Math.sin(t * 2.4) * 0.022;
       const breatheY = 1 - Math.sin(t * 2.4) * 0.022;
-      const beggarShiver = (isBeggar && mascot.mood !== 'dizzy') ? (Math.sin(now * 0.045) * 0.65) : 0;
-      const shiverX = (mascot.shiver > 0 ? (Math.sin(now * 0.08) * 3.2 * mascot.shiver) : 0) + beggarShiver;
+      const beggarShiver = (isBeggar && mascot.mood !== 'dizzy') ? Math.sin(now * 0.045) * 0.6 : 0;
+      const shiverX = (mascot.shiver > 0 ? Math.sin(now * 0.08) * 3.2 * mascot.shiver : 0) + beggarShiver;
       const dizzyRot = mascot.mood === 'dizzy' ? Math.sin(t * 4.5) * 0.14 : 0;
 
-      // Ground Shadow (scales inversely with height)
-      const heightFactor = Math.max(0.6, 1 - (-(floatY + mascot.oy)) * 0.02);
+      // Ground shadow
+      const hFac = Math.max(0.6, 1 - (-(floatY + mascot.oy)) * 0.02);
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
       ctx.beginPath();
-      ctx.ellipse(48, 88, 22 * heightFactor, 4.5 * heightFactor, 0, 0, Math.PI * 2);
+      ctx.ellipse(54, 98, 24 * hFac, 4.8 * hFac, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Main Body Transform
       ctx.save();
-      ctx.translate(48 + shiverX, 50 + floatY + mascot.oy);
+      ctx.translate(54 + shiverX, 56 + floatY + mascot.oy);
       ctx.rotate(mascot.rot + dizzyRot);
       ctx.scale(mascot.sx * breatheX, mascot.sy * breatheY);
 
-      // Soft Outer Glow Aura (Golden Royal Aura in King Mode)
-      const glow = ctx.createRadialGradient(0, 0, 12, 0, 0, 44);
-      if (isKing) {
-        glow.addColorStop(0, 'rgba(250, 204, 21, 0.38)');
+      // Soft Aura
+      const glow = ctx.createRadialGradient(0, 0, 12, 0, 0, 46);
+      if (isKing || mascot.cameo === 'goku') {
+        glow.addColorStop(0, 'rgba(250, 204, 21, 0.36)');
         glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      } else if (mascot.cameo === 'gojo') {
+        glow.addColorStop(0, 'rgba(139, 92, 246, 0.38)');
+        glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
       } else {
-        glow.addColorStop(0, `rgba(${rig.r|0},${rig.g|0},${rig.b|0},0.32)`);
+        glow.addColorStop(0, `rgba(${rig.r|0},${rig.g|0},${rig.b|0},0.28)`);
         glow.addColorStop(1, `rgba(${rig.r|0},${rig.g|0},${rig.b|0},0)`);
       }
       ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, 44, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI * 2); ctx.fill();
 
-      // 1A. Royal Velvet Cape (Back layer behind body)
+      // Cameo Back Layer
+      if (mascot.cameo) drawCameoBack(ctx, mascot.cameo, t);
+
+      // Royal Velvet Cape (Normal King Mode)
       if (isKing) {
         ctx.save();
-        const capeGrad = ctx.createLinearGradient(-34, 8, 34, 38);
-        capeGrad.addColorStop(0, '#991b1b');
-        capeGrad.addColorStop(0.5, '#dc2626');
-        capeGrad.addColorStop(1, '#7f1d1d');
-        ctx.fillStyle = capeGrad;
+        const capeG = ctx.createLinearGradient(-34, 8, 34, 38);
+        capeG.addColorStop(0, '#991b1b'); capeG.addColorStop(0.5, '#dc2626'); capeG.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = capeG;
         ctx.beginPath();
-        ctx.moveTo(-28, 12);
-        ctx.quadraticCurveTo(-39, 26, -34, 36);
-        ctx.quadraticCurveTo(0, 42, 34, 36);
-        ctx.quadraticCurveTo(39, 26, 28, 12);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
+        ctx.moveTo(-27, 12); ctx.quadraticCurveTo(-39, 26, -34, 37);
+        ctx.quadraticCurveTo(0, 43, 34, 37); ctx.quadraticCurveTo(39, 26, 27, 12);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)'; ctx.lineWidth = 1.4; ctx.stroke();
         ctx.restore();
       }
 
-      // Glossy Mochi Body Path
-<!-- ... existing code ... -->
+      // Glossy Mochi Body
+      const bodyG = ctx.createRadialGradient(-10, -14, 6, 0, 4, 38);
+      bodyG.addColorStop(0, `rgb(${Math.min(255, (rig.r+50)|0)},${Math.min(255, (rig.g+50)|0)},${Math.min(255, (rig.b+50)|0)})`);
+      bodyG.addColorStop(0.7, `rgb(${rig.r|0},${rig.g|0},${rig.b|0})`);
+      bodyG.addColorStop(1, `rgb(${Math.max(0, (rig.r-42)|0)},${Math.max(0, (rig.g-42)|0)},${Math.max(0, (rig.b-42)|0)})`);
+      ctx.fillStyle = bodyG;
       ctx.beginPath();
-      ctx.arc(-21, -11, 2.2, 0, Math.PI * 2);
+      ctx.moveTo(0, -31);
+      ctx.bezierCurveTo(25, -31, 33, -12, 32, 8);
+      ctx.bezierCurveTo(31, 28, 18, 34, 0, 34);
+      ctx.bezierCurveTo(-18, 34, -31, 28, -32, 8);
+      ctx.bezierCurveTo(-33, -12, -25, -31, 0, -31);
+      ctx.closePath();
       ctx.fill();
 
-      // 1B. Royal Ermine Fur Collar & Golden Clasp (Front lower body)
+      // Top highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.24)';
+      ctx.beginPath(); ctx.ellipse(-11, -19, 9.5, 4.5, -0.4, 0, Math.PI * 2); ctx.fill();
+
+      // Normal Outfits (King / Beggar)
       if (isKing) {
         ctx.save();
         ctx.fillStyle = '#f8fafc';
         ctx.beginPath();
-        ctx.moveTo(-27, 20);
-        ctx.quadraticCurveTo(0, 31, 27, 20);
-        ctx.quadraticCurveTo(29, 28, 22, 32);
-        ctx.quadraticCurveTo(0, 38, -22, 32);
-        ctx.quadraticCurveTo(-29, 28, -27, 20);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(148,163,184,0.45)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        // Ermine black spots
+        ctx.moveTo(-27, 21); ctx.quadraticCurveTo(0, 31, 27, 21);
+        ctx.quadraticCurveTo(29, 29, 22, 33); ctx.quadraticCurveTo(0, 38, -22, 33);
+        ctx.quadraticCurveTo(-29, 29, -27, 21); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#0f172a';
-        [[-17, 27], [-8, 30], [8, 30], [17, 27]].forEach(([sx, sy]) => {
-          ctx.beginPath(); ctx.ellipse(sx, sy, 1.4, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+        [[-16, 28], [-7, 30], [7, 30], [16, 28]].forEach(([sx, sy]) => {
+          ctx.beginPath(); ctx.ellipse(sx, sy, 1.3, 2, 0, 0, Math.PI * 2); ctx.fill();
         });
-        // Golden Royal Clasp
-        ctx.fillStyle = '#facc15';
-        ctx.strokeStyle = '#a16207';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(0, 27, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath(); ctx.arc(0, 27, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, 28, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 28, 1.8, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-      }
-
-      // 2A. Beggar Ragged Patched Cloak & Cheek Band-aid
-      if (isBeggar) {
+      } else if (isBeggar) {
         ctx.save();
-        // Ragged lower cloak with jagged hem
         ctx.fillStyle = '#57534e';
         ctx.beginPath();
-        ctx.moveTo(-29, 17);
-        ctx.quadraticCurveTo(0, 26, 29, 17);
-        ctx.lineTo(31, 30);
-        ctx.lineTo(22, 34);
-        ctx.lineTo(14, 30);
-        ctx.lineTo(6, 35);
-        ctx.lineTo(-4, 31);
-        ctx.lineTo(-14, 35);
-        ctx.lineTo(-23, 30);
-        ctx.lineTo(-31, 32);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#292524';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        // Stitched fabric patch on cloak
-        ctx.fillStyle = '#78716c';
-        ctx.fillRect(6, 22, 11, 8);
-        ctx.strokeStyle = '#d6d3d1';
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.moveTo(7, 22); ctx.lineTo(9, 24);
-        ctx.moveTo(15, 22); ctx.lineTo(17, 24);
-        ctx.moveTo(7, 30); ctx.lineTo(9, 28);
-        ctx.moveTo(15, 30); ctx.lineTo(17, 28);
-        ctx.stroke();
-
-        // Comic Band-aid on left cheek
-        ctx.save();
-        ctx.translate(-21, 9);
-        ctx.rotate(-0.3);
-        ctx.fillStyle = '#fde68a';
-        ctx.strokeStyle = '#b45309';
-        ctx.lineWidth = 0.8;
-        ctx.fillRect(-5, -2.5, 10, 5);
-        ctx.strokeRect(-5, -2.5, 10, 5);
-        ctx.fillStyle = '#b45309';
-        ctx.fillRect(-1.5, -1, 1, 1);
-        ctx.fillRect(0.8, 0.4, 1, 1);
-        ctx.restore();
-        ctx.restore();
+        ctx.moveTo(-29, 18); ctx.quadraticCurveTo(0, 26, 29, 18);
+        ctx.lineTo(31, 31); ctx.lineTo(20, 35); ctx.lineTo(12, 31);
+        ctx.lineTo(4, 36); ctx.lineTo(-5, 32); ctx.lineTo(-15, 36);
+        ctx.lineTo(-24, 31); ctx.lineTo(-31, 33); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#78716c'; ctx.fillRect(6, 23, 10, 7);
+        ctx.save(); ctx.translate(-20, 9); ctx.rotate(-0.3);
+        ctx.fillStyle = '#fde68a'; ctx.fillRect(-5, -2.5, 10, 5);
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 0.8; ctx.strokeRect(-5, -2.5, 10, 5);
+        ctx.restore(); ctx.restore();
       }
 
-      // Anime Rosy Cheeks + Tiny Hatch Lines
-<!-- ... existing code ... -->
-      // 5. Shimmering Tears when Broke
-      if (fx === 'tears' || isBeggar) {
-        const ty = 4 + ((t * 1.4) % 1) * 14;
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
-        ctx.beginPath(); ctx.arc(-14, ty, 2.2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(14, ty, 2.2, 0, Math.PI * 2); ctx.fill();
+      // Rosy Cheeks
+      if (rig.blush > 0.05 && mascot.cameo !== 'batman' && mascot.cameo !== 'spiderman' && mascot.cameo !== 'kratos') {
+        ctx.fillStyle = `rgba(255, 105, 145, ${(rig.blush * 0.42).toFixed(2)})`;
+        ctx.beginPath(); ctx.ellipse(-16.5, 7, 5.2, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(16.5, 7, 5.2, 2.8, 0, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 6. Golden Royal Crown (King Mode) with playful tilt, gems & glint
-      if (isKing) {
-        ctx.save();
-        ctx.translate(2, -31 + mascot.crownY);
-        ctx.rotate(0.1 + Math.sin(t * 2.4) * 0.03);
-        const cGrad = ctx.createLinearGradient(-16, -14, 16, 4);
-        cGrad.addColorStop(0, '#fef08a');
-        cGrad.addColorStop(0.5, '#facc15');
-        cGrad.addColorStop(1, '#ca8a04');
-        ctx.fillStyle = cGrad;
-        ctx.strokeStyle = '#854d0e';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-14, 4);
-        ctx.lineTo(-17, -11);
-        ctx.lineTo(-7, -4);
-        ctx.lineTo(0, -15);
-        ctx.lineTo(7, -4);
-        ctx.lineTo(17, -11);
-        ctx.lineTo(14, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+      // Eyes (custom overrides for Saitama, Batman, Geralt, Goku, Zoro)
+      if (mascot.cameo !== 'spiderman' && mascot.cameo !== 'gojo' && mascot.cameo !== 'walter') {
+        const effectiveOpen = Math.max(0, rig.eyeOpen * (1 - mascot.blinkVal));
+        [-11.5, 11.5].forEach((ex, idx) => {
+          ctx.save();
+          ctx.translate(ex, -2);
+          if (mascot.cameo === 'saitama') {
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(0, 0, 2.1, 0, Math.PI * 2); ctx.fill();
+          } else if (mascot.cameo === 'batman') {
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.moveTo(-6, -2); ctx.lineTo(6, idx === 0 ? 1 : -1); ctx.lineTo(-4, 2); ctx.closePath();
+            ctx.fill();
+          } else if (mascot.cameo === 'zoro' && idx === 1) {
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke();
+          } else if (mascot.mood === 'dizzy') {
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            for (let a = 0; a < Math.PI * 3.5; a += 0.35) {
+              const rad = a * 0.55;
+              const px = Math.cos(a + t * 8) * rad;
+              const py = Math.sin(a + t * 8) * rad;
+              if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          } else if (rig.squint > 0.5 || effectiveOpen < 0.2) {
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+            ctx.beginPath();
+            if (rig.squint > 0.5) ctx.arc(0, 2, 5.4, Math.PI * 1.15, Math.PI * 1.85);
+            else { ctx.moveTo(-5.2, 0); ctx.lineTo(5.2, 0); }
+            ctx.stroke();
+          } else {
+            const eh = 6.2 * effectiveOpen;
+            ctx.fillStyle = mascot.cameo === 'goku' ? '#0d9488' : (mascot.cameo === 'geralt' ? '#f59e0b' : '#0f172a');
+            ctx.beginPath();
+            ctx.ellipse(mascot.lookX * 0.6, mascot.lookY * 0.5, 4.6 * rig.pupil, eh * rig.pupil, 0, 0, Math.PI * 2);
+            ctx.fill();
+            if (mascot.cameo === 'geralt') {
+              ctx.fillStyle = '#090d16';
+              ctx.fillRect(-0.8 + mascot.lookX * 0.5, -4, 1.6, 8);
+            } else {
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath(); ctx.arc(-1.5 + mascot.lookX * 0.5, -2.1 * effectiveOpen + mascot.lookY * 0.4, 1.7, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(1.5 + mascot.lookX * 0.5, 1.5 * effectiveOpen + mascot.lookY * 0.4, 0.85, 0, Math.PI * 2); ctx.fill();
+            }
+          }
 
-        // Crown tip pearls
-        ctx.fillStyle = '#fef9c3';
-        [[-17, -12], [0, -16], [17, -12]].forEach(([px, py]) => {
-          ctx.beginPath(); ctx.arc(px, py, 2.1, 0, Math.PI * 2); ctx.fill();
+          // Eyebrows
+          if (mascot.cameo !== 'batman' && mascot.cameo !== 'saitama') {
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+            ctx.save(); ctx.translate(0, -10.5 + rig.browY);
+            ctx.rotate(idx === 0 ? rig.browL : rig.browR);
+            ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
         });
-
-        // Colored Gems (Ruby, Emerald, Sapphire)
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath(); ctx.arc(0, -2, 2.6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#10b981';
-        ctx.beginPath(); ctx.arc(-9, -1, 1.9, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#3b82f6';
-        ctx.beginPath(); ctx.arc(9, -1, 1.9, 0, Math.PI * 2); ctx.fill();
-
-        // Animated Specular Glint across crown
-        const glintX = -12 + ((t * 18) % 28);
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        ctx.beginPath(); ctx.arc(glintX, -7, 1.5, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
       }
 
-      // 7. Beggar Tattered Patched Cap / Bandana on head
-      if (isBeggar) {
-        ctx.save();
-        ctx.translate(-3, -29);
-        ctx.rotate(-0.14);
-        ctx.fillStyle = '#78716c';
-        ctx.strokeStyle = '#292524';
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(-22, 6);
-        ctx.quadraticCurveTo(-18, -12, 0, -11);
-        ctx.quadraticCurveTo(18, -10, 22, 6);
-        ctx.quadraticCurveTo(0, 1, -22, 6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+      // Natural Organic Anime Mouth (CRITICAL FIX #1)
+      drawNaturalAnimeMouth(ctx, now, target);
 
-        // Patch & Cross-stitches (x)
-        ctx.fillStyle = '#a8a29e';
-        ctx.fillRect(-10, -7, 9, 6);
-        ctx.strokeStyle = '#1c1917';
-        ctx.lineWidth = 1;
-        // Cross stitch X
-        ctx.beginPath();
-        ctx.moveTo(6, -5); ctx.lineTo(11, -1);
-        ctx.moveTo(11, -5); ctx.lineTo(6, -1);
-        ctx.stroke();
-        ctx.restore();
+      // Cameo Front Layer (hats, hair, scars, masks, collars)
+      if (mascot.cameo) drawCameoFront(ctx, mascot.cameo, t);
+
+      // Normal Mood FX (when not in cameo)
+      if (!mascot.cameo) {
+        if (target.fx === 'sweat') {
+          const dropCycle = (t * 0.9) % 1;
+          const dy = -19 + dropCycle * 17;
+          const da = dropCycle < 0.8 ? 0.95 : (1 - dropCycle) * 4.75;
+          ctx.save(); ctx.globalAlpha = Math.max(0, da); ctx.translate(22, dy);
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.moveTo(0, -6.5);
+          ctx.bezierCurveTo(4.6, 0, 4.6, 5.8, 0, 5.8);
+          ctx.bezierCurveTo(-4.6, 5.8, -4.6, 0, 0, -6.5); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          ctx.beginPath(); ctx.arc(-1.2, 1, 1.25, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        if (target.fx === 'anger') {
+          const pulse = 1 + Math.sin(t * 14) * 0.14;
+          ctx.save(); ctx.translate(20, -19); ctx.scale(pulse, pulse);
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+          [[-5,-1,-1,-5],[5,-1,1,-5],[-5,1,-1,5],[5,1,1,5]].forEach(([x1,y1,x2,y2]) => {
+            ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(0,0,x2,y2); ctx.stroke();
+          });
+          ctx.restore();
+        }
+        if (target.fx === 'dizzy') {
+          for (let i = 0; i < 3; i++) {
+            const ang = t * 4.2 + (i * Math.PI * 2) / 3;
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.arc(Math.cos(ang) * 25, -33 + Math.sin(ang) * 5, 2.9, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        if (target.fx === 'tears' || isBeggar) {
+          const ty = 4 + ((t * 1.4) % 1) * 14;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+          ctx.beginPath(); ctx.arc(-13.5, ty, 2.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(13.5, ty, 2.1, 0, Math.PI * 2); ctx.fill();
+        }
+        if (isKing) {
+          ctx.save(); ctx.translate(2, -32 + mascot.crownY);
+          ctx.rotate(0.1 + Math.sin(t * 2.4) * 0.03);
+          const cG = ctx.createLinearGradient(-15, -14, 15, 4);
+          cG.addColorStop(0, '#fef08a'); cG.addColorStop(0.5, '#facc15'); cG.addColorStop(1, '#ca8a04');
+          ctx.fillStyle = cG; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(-13, 4); ctx.lineTo(-16, -10); ctx.lineTo(-6, -4);
+          ctx.lineTo(0, -14); ctx.lineTo(6, -4); ctx.lineTo(16, -10); ctx.lineTo(13, 4);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, -2, 2.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(-8, -1, 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(8, -1, 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        if (isBeggar) {
+          ctx.save(); ctx.translate(-3, -30); ctx.rotate(-0.14);
+          ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#292524'; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-22, 6); ctx.quadraticCurveTo(-18, -11, 0, -10);
+          ctx.quadraticCurveTo(18, -9, 22, 6); ctx.quadraticCurveTo(0, 1, -22, 6);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#a8a29e'; ctx.fillRect(-9, -6, 8, 5);
+          ctx.restore();
+        }
       }
 
-      // Render drifting steam puffs
+      // Particles: Steam, Dust, Moths
       for (let i = mascot.steams.length - 1; i >= 0; i--) {
         const st = mascot.steams[i];
-        st.y -= dt * 24;
-        st.r += dt * 5;
-        st.a -= dt * 0.9;
+        st.y -= dt * 24; st.r += dt * 5; st.a -= dt * 0.9;
         if (st.a <= 0) { mascot.steams.splice(i, 1); continue; }
         ctx.fillStyle = `rgba(255,255,255,${st.a.toFixed(2)})`;
         ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
       }
-
-      // Render beggar dust puffs
       for (let i = mascot.dusts.length - 1; i >= 0; i--) {
         const d = mascot.dusts[i];
-        d.x += d.vx * dt;
-        d.y += d.vy * dt;
-        d.r += dt * 4;
-        d.a -= dt * 0.85;
+        d.x += d.vx * dt; d.y += d.vy * dt; d.r += dt * 4; d.a -= dt * 0.85;
         if (d.a <= 0) { mascot.dusts.splice(i, 1); continue; }
         ctx.fillStyle = `rgba(168,162,158,${d.a.toFixed(2)})`;
         ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
       }
-
-      // Render comic moths flying out in beggar mode
       for (let i = mascot.moths.length - 1; i >= 0; i--) {
         const mt = mascot.moths[i];
-        mt.x += mt.vx * dt;
-        mt.y += mt.vy * dt + Math.sin(now * 0.015 + mt.phase) * 0.5;
+        mt.x += mt.vx * dt; mt.y += mt.vy * dt + Math.sin(now * 0.015 + mt.phase) * 0.5;
         mt.a -= dt * 0.55;
         if (mt.a <= 0) { mascot.moths.splice(i, 1); continue; }
         const wing = Math.abs(Math.sin(now * 0.03 + mt.phase)) * 3.5;
-        ctx.save();
-        ctx.globalAlpha = mt.a;
-        ctx.translate(mt.x, mt.y);
+        ctx.save(); ctx.globalAlpha = mt.a; ctx.translate(mt.x, mt.y);
         ctx.fillStyle = '#e7e5e4';
         ctx.beginPath(); ctx.ellipse(-2.5, 0, 2.5, wing, -0.3, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.ellipse(2.5, 0, 2.5, wing, 0.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#44403c';
-        ctx.fillRect(-0.8, -2, 1.6, 4);
         ctx.restore();
       }
 
       ctx.restore();
 
-      // 8. Empty Tin Begging Bowl (طاسة فاضية) beside mascot on ground
+      // Empty Tin Begging Bowl beside mascot
       if (isBeggar) {
-        const shakeX = mascot.bowlShake > 0 ? Math.sin(now * 0.09) * 3.5 * mascot.bowlShake : 0;
-        const shakeRot = mascot.bowlShake > 0 ? Math.sin(now * 0.08) * 0.2 * mascot.bowlShake : 0;
-        ctx.save();
-        ctx.translate(15 + shakeX, 82);
-        ctx.rotate(shakeRot);
-        // Bowl shadow
-        ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.beginPath(); ctx.ellipse(0, 5, 11, 2.5, 0, 0, Math.PI * 2); ctx.fill();
-        // Tin bowl body
-        const bGrad = ctx.createLinearGradient(-10, -4, 10, 5);
-        bGrad.addColorStop(0, '#cbd5e1');
-        bGrad.addColorStop(0.5, '#94a3b8');
-        bGrad.addColorStop(1, '#475569');
-        ctx.fillStyle = bGrad;
-        ctx.beginPath();
-        ctx.moveTo(-10, -3);
-        ctx.quadraticCurveTo(-9, 6, 0, 6);
-        ctx.quadraticCurveTo(9, 6, 10, -3);
-        ctx.closePath();
-        ctx.fill();
-        // Empty dark interior rim
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath(); ctx.ellipse(0, -3, 10, 2.8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        const shX = mascot.bowlShake > 0 ? Math.sin(now * 0.09) * 3.5 * mascot.bowlShake : 0;
+        ctx.save(); ctx.translate(16 + shX, 90);
+        ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(0, 5, 11, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath(); ctx.moveTo(-10, -3); ctx.quadraticCurveTo(-9, 6, 0, 6); ctx.quadraticCurveTo(9, 6, 10, -3); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.ellipse(0, -3, 10, 2.6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
+
+      // Cartoon Smoke POOF Clouds (world space on canvas)
+      for (let i = mascot.poofs.length - 1; i >= 0; i--) {
+        const pf = mascot.poofs[i];
+        pf.x += pf.vx * dt; pf.y += pf.vy * dt;
+        pf.vx *= 0.92; pf.vy *= 0.92;
+        pf.r += dt * 14; pf.a -= dt * 1.45;
+        if (pf.a <= 0) { mascot.poofs.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(241, 245, 249, ${pf.a.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2); ctx.fill();
+      }
     }
-<!-- ... existing code ... -->
-    let pokeCombo = 0;
-    let pokeResetTimer = null;
-    let overrideMood = 'welcome';
-    let overrideText = null;
-    let overrideTone = null;
-    let overrideTimer = null;
-    let sessionOutfitOverride = null; // 'king' after income until heavy spend overrides it
-<!-- ... existing code ... -->
+
+    /* ==================== 6. ARCADE PIXEL DEDUCTION OVERLAY ==================== */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const pixelParticles = [];
+    const pixelTexts = [];
+
+    function resizeFxCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fxCanvas.width = window.innerWidth * dpr;
+      fxCanvas.height = window.innerHeight * dpr;
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+    resizeFxCanvas();
+
+    function spawnArcadeDeductFX(amount) {
+      const heroEl = document.getElementById('today-left-num');
+      heroEl.classList.remove('hit-shake');
+      void heroEl.offsetWidth;
+      heroEl.classList.add('hit-shake');
+
+      const rect = heroEl.getBoundingClientRect();
+      pixelTexts.push({
+        text: `-${fmt(amount)}`,
+        x: rect.left + rect.width * 0.5,
+        y: rect.top + rect.height * 0.45,
+        vy: -28,
+        age: 0,
+        hold: 0.28,
+        color: '#ff3b5c'
+      });
+    }
+
+    function explodePixelText(pt) {
+      const colors = ['#ff3b5c', '#fda4af', '#fbbf24', '#ffffff'];
+      for (let i = 0; i < 36; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 48 + Math.random() * 145;
+        pixelParticles.push({
+          x: pt.x + (Math.random() - 0.5) * 44,
+          y: pt.y + (Math.random() - 0.5) * 16,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 62,
+          size: 4 + Math.floor(Math.random() * 4),
+          color: colors[i % colors.length],
+          life: 0.65 + Math.random() * 0.45
+        });
+      }
+    }
+
+    function drawArcadeFX(dt) {
+      if (pixelTexts.length === 0 && pixelParticles.length === 0) return;
+      fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (let i = pixelTexts.length - 1; i >= 0; i--) {
+        const pt = pixelTexts[i];
+        pt.age += dt; pt.y += pt.vy * dt; pt.vy *= 0.92;
+        if (pt.age >= pt.hold) { explodePixelText(pt); pixelTexts.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.font = '900 26px monospace'; fxCtx.textAlign = 'center';
+        fxCtx.fillStyle = '#000'; fxCtx.fillText(pt.text, pt.x + 2, pt.y + 2);
+        fxCtx.fillStyle = pt.color; fxCtx.fillText(pt.text, pt.x, pt.y);
+        fxCtx.restore();
+      }
+
+      for (let i = pixelParticles.length - 1; i >= 0; i--) {
+        const p = pixelParticles[i];
+        p.life -= dt;
+        if (p.life <= 0) { pixelParticles.splice(i, 1); continue; }
+        p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        const blink = p.life < 0.25 ? (Math.floor(p.life * 30) % 2 === 0 ? 1 : 0.2) : 1;
+        fxCtx.fillStyle = p.color;
+        fxCtx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4)) * blink;
+        fxCtx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+      }
+      fxCtx.globalAlpha = 1;
+    }
+
+    let lastFrame = performance.now();
+    function animLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrame) * 0.001);
+      lastFrame = now;
+      drawMascot(now, dt);
+      drawArcadeFX(dt);
+      requestAnimationFrame(animLoop);
+    }
+
+    /* ==================== 7. ACCURATE ACCOUNTING ENGINE ==================== */
+    function calculateMetrics() {
+      const todayISO = getTodayISO();
+      const allDays = getDatesBetween(state.startDate, state.endDate);
+      const totalDays = Math.max(1, allDays.length);
+
+      const grossBudget = state.budgetMode === 'fixed'
+        ? round1(state.fixedDailyLimit * totalDays)
+        : round1(state.totalBudget);
+
+      const baseDaily = state.budgetMode === 'fixed'
+        ? round1(state.fixedDailyLimit)
+        : round1(state.totalBudget / totalDays);
+
+      let totalSpent = 0, totalIncome = 0, piggyBalance = 0, periodPiggyNet = 0, spentToday = 0;
+      const dailySpentMap = {}, dailyIncomeMap = {};
+
+      state.transactions.forEach(tx => {
+        if (tx.type === 'save') piggyBalance += tx.amount;
+        else if (tx.type === 'unsave' || tx.type === 'withdraw_save') piggyBalance -= tx.amount;
+
+        if (tx.date >= state.startDate && tx.date <= state.endDate) {
+          if (tx.type === 'expense') {
+            totalSpent += tx.amount;
+            dailySpentMap[tx.date] = (dailySpentMap[tx.date] || 0) + tx.amount;
+            if (tx.date === todayISO) spentToday += tx.amount;
+          } else if (tx.type === 'income') {
+            totalIncome += tx.amount;
+            dailyIncomeMap[tx.date] = (dailyIncomeMap[tx.date] || 0) + tx.amount;
+          } else if (tx.type === 'save') {
+            periodPiggyNet += tx.amount;
+          } else if (tx.type === 'unsave') {
+            periodPiggyNet -= tx.amount;
+          }
+        }
+      });
+
+      piggyBalance = Math.max(0, round1(piggyBalance));
+      const netTotalBudget = round1(grossBudget + totalIncome - periodPiggyNet);
+      const remainingMonth = round1(netTotalBudget - totalSpent);
+
+      const futureAndToday = allDays.filter(d => d >= todayISO);
+      const daysLeftInclToday = Math.max(1, futureAndToday.length);
+      const futureDaysOnly = allDays.filter(d => d > todayISO);
+
+      const adj = new Array(totalDays).fill(0);
+      const dayLimits = {};
+
+      for (let i = 0; i < totalDays; i++) {
+        const iso = allDays[i];
+        const inc = dailyIncomeMap[iso] || 0;
+        let limit = Math.max(0, baseDaily + adj[i] + inc);
+        dayLimits[iso] = round1(limit);
+
+        if (iso <= todayISO) {
+          const spent = dailySpentMap[iso] || 0;
+          const diff = limit - spent;
+          if (diff > 0.05 && i + 1 < totalDays) {
+            adj[i + 1] += diff;
+          } else if (diff < -0.05) {
+            const pinned = state.manualPlans[iso];
+            if (pinned !== undefined) {
+              const def = -diff;
+              const remAfter = totalDays - 1 - i;
+              if (remAfter > 0) {
+                const n = pinned === 'all' ? remAfter : Math.max(1, Math.min(Number(pinned), remAfter));
+                const per = def / n;
+                for (let k = 1; k <= n; k++) adj[i + k] -= per;
+              }
+            }
+          }
+        }
+      }
+
+      const todayTargetLimit = dayLimits[todayISO] !== undefined ? dayLimits[todayISO] : baseDaily;
+      const rawTodayLeft = round1(todayTargetLimit - spentToday);
+      const todayLeft = Math.min(rawTodayLeft, remainingMonth);
+      const todayDiff = round1(spentToday - todayTargetLimit);
+
+      const tomorrowISO = futureDaysOnly[0] || null;
+      const tomorrowLimit = tomorrowISO ? (dayLimits[tomorrowISO] || baseDaily) : 0;
+
+      const safeDaily = Math.max(0, Math.floor((remainingMonth + spentToday) / daysLeftInclToday));
+      const runwayDays = baseDaily > 0 ? round1(Math.max(0, remainingMonth) / baseDaily) : daysLeftInclToday;
+      const isBroke = remainingMonth <= 0;
+      const isRunwayShort = !isBroke && safeDaily < baseDaily - 1 && runwayDays < daysLeftInclToday - 0.15;
+      const isSurplus = !isBroke && safeDaily > baseDaily + 2;
+
+      return {
+        todayISO, allDays, grossBudget, periodPiggyNet: Math.max(0, round1(periodPiggyNet)),
+        netTotalBudget, remainingMonth, piggyBalance, baseDaily, spentToday,
+        todayTargetLimit, todayLeft, todayDiff, tomorrowLimit,
+        daysLeftInclToday, daysLeftAfterToday: futureDaysOnly.length,
+        safeDaily, runwayDays, isBroke, isRunwayShort, isSurplus,
+        dailySpentMap, dayLimits
+      };
+    }
+
+    /* ==================== 8. CAMEO ENGINE & COMPANION INTERACTIONS ==================== */
+    let pokeCombo = 0, pokeResetTimer = null;
+    let overrideMood = 'welcome', overrideTone = 'good', overrideText = null, overrideTimer = null;
+    let sessionOutfit = null;
+    let cameoEndTimer = null, idleCameoTimer = null;
+    let currentTab = 'home';
+    let stripActionType = null, recoveryChoice = 2, recoveryOpen = false;
+    let historyFilterDay = null, lastAddedTxId = null, toastTimer = null;
+
+    function getVars(m) {
+      return {
+        rem: fmt(Math.max(0, m.todayLeft)),
+        spent: fmt(m.spentToday),
+        limit: fmt(m.todayTargetLimit),
+        tomorrow: fmt(m.tomorrowLimit),
+        monthRem: fmt(m.remainingMonth),
+        days: m.daysLeftInclToday,
+        safe: fmt(m.safeDaily),
+        piggy: fmt(m.piggyBalance)
+      };
+    }
+
+    function burstEmojis(list) {
+      const wrap = document.getElementById('mascot-wrap');
+      list.forEach((em, idx) => {
+        const sp = document.createElement('span');
+        sp.className = 'poke-floater';
+        sp.textContent = em;
+        sp.style.setProperty('--dx', `${(idx - 1.5) * 22}px`);
+        wrap.appendChild(sp);
+        setTimeout(() => sp.remove(), 860);
+      });
+    }
+
+    function updateCameoUI() {
+      const pill = document.getElementById('cameo-pill');
+      const diceBtn = document.getElementById('cameo-dice-btn');
+      if (mascot.cameo && CAMEOS[mascot.cameo]) {
+        const c = CAMEOS[mascot.cameo];
+        document.getElementById('cameo-pill-label').textContent = `🎭 ${c.name}`;
+        pill.classList.add('show');
+        diceBtn.classList.add('cameo-active');
+      } else {
+        pill.classList.remove('show');
+        diceBtn.classList.remove('cameo-active');
+      }
+    }
+
+    function triggerRandomCameo(manual = false) {
+      clearTimeout(cameoEndTimer);
+      clearTimeout(overrideTimer);
+      const pool = CAMEO_KEYS.filter(k => k !== mascot.cameo);
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      const cfg = CAMEOS[picked];
+      mascot.cameo = picked;
+      spawnCameoPoof();
+      triggerMascotSpring(-2.6, 2.8, -110, (Math.random() - 0.5) * 1.4);
+      SoundEngine.playCameo(picked);
+      if (manual) haptic(18);
+      burstEmojis([cfg.emoji, '✨', '💨']);
+
+      const m = calculateMetrics();
+      overrideMood = 'chill';
+      overrideTone = cfg.tone;
+      overrideText = nextCameoPhrase(picked, getVars(m));
+      triggerMascotTalk(overrideText);
+      updateCameoUI();
+      renderCompanion(m, true);
+
+      const dur = 22000 + Math.floor(Math.random() * 13000); // 22-35s
+      cameoEndTimer = setTimeout(() => exitCameo(false), dur);
+    }
+
+    function exitCameo(manual = false) {
+      if (!mascot.cameo) return;
+      clearTimeout(cameoEndTimer);
+      mascot.cameo = null;
+      spawnCameoPoof();
+      triggerMascotSpring(2.2, -2.2, 20, 0);
+      if (manual) SoundEngine.playTap();
+      overrideMood = null; overrideTone = null; overrideText = null;
+      updateCameoUI();
+      renderCompanion(calculateMetrics(), true);
+    }
+
+    function onCameoPillClick() {
+      triggerRandomCameo(true);
+    }
+
+    function scheduleIdleCameo() {
+      clearTimeout(idleCameoTimer);
+      const delay = 40000 + Math.floor(Math.random() * 25000); // 40-65s
+      idleCameoTimer = setTimeout(() => {
+        if (currentTab === 'home' && !mascot.cameo && document.visibilityState === 'visible') {
+          triggerRandomCameo(false);
+        }
+        scheduleIdleCameo();
+      }, delay);
+    }
+
     function pokeMascot() {
       pokeCombo++;
       clearTimeout(pokeResetTimer);
       clearTimeout(overrideTimer);
-
       const m = calculateMetrics();
-      const vars = getSpeechVars(m);
+      const vars = getVars(m);
+
+      // If in Cameo, talk in-character!
+      if (mascot.cameo && CAMEOS[mascot.cameo]) {
+        const cfg = CAMEOS[mascot.cameo];
+        haptic(14);
+        SoundEngine.playPoke(1, 'none');
+        triggerMascotSpring(2.6, -2.6, 26, (Math.random() - 0.5) * 2);
+        burstEmojis([cfg.emoji, '✨']);
+        overrideText = nextCameoPhrase(mascot.cameo, vars);
+        triggerMascotTalk(overrideText);
+        renderCompanion(m, true);
+        return;
+      }
+
+      // ~18% spontaneous cameo chance on poke
+      if (pokeCombo <= 2 && Math.random() < 0.18) {
+        triggerRandomCameo(false);
+        return;
+      }
+
       const curOutfit = mascot.outfit;
-      triggerMascotTalk(950);
+      SoundEngine.playPoke(pokeCombo, curOutfit);
 
       if (pokeCombo <= 2) {
         haptic(12);
-        triggerMascotSpring(2.8, -2.8, 35, (Math.random() - 0.5) * 2.5);
+        triggerMascotSpring(2.8, -2.8, 30, (Math.random() - 0.5) * 2.2);
         if (curOutfit === 'king') {
           mascot.crownVy -= 140;
-          burstPokeEmojis(['👑', '🪙', '✨', '💰']);
-          overrideMood = 'king';
-          overrideTone = 'good';
+          burstEmojis(['👑', '🪙', '✨']);
+          overrideMood = 'king'; overrideTone = 'good';
           overrideText = nextPhrase('pokeKing', vars);
         } else if (curOutfit === 'beggar') {
           mascot.bowlShake = 1.0;
           spawnBeggarDustAndMoths();
-          burstPokeEmojis(['🥣', '💨', '😭', '🦋']);
-          overrideMood = 'beggar';
-          overrideTone = 'warn';
+          burstEmojis(['🥣', '💨', '😭']);
+          overrideMood = 'beggar'; overrideTone = 'warn';
           overrideText = nextPhrase('pokeBeggar', vars);
         } else {
-          burstPokeEmojis(['😏', '👀', '✨', '💵']);
-          overrideMood = null;
-          overrideTone = null;
+          burstEmojis(['😏', '👀', '✨']);
+          overrideMood = null; overrideTone = null;
           overrideText = nextPhrase('pokeMild', vars);
         }
       } else if (pokeCombo <= 4) {
-<!-- ... existing code ... -->
-    function triggerCelebration(category, isRoyal = false) {
-      clearTimeout(overrideTimer);
-      const m = calculateMetrics();
-      if (isRoyal) {
-        sessionOutfitOverride = 'king';
-        overrideMood = 'king';
-        overrideTone = 'good';
-        overrideText = nextPhrase('king', getSpeechVars(m));
-        mascot.crownY = -34;
-        mascot.crownVy = 0;
-        burstPokeEmojis(['👑', '🪙', '💰', '✨']);
+        haptic(18);
+        triggerMascotSpring(3.2, -3.2, 20, 2.2);
+        burstEmojis(['😅', '💧']);
+        overrideMood = 'pokeSweat'; overrideTone = 'warn';
+        overrideText = nextPhrase('pokeSweat', vars);
+      } else if (pokeCombo <= 6) {
+        haptic(25);
+        mascot.shiver = 1.0;
+        triggerMascotSpring(3.5, -3.5, -18, -2.5);
+        burstEmojis(['💢', '😤', '🔥']);
+        overrideMood = 'pokeAngry'; overrideTone = 'danger';
+        overrideText = nextPhrase('pokeAngry', vars);
       } else {
-        overrideMood = 'celebrate';
-        overrideTone = 'violet';
-        overrideText = nextPhrase(category, getSpeechVars(m));
-        burstPokeEmojis(['✨', '🎉', '💵', '🐷']);
+        haptic(30);
+        triggerMascotSpring(-2.5, 2.5, -35, 4);
+        burstEmojis(['😵‍💫', '⭐', '💫']);
+        overrideMood = 'dizzy'; overrideTone = 'violet';
+        overrideText = nextPhrase('pokeDizzy', vars);
       }
-      triggerMascotSpring(-2.2, 2.6, -150, 0);
-      triggerMascotTalk(1100);
+
+      triggerMascotTalk(overrideText);
       renderCompanion(m, true);
+      pokeResetTimer = setTimeout(() => { pokeCombo = 0; }, 3200);
       overrideTimer = setTimeout(() => {
-        overrideMood = null;
-        overrideTone = null;
-        overrideText = null;
-        renderCompanion(calculateMetrics(), true);
-      }, 5000);
+        if (!mascot.cameo) {
+          overrideMood = null; overrideTone = null; overrideText = null;
+          renderCompanion(calculateMetrics(), false);
+        }
+      }, 4200);
     }
 
-    function triggerBeggarReaction(m) {
-      clearTimeout(overrideTimer);
-      sessionOutfitOverride = null;
-      overrideMood = 'beggar';
-      overrideTone = 'danger';
-      overrideText = nextPhrase('beggar', getSpeechVars(m));
-      mascot.bowlShake = 1.0;
-      mascot.shiver = 1.0;
-      spawnBeggarDustAndMoths();
-      burstPokeEmojis(['🥣', '💨', '😭', '💸']);
-      triggerMascotSpring(2.8, -2.8, 24, -1.8);
-      triggerMascotTalk(1100);
+    function cycleSpeech() {
+      SoundEngine.playTap();
+      const m = calculateMetrics();
+      if (mascot.cameo && CAMEOS[mascot.cameo]) {
+        overrideText = nextCameoPhrase(mascot.cameo, getVars(m));
+      } else {
+        const base = getBaseMood(m);
+        overrideMood = null;
+        overrideTone = base.tone;
+        overrideText = nextPhrase(base.cat, getVars(m));
+      }
+      triggerMascotTalk(overrideText);
       renderCompanion(m, true);
     }
-<!-- ... existing code ... -->
-    function getBudgetMoodAndCategory(m) {
+
+    function getBaseMood(m) {
       if (m.isBroke) return { mood: 'broke', cat: 'beggar', tone: 'danger', outfit: 'beggar' };
       if (m.todayDiff > 0.5) return { mood: 'over', cat: 'beggar', tone: 'danger', outfit: 'beggar' };
       if (m.isRunwayShort) return { mood: 'beggar', cat: 'runwayShort', tone: 'warn', outfit: 'beggar' };
       const ratio = m.todayTargetLimit > 0 ? (m.spentToday / m.todayTargetLimit) : 0;
-      if (ratio >= 0.8) return { mood: 'beggar', cat: 'beggar', tone: 'warn', outfit: 'beggar' };
-      if (sessionOutfitOverride === 'king' || m.isSurplus) {
-        return { mood: 'king', cat: m.isSurplus ? 'surplus' : 'king', tone: 'good', outfit: 'king' };
-      }
+      if (ratio >= 0.8) return { mood: 'low', cat: 'low', tone: 'warn', outfit: 'none' };
+      if (sessionOutfit === 'king' || m.isSurplus) return { mood: 'king', cat: 'king', tone: 'good', outfit: 'king' };
       if (m.spentToday === 0) return { mood: 'clean', cat: 'clean', tone: 'good', outfit: 'none' };
       if (ratio >= 0.5) return { mood: 'mid', cat: 'mid', tone: 'good', outfit: 'none' };
       return { mood: 'chill', cat: 'chill', tone: 'good', outfit: 'none' };
     }
-<!-- ... existing code ... -->
-    function renderCompanion(m, shouldPop = false) {
-      const base = getBudgetMoodAndCategory(m);
-      const activeMood = overrideMood || base.mood;
-      const activeTone = overrideTone || base.tone;
-      const forcedOutfit = (overrideMood === 'pokeSweat' || overrideMood === 'pokeAngry' || overrideMood === 'dizzy')
-        ? base.outfit
-        : null;
 
+    function renderCompanion(m, pop = false) {
+      const base = getBaseMood(m);
+      const activeMood = mascot.cameo ? 'chill' : (overrideMood || base.mood);
+      const activeTone = mascot.cameo ? CAMEOS[mascot.cameo].tone : (overrideTone || base.tone);
+      const forcedOutfit = (overrideMood === 'pokeSweat' || overrideMood === 'pokeAngry' || overrideMood === 'dizzy') ? base.outfit : null;
       setMascotMood(activeMood, forcedOutfit);
-<!-- ... existing code ... -->
-    function quickDeduct(amt) {
-      haptic(16);
-      const id = Date.now();
-      state.transactions.unshift({ id, type: 'expense', amount: amt, category: 'خصم سريع', note: '', date: getTodayISO() });
-      persistState();
-      overrideMood = null;
-      overrideTone = null;
-      overrideText = null;
-      spawnArcadeDeductFX(amt);
-      showToast(`تم خصم ${fmt(amt)} 💸`, id);
-      const m = calculateMetrics();
-      const isHeavy = amt >= m.dailyLimit * 0.45 || m.todayDiff > 0.5 || m.spentToday >= m.todayTargetLimit * 0.8 || m.isBroke || m.isRunwayShort;
-      if (isHeavy) {
-        render(false);
-        triggerBeggarReaction(m);
-      } else {
-        mascot.shiver = 0.8;
-        triggerMascotSpring(2.6, -2.6, 22, -1.8);
-        render(true);
+
+      const bubble = document.getElementById('speech-bubble');
+      const txtEl = document.getElementById('speech-text');
+      bubble.className = `speech-bubble ${activeTone}`;
+      const phrase = overrideText || (mascot.cameo ? nextCameoPhrase(mascot.cameo, getVars(m)) : nextPhrase(base.cat, getVars(m)));
+      txtEl.textContent = phrase;
+      if (pop) {
+        bubble.classList.remove('pop');
+        void bubble.offsetWidth;
+        bubble.classList.add('pop');
       }
     }
 
-    function submitSheet() {
-      const amtEl = document.getElementById('inAmount');
-      const noteEl = document.getElementById('inNote');
-      const amt = round1(parseNum(amtEl.value));
-      if (amt <= 0) {
-        showToast('أدخل المبلغ أولاً');
+    function showToast(msg, undoId = null) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      const uBtn = document.getElementById('toast-undo');
+      if (undoId) { lastAddedTxId = undoId; uBtn.style.display = 'inline-block'; }
+      else { lastAddedTxId = null; uBtn.style.display = 'none'; }
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+    }
+
+    function undoLastTx() {
+      if (!lastAddedTxId) return;
+      SoundEngine.playTap();
+      state.transactions = state.transactions.filter(t => t.id !== lastAddedTxId);
+      lastAddedTxId = null;
+      persistState();
+      document.getElementById('toast').classList.remove('show');
+      render(true);
+    }
+
+    /* ==================== 9. TRANSACTIONS & ANTI-AUTO-KEYBOARD SHEET ==================== */
+    let sheetMode = 'expense', sheetCat = 'عام';
+
+    ['in-amount', 'in-note'].forEach(id => {
+      const el = document.getElementById(id);
+      const unlock = () => { el.removeAttribute('readonly'); };
+      el.addEventListener('pointerdown', unlock);
+      el.addEventListener('touchstart', unlock, { passive: true });
+      el.addEventListener('click', unlock);
+    });
+
+    function openSheet() {
+      SoundEngine.playTap();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      const amtEl = document.getElementById('in-amount');
+      const noteEl = document.getElementById('in-note');
+      amtEl.setAttribute('readonly', 'readonly');
+      noteEl.setAttribute('readonly', 'readonly');
+      amtEl.value = ''; noteEl.value = '';
+      document.getElementById('in-date').value = getTodayISO();
+      setSheetMode('expense');
+      document.getElementById('sheet-backdrop').classList.add('open');
+      document.getElementById('entry-sheet').classList.add('open');
+    }
+
+    function closeSheet() {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      document.getElementById('sheet-backdrop').classList.remove('open');
+      document.getElementById('entry-sheet').classList.remove('open');
+    }
+
+    function setSheetMode(mode) {
+      sheetMode = mode;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`seg-${mode}`).classList.add('active');
+      const btn = document.getElementById('sheet-submit');
+      const cats = document.getElementById('sheet-cats');
+      if (mode === 'expense') {
+        btn.textContent = 'خصم المبلغ 💸'; btn.style.background = 'var(--red)'; cats.style.display = 'flex';
+      } else if (mode === 'income') {
+        btn.textContent = 'إضافة للميزانية 👑'; btn.style.background = 'var(--green)'; cats.style.display = 'none';
+      } else {
+        btn.textContent = 'إيداع في الحصالة 🔒'; btn.style.background = '#7c3aed'; cats.style.display = 'none';
+      }
+    }
+
+    function addSheetAmt(val) {
+      SoundEngine.playTap();
+      const el = document.getElementById('in-amount');
+      el.value = round1(parseNum(el.value) + val);
+      haptic(10);
+    }
+
+    function clearSheetAmt() {
+      SoundEngine.playTap();
+      document.getElementById('in-amount').value = '';
+      haptic(10);
+    }
+
+    function pickSheetCat(el, cat) {
+      SoundEngine.playTap();
+      sheetCat = cat;
+      document.querySelectorAll('#sheet-cats .cat-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function quickDeduct(amt) {
+      haptic(15);
+      const id = Date.now();
+      state.transactions.unshift({ id, type: 'expense', amount: amt, category: 'خصم سريع', note: '', date: getTodayISO() });
+      persistState();
+      SoundEngine.playDeduct();
+      spawnArcadeDeductFX(amt);
+      showToast(`تم خصم ${fmt(amt)} 💸`, id);
+      handleExpenseReaction(amt);
+    }
+
+    function handleExpenseReaction(amt) {
+      const m = calculateMetrics();
+      if (mascot.cameo) {
+        overrideText = nextCameoPhrase(mascot.cameo, getVars(m));
+        mascot.shiver = 0.7;
+        triggerMascotSpring(2.2, -2.2, 16, -1.2);
+        triggerMascotTalk(overrideText);
+        render(true);
         return;
       }
 
+      if (Math.random() < 0.18) {
+        render(false);
+        setTimeout(() => triggerRandomCameo(false), 380);
+        return;
+      }
+
+      const isHeavy = amt >= m.baseDaily * 0.45 || m.todayDiff > 0.5 || m.isBroke || m.isRunwayShort;
+      if (isHeavy) {
+        sessionOutfit = null;
+        overrideMood = 'beggar'; overrideTone = 'danger';
+        overrideText = nextPhrase('beggar', getVars(m));
+        mascot.bowlShake = 1.0; mascot.shiver = 1.0;
+        spawnBeggarDustAndMoths();
+        burstEmojis(['🥣', '💨', '😭']);
+        triggerMascotSpring(2.8, -2.8, 22, -1.8);
+        setTimeout(() => SoundEngine.playBeggar(), 260);
+      } else {
+        overrideMood = null; overrideTone = null;
+        overrideText = nextPhrase(getBaseMood(m).cat, getVars(m));
+        mascot.shiver = 0.7;
+        triggerMascotSpring(2.4, -2.4, 18, -1.4);
+      }
+      triggerMascotTalk(overrideText);
+      render(true);
+    }
+
+    function submitSheet() {
+      const amt = round1(parseNum(document.getElementById('in-amount').value));
+      if (amt <= 0) { showToast('أدخل المبلغ أولاً'); return; }
+      const note = document.getElementById('in-note').value.trim();
+      const date = document.getElementById('in-date').value || getTodayISO();
       const id = Date.now();
       const cat = sheetMode === 'expense' ? sheetCat : (sheetMode === 'income' ? 'دخل إضافي' : 'توفير');
-      state.transactions.unshift({ id, type: sheetMode, amount: amt, category: cat, note: noteEl.value.trim(), date: getTodayISO() });
-      amtEl.value = '';
-      noteEl.value = '';
+      state.transactions.unshift({ id, type: sheetMode, amount: amt, category: cat, note, date });
       closeSheet();
       persistState();
 
       if (sheetMode === 'expense') {
-        overrideMood = null;
-        overrideTone = null;
-        overrideText = null;
+        SoundEngine.playDeduct();
         spawnArcadeDeductFX(amt);
         showToast(`تم خصم ${fmt(amt)} 💸`, id);
-        const m = calculateMetrics();
-        const isHeavy = amt >= m.dailyLimit * 0.45 || m.todayDiff > 0.5 || m.spentToday >= m.todayTargetLimit * 0.8 || m.isBroke || m.isRunwayShort;
-        if (isHeavy) {
-          render(false);
-          triggerBeggarReaction(m);
-        } else {
-          mascot.shiver = 0.8;
-          triggerMascotSpring(2.6, -2.6, 22, -1.8);
-          render(true);
-        }
+        handleExpenseReaction(amt);
       } else if (sheetMode === 'income') {
-        spawnArcadeGainFX(amt, false);
+        if (mascot.cameo) exitCameo(false);
+        SoundEngine.playIncome();
+        sessionOutfit = 'king';
+        const m = calculateMetrics();
+        overrideMood = 'king'; overrideTone = 'good';
+        overrideText = nextPhrase('king', getVars(m));
+        mascot.crownY = -34; mascot.crownVy = 0;
+        burstEmojis(['👑', '🪙', '💰', '✨']);
+        triggerMascotSpring(-2.2, 2.6, -140, 0);
+        triggerMascotTalk(overrideText);
         showToast(`تم إضافة +${fmt(amt)} 👑`, id);
-        render();
-        triggerCelebration('king', true);
+        render(true);
       } else {
-        spawnArcadeGainFX(amt, true);
-        showToast(`تم إيداع ${fmt(amt)} بالحصالة 🐷`, id);
-        render();
-        triggerCelebration('afterSave', false);
+        if (mascot.cameo) exitCameo(false);
+        SoundEngine.playSave();
+        const m = calculateMetrics();
+        overrideMood = 'celebrate'; overrideTone = 'violet';
+        overrideText = nextPhrase('afterSave', getVars(m));
+        burstEmojis(['🔒', '🐷', '✨']);
+        triggerMascotSpring(-2, 2.4, -120, 0);
+        triggerMascotTalk(overrideText);
+        showToast(`تم إيداع ${fmt(amt)} بالحصالة 🔒`, id);
+        render(true);
       }
     }
-<!-- ... existing code ... -->
+
+    function piggyAction(type) {
+      const inp = document.getElementById('piggy-amt-input');
+      const amt = round1(parseNum(inp.value));
+      if (amt <= 0) { showToast('أدخل مبلغ صحيح'); return; }
+      const m = calculateMetrics();
+      if ((type === 'unsave' || type === 'withdraw_save') && amt > m.piggyBalance + 0.05) {
+        showToast('رصيد الحصالة ما يكفي'); return;
+      }
+      const id = Date.now();
+      const cat = type === 'save' ? 'توفير' : (type === 'unsave' ? 'استعادة من الحصالة' : 'صرف من الحصالة');
+      state.transactions.unshift({ id, type, amount: amt, category: cat, note: '', date: getTodayISO() });
+      inp.value = '';
+      persistState();
+      if (type === 'save') SoundEngine.playSave(); else SoundEngine.playTap();
+      showToast(type === 'save' ? `تم إيداع ${fmt(amt)} بالحصالة 🔒` : type === 'unsave' ? `تم استعادة ${fmt(amt)} للميزانية ↩` : `تم صرف ${fmt(amt)} من الحصالة`, id);
+      render(true);
+    }
+
+    function deleteTx(id) {
+      SoundEngine.playTap();
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      persistState();
+      showToast('تم حذف العملية');
+      render(true);
+    }
+
+    /* ==================== 10. RUNWAY BANNER & RECOVERY ==================== */
+    function handleStripAction() {
+      SoundEngine.playTap();
+      const m = calculateMetrics();
+      if (stripActionType === 'safe' || stripActionType === 'boost') {
+        state.fixedDailyLimit = Math.max(1, m.safeDaily);
+        state.budgetMode = 'fixed';
+        persistState();
+        syncBudgetInputs();
+        showToast(`تم ضبط الحد اليومي على ${fmt(state.fixedDailyLimit)} ✅`);
+        render(true);
+      } else if (stripActionType === 'recovery') {
+        recoveryOpen = !recoveryOpen;
+        render(false);
+      }
+    }
+
+    function pickRecovery(ch) {
+      SoundEngine.playTap();
+      recoveryChoice = ch;
+      const todayISO = getTodayISO();
+      if (state.manualPlans[todayISO] !== undefined) {
+        state.manualPlans[todayISO] = ch;
+        persistState();
+      }
+      render(false);
+    }
+
+    function toggleRecoveryPin() {
+      SoundEngine.playTap();
+      const todayISO = getTodayISO();
+      if (state.manualPlans[todayISO] !== undefined) {
+        delete state.manualPlans[todayISO];
+        showToast('تم إلغاء خطة التعويض');
+      } else {
+        state.manualPlans[todayISO] = recoveryChoice;
+        showToast('تم تثبيت خطة التعويض على التقويم ✅');
+      }
+      persistState();
+      render(false);
+    }
+
+    /* ==================== 11. RENDERING ==================== */
+    function catEmoji(tx) {
+      if (tx.type === 'income') return '👑';
+      if (tx.type === 'save') return '🔒';
+      if (tx.type === 'unsave') return '↩️';
+      if (tx.type === 'withdraw_save') return '🐷';
+      const c = tx.category || '';
+      if (c.includes('قهوة')) return '☕';
+      if (c.includes('أكل')) return '🍔';
+      if (c.includes('مشاوير')) return '🚗';
+      if (c.includes('تسوق')) return '🛍️';
+      if (c.includes('فواتير')) return '🧾';
+      return '💸';
+    }
+
+    function txHTML(tx) {
+      const sign = (tx.type === 'expense' || tx.type === 'save' || tx.type === 'withdraw_save') ? '-' : '+';
+      return `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="tx-ico">${catEmoji(tx)}</div>
+            <div class="tx-info">
+              <span class="tx-title">${esc(tx.note || tx.category)}</span>
+              <span class="tx-meta">${esc(tx.category)} · ${shortArDate(tx.date)}</span>
+            </div>
+          </div>
+          <div class="tx-right">
+            <span class="tx-amt ${tx.type}">${sign}${fmt(tx.amount)}</span>
+            <button type="button" class="tx-del" onclick="deleteTx(${tx.id})">×</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render(popBubble = false) {
+      const m = calculateMetrics();
+      const today = getTodayDate();
+      document.getElementById('top-date').textContent = `${DAYS_AR[today.getDay()]}، ${today.getDate()} ${MONTHS_AR[today.getMonth()]}`;
+
+      const heroNum = document.getElementById('today-left-num');
+      heroNum.textContent = fmt(m.todayLeft);
+      heroNum.className = 'hero-num';
+      const heroEm = document.getElementById('hero-emoji');
+      if (m.todayLeft < -0.5) { heroNum.classList.add('danger'); heroEm.textContent = '🥣'; }
+      else if (m.todayTargetLimit > 0 && (m.todayLeft / m.todayTargetLimit) <= 0.25) { heroNum.classList.add('warn'); heroEm.textContent = '😅'; }
+      else if (m.isSurplus || sessionOutfit === 'king') { heroEm.textContent = '👑'; }
+      else { heroEm.textContent = '💵'; }
+      document.getElementById('today-sub-txt').innerHTML = `من حد اليوم <strong>${fmt(m.todayTargetLimit)}</strong>`;
+
+      document.getElementById('month-rem-lbl').textContent = `المتبقي للشهر (${m.daysLeftInclToday} يوم)`;
+      document.getElementById('month-rem-val').textContent = fmt(m.remainingMonth);
+      const barPct = m.netTotalBudget > 0 ? Math.max(0, Math.min(100, (m.remainingMonth / m.netTotalBudget) * 100)) : 0;
+      const barFill = document.getElementById('month-bar-fill');
+      barFill.style.width = `${barPct}%`;
+      barFill.style.background = m.remainingMonth <= 0 ? 'var(--red)' : (m.isRunwayShort ? 'var(--amber)' : 'linear-gradient(90deg, #38bdf8, #10b981)');
+
+      const pNote = document.getElementById('piggy-deduct-note');
+      if (m.periodPiggyNet > 0.05) {
+        pNote.style.display = 'block';
+        pNote.textContent = `بعد خصم ${fmt(m.periodPiggyNet)} للحصالة 🔒`;
+      } else { pNote.style.display = 'none'; }
+
+      document.getElementById('stat-spent').textContent = fmt(m.spentToday);
+      document.getElementById('stat-tomorrow').textContent = m.daysLeftAfterToday > 0 ? fmt(m.tomorrowLimit) : '-';
+      document.getElementById('stat-piggy').textContent = fmt(m.piggyBalance);
+      document.getElementById('piggy-big-val').textContent = fmt(m.piggyBalance);
+
+      // Slim 2-Line Runway Banner
+      const strip = document.getElementById('action-strip');
+      const sMsg = document.getElementById('action-strip-msg');
+      const sBtn = document.getElementById('action-strip-btn');
+      const recDrawer = document.getElementById('recovery-drawer');
+      strip.className = 'action-strip';
+      recDrawer.classList.remove('open');
+      stripActionType = null;
+
+      if (m.isRunwayShort) {
+        strip.classList.add('show', 'warn');
+        sMsg.textContent = `رصيدك يكفي ${fmt(m.runwayDays)} يوم — الحد الآمن ${fmt(m.safeDaily)}`;
+        sBtn.textContent = `اضبط على ${fmt(m.safeDaily)}`;
+        stripActionType = 'safe';
+      } else if (m.todayDiff > 0.5 && m.daysLeftAfterToday > 0) {
+        strip.classList.add('show', 'danger');
+        sMsg.textContent = `تجاوزت حد اليوم بـ ${fmt(m.todayDiff)}`;
+        sBtn.textContent = recoveryOpen ? 'إخفاء ▴' : 'خطة التعويض ▾';
+        stripActionType = 'recovery';
+        if (recoveryOpen) {
+          recDrawer.classList.add('open');
+          const pinned = state.manualPlans[m.todayISO];
+          const activeCh = pinned !== undefined ? pinned : recoveryChoice;
+          document.querySelectorAll('#rec-pills .rec-pill').forEach(p => {
+            p.classList.toggle('active', String(p.dataset.ch) === String(activeCh));
+          });
+          const nDays = activeCh === 'all' ? m.daysLeftAfterToday : Math.min(Number(activeCh), m.daysLeftAfterToday);
+          const perDay = round1(m.todayDiff / Math.max(1, nDays));
+          document.getElementById('rec-preview').textContent = `سيتم خصم ${fmt(perDay)} يومياً لمدة ${nDays} يوم (ليصبح الحد ${fmt(Math.max(0, m.baseDaily - perDay))}).`;
+          const apBtn = document.getElementById('rec-apply-btn');
+          apBtn.textContent = pinned !== undefined ? 'التعويض مثبت (اضغط للإلغاء)' : 'تثبيت التعويض على التقويم';
+          apBtn.classList.toggle('applied', pinned !== undefined);
+        }
+      } else if (m.isSurplus) {
+        strip.classList.add('show', 'good');
+        sMsg.textContent = `عندك فائض! تقدر ترفع حدك لـ ${fmt(m.safeDaily)}`;
+        sBtn.textContent = `ارفع لـ ${fmt(m.safeDaily)}`;
+        stripActionType = 'boost';
+      }
+
+      renderCompanion(m, popBubble);
+
+      document.getElementById('home-tx-list').innerHTML = state.transactions.length
+        ? state.transactions.slice(0, 5).map(txHTML).join('')
+        : '<div class="empty-box">لا توجد عمليات بعد — اضغط «+ عملية جديدة» للبدء</div>';
+
+      const filtered = historyFilterDay
+        ? state.transactions.filter(t => t.date === historyFilterDay)
+        : state.transactions;
+      document.getElementById('history-list-title').textContent = historyFilterDay
+        ? `عمليات ${shortArDate(historyFilterDay)}`
+        : `كل العمليات (${state.transactions.length})`;
+      document.getElementById('toggle-day-btn').textContent = historyFilterDay ? 'عرض الكل' : 'تصفية باليوم';
+      document.getElementById('full-tx-list').innerHTML = filtered.length
+        ? filtered.map(txHTML).join('')
+        : '<div class="empty-box">لا توجد عمليات مسجلة هنا</div>';
+
+      const piggyTxs = state.transactions.filter(t => ['save', 'unsave', 'withdraw_save'].includes(t.type));
+      document.getElementById('piggy-tx-list').innerHTML = piggyTxs.length
+        ? piggyTxs.map(txHTML).join('')
+        : '<div class="empty-box">لا توجد حركات في الحصالة بعد</div>';
+
+      renderCalendar(m);
+
+      document.getElementById('sum-gross').textContent = fmt(m.grossBudget);
+      document.getElementById('sum-piggy').textContent = fmt(m.periodPiggyNet);
+      document.getElementById('sum-net').textContent = fmt(m.netTotalBudget);
+    }
+
+    function renderCalendar(m) {
+      const now = getTodayDate();
+      const y = now.getFullYear(), mo = now.getMonth();
+      document.getElementById('cal-month-lbl').textContent = `${MONTHS_AR[mo]} ${y}`;
+      const firstDow = new Date(y, mo, 1).getDay();
+      const daysInMo = new Date(y, mo + 1, 0).getDate();
+      const heads = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+
+      let html = heads.map(h => `<div class="cal-head">${h}</div>`).join('');
+      for (let i = 0; i < firstDow; i++) html += '<div></div>';
+
+      for (let d = 1; d <= daysInMo; d++) {
+        const iso = `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const sp = m.dailySpentMap[iso] || 0;
+        const lim = m.dayLimits[iso];
+        let cls = 'cal-day';
+        if (iso === m.todayISO) cls += ' today';
+        if (iso === historyFilterDay) cls += ' selected';
+        if (iso < state.startDate) cls += ' pre';
+        else if (sp > 0 && lim !== undefined) cls += (sp > lim + 0.5 ? ' over' : ' good');
+        const subVal = sp > 0 ? `-${fmt(sp)}` : (lim !== undefined && iso >= m.todayISO ? fmt(lim) : '-');
+        html += `<div class="${cls}" onclick="selectCalDay('${iso}')"><span class="cal-d">${d}</span><span class="cal-v">${subVal}</span></div>`;
+      }
+      document.getElementById('cal-grid').innerHTML = html;
+    }
+
+    function selectCalDay(iso) { SoundEngine.playTap(); historyFilterDay = (historyFilterDay === iso) ? null : iso; render(false); }
+    function toggleHistoryFilter() { SoundEngine.playTap(); historyFilterDay = historyFilterDay ? null : getTodayISO(); render(false); }
+
+    /* ==================== 12. SETTINGS, BACKUP, CACHE & SAMSUNG ROUTINES ==================== */
+    function syncBudgetInputs() {
+      document.getElementById('cfg-mode').value = state.budgetMode;
+      document.getElementById('cfg-total').value = state.totalBudget;
+      document.getElementById('cfg-daily').value = state.fixedDailyLimit;
+      document.getElementById('cfg-start').value = state.startDate;
+      document.getElementById('cfg-end').value = state.endDate;
+      onCfgModeChange();
+      const base = window.location.href.split('?')[0].split('#')[0];
+      document.getElementById('auto-url-box').textContent = `${base}?add=100&note=bank`;
+    }
+
+    function onCfgModeChange() {
+      document.getElementById('cfg-total-wrap').style.display = document.getElementById('cfg-mode').value === 'total' ? 'block' : 'none';
+    }
+
+    function saveBudgetSettings() {
+      SoundEngine.playTap();
+      const mode = document.getElementById('cfg-mode').value;
+      const start = document.getElementById('cfg-start').value || state.startDate;
+      const end = document.getElementById('cfg-end').value || state.endDate;
+      state.startDate = start;
+      state.endDate = end >= start ? end : start;
+      const days = Math.max(1, getDatesBetween(state.startDate, state.endDate).length);
+      state.budgetMode = mode;
+
+      if (mode === 'fixed') {
+        const d = round1(parseNum(document.getElementById('cfg-daily').value));
+        if (d > 0) { state.fixedDailyLimit = d; state.totalBudget = round1(d * days); }
+      } else {
+        const tot = round1(parseNum(document.getElementById('cfg-total').value));
+        if (tot > 0) { state.totalBudget = tot; state.fixedDailyLimit = round1(tot / days); }
+      }
+      persistState(); syncBudgetInputs();
+      showToast('تم حفظ إعدادات الميزانية ✅');
+      render(true);
+    }
+
     function exportBackup() {
+      SoundEngine.playTap();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `masarif-v16-${getTodayISO()}.json`;
+      a.download = `masarif-v18-${getTodayISO()}.json`;
       a.click();
       showToast('تم تصدير النسخة 📤');
     }
-<!-- ... existing code ... -->
+
+    function togglePasteBox() {
+      SoundEngine.playTap();
+      const box = document.getElementById('paste-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function applyImportedText(txt) {
+      try {
+        const norm = normalizePayload(txt);
+        if (!norm) { showToast('صيغة النسخة غير صالحة'); return; }
+        state = norm;
+        persistState(); syncSoundUI(); syncBudgetInputs();
+        showToast(`تم استيراد ${state.transactions.length} عملية بنجاح 📥`);
+        render(true);
+      } catch (e) { showToast('تعذر قراءة ملف النسخة'); }
+    }
+
+    function importBackupFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => applyImportedText(ev.target.result);
+      r.readAsText(f);
+      e.target.value = '';
+    }
+
+    function importPastedJson() {
+      const txt = document.getElementById('paste-area').value.trim();
+      if (!txt) { showToast('الصق النص أولاً'); return; }
+      applyImportedText(txt);
+      document.getElementById('paste-area').value = '';
+      document.getElementById('paste-box').style.display = 'none';
+    }
+
+    function openResetModal() { SoundEngine.playTap(); document.getElementById('reset-modal').classList.add('open'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.remove('open'); }
+
+    function confirmResetAll() {
+      SoundEngine.playTap();
+      state = defaultState(state.budgetMode, state.totalBudget, state.fixedDailyLimit, state.soundEnabled);
+      persistState(); syncBudgetInputs(); closeResetModal();
+      showToast('تم تصفير الشهر والبدء من اليوم');
+      render(true);
+    }
+
+    function copyAutoUrl() {
+      SoundEngine.playTap();
+      const txt = document.getElementById('auto-url-box').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('تم نسخ رابط الأتمتة ⚡'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function forceRefreshApp() {
+      SoundEngine.playTap();
+      showToast('جاري مسح الكاش وتحديث التطبيق...');
+      persistState();
+      try {
+        if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+        if ('caches' in window) caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+      } catch (e) {}
+      setTimeout(() => {
+        const clean = window.location.href.split('?')[0].split('#')[0];
+        window.location.replace(`${clean}?v=18&t=${Date.now()}`);
+      }, 400);
+    }
+
+    function switchView(v) {
+      SoundEngine.playTap();
+      currentTab = v;
+      ['home', 'history', 'piggy', 'budget'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('active', t === v);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === v);
+      });
+      document.getElementById('fab-btn').style.display = v === 'home' ? 'flex' : 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function checkSamsungRoutineURL() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const rawAdd = params.get('add') || params.get('amount') || params.get('text');
+        if (!rawAdd) return;
+        const norm = normalizeDigits(rawAdd).replace(/(\d+),(\d+)/g, '$1.$2');
+        const m = norm.match(/(\d+(?:\.\d+)?)/);
+        const sig = `${getTodayISO()}|${rawAdd}`;
+        if (m && sessionStorage.getItem('masarif_auto_sig') !== sig) {
+          const val = round1(parseFloat(m[1]));
+          if (val > 0) {
+            sessionStorage.setItem('masarif_auto_sig', sig);
+            const rawType = (params.get('type') || '').toLowerCase();
+            const txType = (rawType === 'income' || rawType === 'inc') ? 'income' : 'expense';
+            const id = Date.now();
+            state.transactions.unshift({
+              id, type: txType, amount: val,
+              category: txType === 'income' ? 'دخل تلقائي' : 'إشعار تلقائي',
+              note: params.get('note') || '',
+              date: getTodayISO()
+            });
+            persistState();
+            showToast(txType === 'income' ? `تم إضافة +${fmt(val)} تلقائياً ⚡` : `تم خصم ${fmt(val)} تلقائياً ⚡`, id);
+          }
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (e) {}
+    }
+
+    /* ==================== 13. BOOT ==================== */
+    window.onload = function() {
+      checkSamsungRoutineURL();
+      syncSoundUI();
+      syncBudgetInputs();
+      const m = calculateMetrics();
+      if (Math.random() < 0.25) {
+        render(false);
+        triggerRandomCameo(false);
+      } else {
+        overrideMood = 'welcome';
+        overrideTone = 'good';
+        overrideText = nextPhrase('welcome', getVars(m));
+        triggerMascotTalk(overrideText);
+        render(true);
+      }
+      scheduleIdleCameo();
+      requestAnimationFrame(animLoop);
+    };
+  </script>
+</body>
+</html>
