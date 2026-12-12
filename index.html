@@ -1,20 +1,20 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0e1116" />
+  <meta name="theme-color" content="#0b0f17" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
   <title>مصاريف</title>
 
-  <!-- Arabic Font: Tajawal & Cairo -->
+  <!-- Arabic Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -27,10 +27,10 @@
             display: ['"Cairo"', '"Tajawal"', 'sans-serif']
           },
           colors: {
-            bgBase: '#0e1116',
-            cardBase: '#161b22',
-            cardElevated: '#1d242e',
-            borderSubtle: '#262d37'
+            bgBase: '#0b0f17',
+            cardBase: '#131a26',
+            cardElevated: '#1a2333',
+            borderSoft: '#1f2937'
           }
         }
       }
@@ -46,20 +46,20 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #0e1116;
-      color: #f0f4f8;
+      background-color: #0b0f17;
+      color: #f1f5f9;
       font-family: "Tajawal", "Cairo", system-ui, sans-serif;
       overflow-x: hidden;
     }
 
-    /* Start strictly at the very top with zero wasted gap */
+    /* Start strictly at the very top with zero wasted vertical gap */
     body {
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
       align-items: center;
       padding-top: max(12px, env(safe-area-inset-top));
-      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
     }
 
     .num-tab {
@@ -81,18 +81,18 @@
       transform-origin: 50% 50%;
     }
 
-    /* Remark Card Pulse & Transition */
+    /* Remark Card Animation */
     @keyframes popRemark {
-      0% { transform: scale(0.985); opacity: 0.7; }
+      0% { transform: scale(0.985); opacity: 0.65; }
       100% { transform: scale(1); opacity: 1; }
     }
     .remark-animate {
-      animation: popRemark 0.25s cubic-bezier(0.2, 0.85, 0.3, 1);
+      animation: popRemark 0.24s cubic-bezier(0.2, 0.85, 0.3, 1);
     }
 
-    /* Toast Slide */
+    /* Toast Notification */
     #toast {
-      transform: translate(-50%, -150%);
+      transform: translate(-50%, -160%);
       opacity: 0;
       transition: transform 0.28s cubic-bezier(0.2, 0.85, 0.25, 1), opacity 0.25s ease;
     }
@@ -122,19 +122,19 @@
 </head>
 <body class="antialiased selection:bg-emerald-500/20 selection:text-emerald-300">
 
-  <!-- Feedback & Undo Toast -->
-  <div id="toast" class="fixed top-3 left-1/2 z-50 flex items-center gap-2.5 bg-[#1d242e] border border-[#323c4a] text-slate-100 px-4 py-2.5 rounded-full shadow-2xl max-w-[92vw]">
-    <span id="toast-indicator" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-3 left-1/2 z-50 flex items-center gap-2.5 bg-[#1a2333] border border-[#2e3b52] text-slate-100 px-4 py-2.5 rounded-full shadow-2xl max-w-[92vw]">
+    <span id="toast-indicator" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
     <span id="toast-text" class="text-xs font-bold truncate">تم التسجيل</span>
     <button id="toast-undo-btn" type="button" onclick="undoLastAction()" class="hidden text-xs font-extrabold text-amber-400 bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-0.5 rounded-full shrink-0 transition">
       تراجع
     </button>
   </div>
 
-  <!-- Main App Shell (Galaxy S25+ Optimized Width, Starts at Top) -->
+  <!-- Main App Container -->
   <main class="w-full max-w-[460px] px-3.5 space-y-3">
 
-    <!-- 1. Top Compact Header -->
+    <!-- 1. Compact Header -->
     <header class="flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
@@ -150,7 +150,10 @@
       </div>
 
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="openSettingsModal()" class="flex items-center gap-1.5 bg-cardBase hover:bg-cardElevated active:scale-95 border border-borderSubtle text-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition">
+        <button id="back-today-btn" type="button" onclick="selectToday()" class="hidden bg-sky-500/15 border border-sky-500/30 text-sky-300 px-2.5 py-2 rounded-xl text-[11px] font-bold transition">
+          رجوع لليوم
+        </button>
+        <button type="button" onclick="openSettingsModal()" class="flex items-center gap-1.5 bg-cardBase hover:bg-cardElevated active:scale-95 border border-borderSoft text-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition">
           <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
@@ -159,18 +162,14 @@
       </div>
     </header>
 
-    <!-- 2. HERO HIGHLIGHT: Interactive Live Remark Card (الملاحظات التفاعلية الذكية) -->
+    <!-- 2. Interactive Live Remark Card (50+ Colloquial Remarks) -->
     <section id="remark-card" onclick="cycleInteractiveRemark()" role="button" tabindex="0"
-      class="relative overflow-hidden bg-cardBase hover:bg-cardElevated/80 active:scale-[0.99] border border-borderSubtle border-r-4 border-r-emerald-500 rounded-2xl p-3.5 cursor-pointer transition-all shadow-md shadow-black/20">
+      class="relative overflow-hidden bg-cardBase hover:bg-cardElevated/80 active:scale-[0.99] border border-borderSoft border-r-4 border-r-emerald-500 rounded-2xl p-3.5 cursor-pointer transition-all shadow-md shadow-black/20">
       <div class="flex items-start gap-3">
-        <!-- Mood Icon Container -->
         <div id="remark-icon-box" class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/>
-          </svg>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         </div>
 
-        <!-- Dynamic Remark Text -->
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span id="remark-tag" class="text-[10px] font-extrabold tracking-wide px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
@@ -185,41 +184,40 @@
             خطتك ماشية كويس جداً، صرفك خفيف ومسيطر عالوضع 👌
           </p>
           <p id="remark-subtext" class="text-[11px] text-slate-400 mt-1 num-tab">
-            صرفت 0 من أصل 115 اليوم
+            صرفت 0 من أصل 100 اليوم
           </p>
         </div>
       </div>
     </section>
 
-    <!-- 3. Remaining Budget Box & Animated Progress Ring -->
-    <section class="bg-cardBase border border-borderSubtle rounded-2xl p-4 shadow-md shadow-black/20">
+    <!-- 3. Balance Ring & Core Metrics Box -->
+    <section class="bg-cardBase border border-borderSoft rounded-2xl p-4 shadow-md shadow-black/20">
       <div class="flex items-center justify-between gap-3">
-        <!-- Remaining Today & Total Budget -->
         <div class="flex-1 min-w-0">
-          <span class="text-xs font-semibold text-slate-400 block">المتبقي اليوم</span>
+          <span id="active-day-title" class="text-xs font-semibold text-slate-400 block">المتبقي اليوم</span>
           <div class="flex items-baseline gap-1.5 mt-0.5">
-            <span id="remaining-today" class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-400 num-tab tracking-tight">115</span>
-            <span class="text-xs font-bold text-slate-400">من <span id="daily-limit-label" class="text-slate-200">115</span></span>
+            <span id="remaining-today" class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-400 num-tab tracking-tight">100</span>
+            <span class="text-xs font-bold text-slate-400">من <span id="daily-limit-label" class="text-slate-200">100</span></span>
           </div>
+          <p id="carryover-hint" class="text-[11px] text-slate-400 mt-1 truncate">الحد اليومي الأساسي: 100</p>
 
-          <!-- Quick +/- Daily Limit Adjusters & Total Budget -->
+          <!-- Quick +/- Limit Adjusters -->
           <div class="flex items-center gap-2 mt-2.5">
-            <div class="inline-flex items-center bg-bgBase border border-borderSubtle rounded-xl p-0.5">
-              <button type="button" onclick="adjustDailyLimit(-5)" class="w-7 h-7 rounded-lg hover:bg-cardElevated active:scale-90 text-slate-300 font-extrabold text-sm flex items-center justify-center transition" title="تقليل الحد اليومي">−</button>
-              <button type="button" onclick="openSettingsModal()" class="px-2 text-[11px] font-bold text-slate-300 hover:text-white transition" title="تعديل الحد">حد اليوم</button>
-              <button type="button" onclick="adjustDailyLimit(5)" class="w-7 h-7 rounded-lg hover:bg-cardElevated active:scale-90 text-emerald-400 font-extrabold text-sm flex items-center justify-center transition" title="زيادة الحد اليومي">+</button>
+            <div class="inline-flex items-center bg-bgBase border border-borderSoft rounded-xl p-0.5">
+              <button type="button" onclick="adjustDailyLimit(-5)" class="w-7 h-7 rounded-lg hover:bg-cardElevated active:scale-90 text-slate-300 font-extrabold text-sm flex items-center justify-center transition">−</button>
+              <button type="button" onclick="openSettingsModal()" class="px-2 text-[11px] font-bold text-slate-300 hover:text-white transition">حد اليوم</button>
+              <button type="button" onclick="adjustDailyLimit(5)" class="w-7 h-7 rounded-lg hover:bg-cardElevated active:scale-90 text-emerald-400 font-extrabold text-sm flex items-center justify-center transition">+</button>
             </div>
-
-            <div class="text-[11px] text-slate-400 num-tab truncate">
-              الميزانية الكلية: <button type="button" onclick="openSettingsModal()" id="total-budget-btn" class="font-bold text-slate-200 underline decoration-slate-600 underline-offset-2">3,450</button>
-            </div>
+            <span id="tomorrow-limit-chip" class="text-[11px] font-bold text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-xl num-tab">
+              بكرة: 100
+            </span>
           </div>
         </div>
 
-        <!-- Animated Circular Ring -->
-        <div class="relative w-[84px] h-[84px] shrink-0 flex items-center justify-center">
-          <svg class="w-[84px] h-[84px]" viewBox="0 0 88 88">
-            <circle cx="44" cy="44" r="36" fill="none" stroke="#222a35" stroke-width="7.5" />
+        <!-- Animated Circular Balance Ring -->
+        <div class="relative w-[86px] h-[86px] shrink-0 flex items-center justify-center">
+          <svg class="w-[86px] h-[86px]" viewBox="0 0 88 88">
+            <circle cx="44" cy="44" r="36" fill="none" stroke="#1f2937" stroke-width="7.5" />
             <circle id="today-ring" class="ring-progress" cx="44" cy="44" r="36" fill="none" stroke="#10b981" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="226.19" stroke-dashoffset="0" />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
@@ -229,30 +227,29 @@
         </div>
       </div>
 
-      <!-- Compact 3-Column Summary Strip -->
-      <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-borderSubtle text-center">
-        <div class="bg-bgBase/75 border border-borderSubtle rounded-xl py-2 px-1.5">
+      <!-- 3-Column Summary Strip -->
+      <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-borderSoft text-center">
+        <div class="bg-bgBase/80 border border-borderSoft rounded-xl py-2 px-1.5">
           <span class="text-[10.5px] text-slate-400 block">صرفت اليوم</span>
           <span id="stat-today-spent" class="text-sm font-extrabold text-white num-tab mt-0.5 block">0</span>
         </div>
-        <div class="bg-bgBase/75 border border-borderSubtle rounded-xl py-2 px-1.5">
-          <span class="text-[10.5px] text-slate-400 block">متبقي الشهر</span>
-          <span id="stat-month-rem" class="text-sm font-extrabold text-emerald-400 num-tab mt-0.5 block">3,450</span>
+        <div class="bg-bgBase/80 border border-borderSoft rounded-xl py-2 px-1.5">
+          <span class="text-[10.5px] text-slate-400 block">الرصيد الكلي</span>
+          <span id="stat-month-rem" class="text-sm font-extrabold text-emerald-400 num-tab mt-0.5 block">3,000</span>
         </div>
-        <div class="bg-bgBase/75 border border-borderSubtle rounded-xl py-2 px-1.5">
-          <span class="text-[10.5px] text-slate-400 block">التزام الأسبوع</span>
-          <span id="stat-streak" class="text-sm font-extrabold text-amber-400 num-tab mt-0.5 block">0 يوم</span>
+        <div class="bg-bgBase/80 border border-borderSoft rounded-xl py-2 px-1.5">
+          <span class="text-[10.5px] text-slate-400 block">حصالة التوفير</span>
+          <span id="stat-savings-mini" class="text-sm font-extrabold text-amber-400 num-tab mt-0.5 block">0</span>
         </div>
       </div>
     </section>
 
-    <!-- 4. Quick Deduction Presets & Custom Entry -->
-    <section class="bg-cardBase border border-borderSubtle rounded-2xl p-3.5 space-y-3">
-      <!-- One-Tap Quick Deduction Presets -->
+    <!-- 4. Quick Deduction & Custom Entry -->
+    <section class="bg-cardBase border border-borderSoft rounded-2xl p-3.5 space-y-3">
       <div>
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-xs font-bold text-slate-300">خصم سريع</span>
-          <span id="active-cat-badge" class="text-[11px] font-bold text-emerald-400">قهوة</span>
+          <span class="text-xs font-bold text-slate-300">خصم سريع (<span id="target-date-badge" class="text-emerald-400">اليوم</span>)</span>
+          <span id="active-cat-badge" class="text-[11px] font-bold text-slate-400">قهوة</span>
         </div>
         <div class="grid grid-cols-5 gap-1.5">
           <button type="button" onclick="quickDeduct(50)" class="py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 border border-rose-500/25 text-rose-300 text-xs font-extrabold num-tab transition">-50</button>
@@ -264,20 +261,18 @@
       </div>
 
       <!-- Category Chips -->
-      <div id="category-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <!-- Populated by JS -->
-      </div>
+      <div id="category-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-      <!-- Custom Amount & Note Input -->
+      <!-- Custom Amount & Note -->
       <div class="space-y-2">
         <div class="grid grid-cols-12 gap-2">
           <div class="col-span-5">
             <input id="custom-amount" type="number" inputmode="decimal" step="any" min="0" placeholder="المبلغ"
-              class="w-full h-10 bg-bgBase border border-borderSubtle focus:border-emerald-500/60 rounded-xl px-3 text-sm font-extrabold text-white placeholder-slate-500 outline-none num-tab transition" />
+              class="w-full h-10 bg-bgBase border border-borderSoft focus:border-emerald-500/60 rounded-xl px-3 text-sm font-extrabold text-white placeholder-slate-500 outline-none num-tab transition" />
           </div>
           <div class="col-span-7">
             <input id="custom-note" type="text" placeholder="ملاحظة (اختياري)"
-              class="w-full h-10 bg-bgBase border border-borderSubtle focus:border-emerald-500/60 rounded-xl px-3 text-xs text-slate-200 placeholder-slate-500 outline-none transition" />
+              class="w-full h-10 bg-bgBase border border-borderSoft focus:border-emerald-500/60 rounded-xl px-3 text-xs text-slate-200 placeholder-slate-500 outline-none transition" />
           </div>
         </div>
 
@@ -296,8 +291,8 @@
       </div>
     </section>
 
-    <!-- 5. Dedicated Savings Box (الحصالة) -->
-    <section class="bg-cardBase border border-borderSubtle rounded-2xl p-3.5 space-y-2.5">
+    <!-- 5. Dedicated Savings Vault (حصالة التوفير) -->
+    <section class="bg-cardBase border border-borderSoft rounded-2xl p-3.5 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-400 shrink-0">
@@ -308,7 +303,7 @@
             </svg>
           </div>
           <div>
-            <span class="text-xs font-bold text-slate-300 block">الحصالة</span>
+            <span class="text-xs font-bold text-slate-300 block">حصالة التوفير</span>
             <span id="savings-total" class="font-display text-xl font-extrabold text-amber-400 num-tab leading-tight">0</span>
           </div>
         </div>
@@ -316,113 +311,152 @@
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="addToSavings(50)" class="px-2.5 py-1.5 rounded-xl bg-amber-500/12 hover:bg-amber-500/20 active:scale-95 border border-amber-500/25 text-amber-300 text-xs font-extrabold num-tab transition">+50</button>
           <button type="button" onclick="addToSavings(100)" class="px-2.5 py-1.5 rounded-xl bg-amber-500/12 hover:bg-amber-500/20 active:scale-95 border border-amber-500/25 text-amber-300 text-xs font-extrabold num-tab transition">+100</button>
-          <button type="button" onclick="toggleWithdrawDrawer()" class="px-2.5 py-1.5 rounded-xl bg-cardElevated hover:bg-borderSubtle active:scale-95 border border-borderSubtle text-slate-300 text-xs font-bold transition">سحب</button>
+          <button type="button" onclick="toggleVaultDrawer()" class="px-2.5 py-1.5 rounded-xl bg-cardElevated hover:bg-borderSoft active:scale-95 border border-borderSoft text-slate-300 text-xs font-bold transition">تعديل</button>
         </div>
       </div>
 
-      <!-- Transfer Today's Surplus Button -->
       <button type="button" onclick="transferTodaySurplus()"
         class="w-full py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/18 active:scale-[0.99] border border-amber-500/20 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
-        </svg>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
         <span id="surplus-btn-label">ترحيل فائض اليوم للحصالة</span>
       </button>
 
-      <!-- Collapsible Withdraw Drawer -->
-      <div id="withdraw-drawer" class="hidden pt-2 border-t border-borderSubtle flex items-center gap-2">
-        <input id="withdraw-amount" type="number" inputmode="decimal" step="any" min="0" placeholder="مبلغ السحب من الحصالة..."
-          class="flex-1 h-9 bg-bgBase border border-borderSubtle focus:border-amber-500/60 rounded-xl px-3 text-xs font-bold text-white placeholder-slate-500 outline-none num-tab" />
-        <button type="button" onclick="withdrawFromSavings()" class="h-9 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold text-xs shrink-0 transition">
-          سحب للميزانية
-        </button>
+      <!-- Vault Custom Deposit / Withdraw Drawer -->
+      <div id="vault-drawer" class="hidden pt-2 border-t border-borderSoft space-y-2">
+        <input id="vault-custom-amount" type="number" inputmode="decimal" step="any" min="0" placeholder="أدخل المبلغ..."
+          class="w-full h-9 bg-bgBase border border-borderSoft focus:border-amber-500/60 rounded-xl px-3 text-xs font-bold text-white placeholder-slate-500 outline-none num-tab" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="vaultCustomDeposit()" class="h-9 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold text-xs transition">
+            إيداع بالحصالة
+          </button>
+          <button type="button" onclick="withdrawFromSavings()" class="h-9 rounded-xl bg-cardElevated hover:bg-borderSoft border border-borderSoft active:scale-95 text-emerald-300 font-extrabold text-xs transition">
+            سحب للميزانية
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- 6. Mini 7-Day Adherence Strip & Recent Transactions -->
-    <section class="bg-cardBase border border-borderSubtle rounded-2xl p-3.5 space-y-3">
-      <!-- 7-Day Adherence Calendar Strip -->
+    <!-- 6. Recovery Plan Box (Appears when overspending) -->
+    <section id="recovery-card" class="hidden bg-cardBase border border-rose-500/35 rounded-2xl p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span id="recovery-title" class="text-xs font-extrabold text-rose-300">خطة تعويض التجاوز</span>
+        <span class="text-[10px] text-slate-400">اختياري</span>
+      </div>
+      <p id="recovery-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex flex-wrap gap-1.5" id="recovery-pills">
+        <button type="button" data-days="1" onclick="selectRecoveryDays(1)" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-bgBase border border-borderSoft text-slate-300">بكرة فقط</button>
+        <button type="button" data-days="2" onclick="selectRecoveryDays(2)" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950">يومين</button>
+        <button type="button" data-days="3" onclick="selectRecoveryDays(3)" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-bgBase border border-borderSoft text-slate-300">3 أيام</button>
+        <button type="button" data-days="all" onclick="selectRecoveryDays('all')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-bgBase border border-borderSoft text-slate-300">باقي الشهر</button>
+      </div>
+      <button id="pin-recovery-btn" type="button" onclick="togglePinRecovery()" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs transition">
+        تثبيت خصم التعويض على التقويم
+      </button>
+    </section>
+
+    <!-- 7. Interactive Monthly Calendar Strip & Transactions Log -->
+    <section class="bg-cardBase border border-borderSoft rounded-2xl p-3.5 space-y-3">
       <div>
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold text-slate-300">آخر 7 أيام</span>
+          <span class="text-xs font-bold text-slate-300">تقويم الشهر (اضغط أي يوم للمعاينة)</span>
           <div class="flex items-center gap-2 text-[10px] text-slate-400">
             <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></i>ملتزم</span>
-            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-500 inline-block"></i>قريب</span>
             <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-rose-500 inline-block"></i>تجاوز</span>
           </div>
         </div>
-        <div id="week-strip" class="grid grid-cols-7 gap-1.5">
-          <!-- Populated by JS -->
-        </div>
+        <div id="calendar-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
-      <!-- Recent Transactions Log -->
-      <div class="pt-2.5 border-t border-borderSubtle">
+      <!-- Transactions List -->
+      <div class="pt-2.5 border-t border-borderSoft">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold text-slate-300">آخر العمليات</span>
-          <span id="tx-count-label" class="text-[11px] text-slate-500 num-tab">0 عملية</span>
+          <span id="tx-header-title" class="text-xs font-bold text-slate-300">عمليات اليوم</span>
+          <div class="flex items-center gap-2">
+            <span id="tx-count-label" class="text-[11px] text-slate-500 num-tab">0 عملية</span>
+            <button id="toggle-all-tx-btn" type="button" onclick="toggleShowAllTx()" class="text-[11px] font-bold text-emerald-400 hover:underline">
+              عرض الكل
+            </button>
+          </div>
         </div>
-        <div id="transactions-list" class="space-y-2 max-h-[290px] overflow-y-auto no-scrollbar">
-          <!-- Populated by JS -->
-        </div>
+        <div id="transactions-list" class="space-y-2 max-h-[310px] overflow-y-auto no-scrollbar"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- Settings & Backup Modal -->
+  <!-- Settings & Universal Backup Modal -->
   <div id="settings-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-3" onclick="closeModalOnBg(event)">
-    <div class="modal-box w-full max-w-[440px] bg-cardBase border border-borderSubtle rounded-2xl p-4 space-y-3.5 shadow-2xl">
-      <div class="flex items-center justify-between pb-2 border-b border-borderSubtle">
-        <h3 class="font-display text-base font-extrabold text-white">إعدادات الميزانية والأتمتة</h3>
-        <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-xl bg-cardElevated border border-borderSubtle text-slate-300 flex items-center justify-center text-lg leading-none">×</button>
+    <div class="modal-box w-full max-w-[440px] bg-cardBase border border-borderSoft rounded-2xl p-4 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+      <div class="flex items-center justify-between pb-2 border-b border-borderSoft">
+        <h3 class="font-display text-base font-extrabold text-white">إعدادات الميزانية والنسخ</h3>
+        <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-xl bg-cardElevated border border-borderSoft text-slate-300 flex items-center justify-center text-lg leading-none">×</button>
       </div>
 
+      <!-- Budget Settings -->
       <div class="space-y-2.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">الحد اليومي (الافتراضي 115)</label>
-          <input id="set-daily-limit" type="number" inputmode="decimal" step="any" min="1"
-            class="w-full h-10 bg-bgBase border border-borderSubtle focus:border-emerald-500/60 rounded-xl px-3 text-sm font-extrabold text-white outline-none num-tab" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">الحد اليومي</label>
+            <input id="set-daily-limit" type="number" inputmode="decimal" step="any" min="1"
+              class="w-full h-10 bg-bgBase border border-borderSoft focus:border-emerald-500/60 rounded-xl px-3 text-sm font-extrabold text-white outline-none num-tab" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">الميزانية الكلية</label>
+            <input id="set-total-budget" type="number" inputmode="decimal" step="any" min="1"
+              class="w-full h-10 bg-bgBase border border-borderSoft focus:border-emerald-500/60 rounded-xl px-3 text-sm font-extrabold text-white outline-none num-tab" />
+          </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">الميزانية الكلية للشهر</label>
-          <input id="set-total-budget" type="number" inputmode="decimal" step="any" min="1"
-            class="w-full h-10 bg-bgBase border border-borderSubtle focus:border-emerald-500/60 rounded-xl px-3 text-sm font-extrabold text-white outline-none num-tab" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">بداية الفترة</label>
+            <input id="set-start-date" type="date"
+              class="w-full h-9 bg-bgBase border border-borderSoft rounded-xl px-2.5 text-xs text-slate-200 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">نهاية الفترة</label>
+            <input id="set-end-date" type="date"
+              class="w-full h-9 bg-bgBase border border-borderSoft rounded-xl px-2.5 text-xs text-slate-200 outline-none" />
+          </div>
         </div>
 
         <button type="button" onclick="saveSettings()"
           class="w-full h-10 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-slate-950 font-extrabold text-xs transition">
-          حفظ التعديلات
+          حفظ إعدادات الميزانية
         </button>
       </div>
 
-      <!-- Samsung Routines Automation Helper -->
-      <div class="pt-2.5 border-t border-borderSubtle space-y-1.5">
-        <span class="block text-[11px] font-bold text-slate-300">رابط أتمتة سامسونج (Routines)</span>
-        <div class="flex items-center gap-1.5 bg-bgBase border border-borderSubtle rounded-xl p-2">
-          <code id="routine-url-preview" class="text-[10.5px] text-emerald-400 truncate flex-1 text-left" dir="ltr">?expense=50&note=coffee</code>
-          <button type="button" onclick="copyRoutineUrl()" class="px-2.5 py-1 rounded-lg bg-cardElevated hover:bg-borderSubtle text-[11px] font-bold text-slate-200 shrink-0 transition">نسخ</button>
+      <!-- Universal Backup Export / Import / Legacy Recovery -->
+      <div class="pt-3 border-t border-borderSoft space-y-2">
+        <span class="block text-xs font-extrabold text-slate-200">نقل واستيراد البيانات</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportBackup()" class="h-10 rounded-xl bg-cardElevated hover:bg-borderSoft border border-borderSoft text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>تصدير نسخة</span>
+          </button>
+          <button type="button" onclick="document.getElementById('import-file').click()" class="h-10 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+            <span>استيراد نسخة (JSON)</span>
+          </button>
+          <input id="import-file" type="file" accept=".json,application/json,text/plain,*/*" class="hidden" onchange="importBackup(event)" />
         </div>
+
+        <button type="button" onclick="pullFromLegacyStorage(true)"
+          class="w-full h-9 rounded-xl bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold transition">
+          سحب البيانات من النسخة القديمة تلقائياً
+        </button>
       </div>
 
-      <!-- Backup Export / Import -->
-      <div class="pt-2.5 border-t border-borderSubtle space-y-2">
-        <span class="block text-[11px] font-bold text-slate-400">النسخ الاحتياطي</span>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="exportBackup()" class="h-9 rounded-xl bg-cardElevated hover:bg-borderSubtle border border-borderSubtle text-slate-200 text-xs font-bold transition">
-            تصدير نسخة
-          </button>
-          <button type="button" onclick="document.getElementById('import-file').click()" class="h-9 rounded-xl bg-cardElevated hover:bg-borderSubtle border border-borderSubtle text-slate-200 text-xs font-bold transition">
-            استيراد نسخة
-          </button>
-          <input id="import-file" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+      <!-- Samsung Routines URL -->
+      <div class="pt-2.5 border-t border-borderSoft space-y-1.5">
+        <span class="block text-[11px] font-bold text-slate-300">رابط أتمتة سامسونج (Routines)</span>
+        <div class="flex items-center gap-1.5 bg-bgBase border border-borderSoft rounded-xl p-2">
+          <code id="routine-url-preview" class="text-[10.5px] text-emerald-400 truncate flex-1 text-left" dir="ltr">?spend=50&note=coffee</code>
+          <button type="button" onclick="copyRoutineUrl()" class="px-2.5 py-1 rounded-lg bg-cardElevated hover:bg-borderSoft text-[11px] font-bold text-slate-200 shrink-0 transition">نسخ</button>
         </div>
       </div>
 
       <!-- Safe Two-Step Reset -->
-      <div class="pt-2 border-t border-borderSubtle flex items-center justify-between">
-        <span class="text-[11px] text-slate-500">تصفير عمليات الشهر الحالي</span>
+      <div class="pt-2 border-t border-borderSoft flex items-center justify-between">
+        <span class="text-[11px] text-slate-500">تصفير عمليات الفترة الحالية</span>
         <button id="reset-confirm-btn" type="button" onclick="handleSafeReset()"
           class="px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-400 text-[11px] font-bold transition">
           تصفير الشهر
@@ -433,7 +467,7 @@
 
   <script>
     /* =========================================================================
-       1. CATEGORIES & COLLOQUIAL ARABIC INTERACTIVE REMARKS POOL (45+ PHRASES)
+       1. CATEGORIES & 50+ COLLOQUIAL INTERACTIVE REMARKS
     ========================================================================= */
     const CATEGORIES = [
       {
@@ -458,6 +492,13 @@
         svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>'
       },
       {
+        id: 'shopping',
+        name: 'تسوق',
+        color: '#c084fc',
+        bg: 'rgba(192, 132, 252, 0.14)',
+        svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+      },
+      {
         id: 'bills',
         name: 'فواتير',
         color: '#a78bfa',
@@ -480,22 +521,27 @@
         "بداية يوم مثالية.. ولا قرش طلع من جيبك!",
         "هدوء تام في المصاريف اليوم، وضعك عال العال 👌",
         "يوم بدون صرف = زيادة في الحصالة آخر اليوم 💰",
-        "مسيطر على الوضع 100%، محفظتك تشكرك اليوم!"
+        "مسيطر على الوضع 100%، محفظتك تشكرك اليوم!",
+        "صفر مصاريف للحين، شكلك ناوي على رقم قياسي بالتوفير 🔥"
       ],
       lightSpent: [
         "خطتك ماشية كويس جداً، صرفك خفيف ومسيطر عالوضع 👌",
         "رايق! صرفت شوية وباقي لك أغلب ميزانية اليوم",
-        "ماشي على المسار الصح، استمر كذا",
+        "وضعك في السليم، كمل كذا وبترتاح آخر الشهر",
         "صرفك اليوم خفيف ولطيف، باقي لك مساحة كبيرة",
         "تحكم ممتاز بالميزانية، كمل بنفس الرتم 🔥",
-        "خطتك ماشية كويس جداً هالأسبوع، ملتزم بالميزانية!"
+        "خطتك ماشية كويس جداً هالأسبوع، ملتزم بالميزانية!",
+        "بداية خفيفة وموزونة، باقي لك خير لباقي اليوم",
+        "أنت كذا ماشي صح الصح، لا تغير هالإيقاع"
       ],
       moderateSpent: [
         "أمورك طيبة، صرفت النص تقريباً ولسه في السليم",
         "توازن حلو اليوم، باقي لك مساحة مريحة لباقي اليوم",
         "ماشي تمام، بس خلك منتبه لباقي مشاويرك",
         "نص الحد تقريباً، وضعك مستقر وما عندك أي مشكلة",
-        "صرفك معقول جداً لحد الآن، باقي لك خير"
+        "صرفك معقول جداً لحد الآن، باقي لك خير",
+        "وضعك ممتاز ومتوازن، لا تضغط على الميزانية آخر اليوم",
+        "لسه معك نص الميزانية اليومية، تصرف بذكاء"
       ],
       highWithinLimit: [
         "صرفت كثير اليوم بس لسه في الحد، هدي اللعب شوية 😅",
@@ -503,57 +549,103 @@
         "اليوم الصرف شاد حيله، بس للحين ما كسرت الميزانية!",
         "لسه جوا الحد اليومي، بس يبيلك فرملة خفيفة لباقي اليوم",
         "أغلب حد اليوم راح، حاول تمشي الباقي بدون صرف زايد",
-        "ما زلت في السليم، بس أي مشوار زيادة بيقربك من الحافة"
+        "ما زلت في السليم، بس أي مشوار زيادة بيقربك من الحافة",
+        "صرفت كثير اليوم بس لسه محافظ على الحد، كفو عليك!",
+        "باقي رمق أخير في حد اليوم، خلّه للضروري بس"
       ],
       atLimit: [
         "على الحافة بالضبط! قفل المحفظة لباقي اليوم 🛑",
         "وصلت الحد اليومي تماماً، أي صرف زيادة بيسحب من بكرة",
         "خط النهاية لليوم! ممتاز إنك وقفت عند الحد بالضبط",
-        "ميزانية اليوم خلصت بالملي، خل الباقي لبكرة"
+        "ميزانية اليوم خلصت بالملي، خل الباقي لبكرة",
+        "وقفت على الخط بالتمام، لا تزيد ولا ريال اليوم!"
       ],
       overLimit: [
         "تعديت حد اليوم شوية، بكرة نعوضها ونشد الحزام",
         "كسرنا الحد اليومي.. حاول تخفف الصرف بكرة عشان يتوازن الأسبوع",
         "صار فيه زيادة اليوم، مو مشكلة بس خل بكرة يوم توفير",
         "تجاوز بسيط لحد اليوم، تقدر تعوضه بسهولة بكرة 💪",
-        "اليوم طلعنا عن الخط شوية، بكرة نرجع نضبط الإيقاع"
+        "اليوم طلعنا عن الخط شوية، بكرة نرجع نضبط الإيقاع",
+        "مو نهاية العالم، تقدر تثبت خطة تعويض تحت وترجع التوازن"
       ],
       bigExpense: [
         "ضربة قوية شوية للميزانية، بس تتعوض!",
         "عملية كبيرة اليوم.. خل باقي اليوم خفيف",
         "سحبة محترمة! انتبه لباقي مصاريف اليوم عشان ما تكبر الفجوة",
-        "مبلغ ثقيل شوية، بس أهم شي يكون في مكانه الصح"
+        "مبلغ ثقيل شوية، بس أهم شي يكون في مكانه الصح",
+        "سحبة كبيرة، حاول تعوضها بتخفيف الصرف بكرة"
       ],
       savingsBoost: [
         "كفو! الحصالة تكبر ومستقبلك يشكرك 💰",
         "خطوة ذكية، كل مبلغ يتوفر يفرق معك بعدين",
         "وحش التوفير! استمر تغذي الحصالة",
         "كذا الشغل الصح! الفلوس اللي تروح الحصالة أمان لك",
-        "رصيد الحصالة ينتعش، استمر على هالعادة الحلوة ✨"
+        "رصيد الحصالة ينتعش، استمر على هالعادة الحلوة ✨",
+        "أحلى قرار سويته اليوم، الحصالة تزيد وأنت ترتاح!"
       ],
       eveningSafe: [
         "عدى أغلب اليوم ولسه وضعك في السليم، ممتاز!",
         "آخر الليل وميزانيتك صامدة، يوم ناجح!",
-        "قرب يخلص اليوم وأنت ملتزم بحدك، كفو عليك 👏"
+        "قرب يخلص اليوم وأنت ملتزم بحدك، كفو عليك 👏",
+        "مساء التوفير! باقي لك فائض حلو تقدر ترحّله للحصالة"
       ]
     };
 
     /* =========================================================================
-       2. STORAGE & INDEXEDDB DUAL PERSISTENCE
+       2. STORAGE KEYS, DUAL PERSISTENCE & UNIVERSAL BACKUP IMPORTER
     ========================================================================= */
-    const STORAGE_KEY = 'masarif_v3_state';
-    const IDB_NAME = 'MasarifPersistDB_v3';
-    const IDB_STORE = 'state';
+    const STORAGE_KEY = 'masarif_smart_v9';
+    const COMPAT_V8_KEY = 'masarif_smart_v8';
+    const LEGACY_KEYS = [
+      'masarif_smart_v8', 'masarif_v3_state', 'masarif_smart_v7',
+      'masarif_smart_v6', 'masarif_smart_v5', 'masarif_smart_v4',
+      'masarif_smart_v3', 'masarif_smart_v2', 'masarif_smart_v1'
+    ];
+    const IDB_NAME = 'MasarifUniversalDB';
+    const IDB_STORE = 'app_state';
+    const LEGACY_IDBS = [
+      { name: 'masarif_idb_v8', store: 'app_state', key: 'current' },
+      { name: 'MasarifPersistDB_v3', store: 'state', key: 'current' }
+    ];
 
-    function getTodayISO() {
-      const d = new Date();
+    function toLocalISO(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function getOffsetDateISO(daysOffset) {
-      const d = new Date();
-      d.setDate(d.getDate() + daysOffset);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function getTodayISO() {
+      return toLocalISO(new Date());
+    }
+
+    function normalizeDateString(rawDate) {
+      if (!rawDate) return getTodayISO();
+      if (typeof rawDate === 'number') {
+        const d = new Date(rawDate > 1e11 ? rawDate : rawDate * 1000);
+        if (!isNaN(d.getTime())) return toLocalISO(d);
+      }
+      const str = String(rawDate).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+        return str.slice(0, 10);
+      }
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        return toLocalISO(parsed);
+      }
+      return getTodayISO();
+    }
+
+    function getDatesBetween(startISO, endISO) {
+      const list = [];
+      const [sy, sm, sd] = startISO.split('-').map(Number);
+      const [ey, em, ed] = endISO.split('-').map(Number);
+      let cur = new Date(sy, sm - 1, sd);
+      const end = new Date(ey, em - 1, ed);
+      let guard = 0;
+      while (cur <= end && guard < 120) {
+        list.push(toLocalISO(cur));
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+      }
+      return list.length ? list : [getTodayISO()];
     }
 
     function formatArabicHeaderDate(iso) {
@@ -564,36 +656,212 @@
       return `${days[date.getDay()]}، ${d} ${months[m - 1]}`;
     }
 
-    function formatShortArabicDay(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      const date = new Date(y, m - 1, d);
-      const days = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
-      return days[date.getDay()];
+    function formatShortDate(iso) {
+      const parts = iso.split('-');
+      const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${Number(parts[2])} ${monthsEn[Number(parts[1]) - 1]}`;
     }
 
     function fmt(num) {
-      const clean = Math.round(num * 100) / 100;
+      const clean = Math.round((Number(num) || 0) * 100) / 100;
       return clean.toLocaleString('en-US', { maximumFractionDigits: 2 });
     }
 
     function defaultState() {
+      const now = new Date();
+      const sISO = toLocalISO(new Date(now.getFullYear(), now.getMonth(), 1));
+      const eISO = toLocalISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+      const days = getDatesBetween(sISO, eISO).length;
       return {
-        dailyLimit: 115,
-        totalBudget: 3450,
+        dailyLimit: 100,
+        totalBudget: 100 * days,
+        mode: 'daily',
+        startDate: sISO,
+        endDate: eISO,
+        customEnd: false,
         savings: 0,
+        manualPlans: {},
         transactions: [],
         updatedAt: Date.now()
       };
     }
 
-    function openIDB() {
+    /**
+     * Universal Schema Normalizer:
+     * Unwraps any backup structure (v1..v8, v3, wrapped JSON, array-only, Arabic/English fields)
+     * and converts it cleanly into the unified app state.
+     */
+    function parseAndNormalizeAnyBackup(rawInput) {
+      let obj = rawInput;
+
+      // 1. Parse stringified JSON (including double-encoded strings)
+      let parseDepth = 0;
+      while (typeof obj === 'string' && parseDepth < 3) {
+        const trimmed = obj.trim();
+        if (!trimmed) return null;
+        obj = JSON.parse(trimmed);
+        parseDepth++;
+      }
+
+      if (!obj || typeof obj !== 'object') return null;
+
+      // 2. If root is directly an array of transactions
+      if (Array.isArray(obj)) {
+        obj = { transactions: obj };
+      }
+
+      // 3. Unwrap nested container keys if present
+      const wrapperKeys = ['data', 'state', 'backup', 'payload', 'masarif_smart_v9', 'masarif_smart_v8', 'masarif_v3_state', 'masarif'];
+      for (const wk of wrapperKeys) {
+        if (obj[wk] && typeof obj[wk] === 'object' && !Array.isArray(obj[wk])) {
+          // Check if the wrapper actually holds budget or transaction fields
+          const inner = obj[wk];
+          if (
+            inner.transactions || inner.history || inner.records || inner.logs || inner.items ||
+            inner.fixedDailyLimit !== undefined || inner.dailyLimit !== undefined ||
+            inner.budget !== undefined || inner.totalBudget !== undefined
+          ) {
+            obj = { ...obj, ...inner };
+            break;
+          }
+        }
+      }
+
+      // If object is a localStorage dump map { "masarif_smart_v8": "{...}" }
+      if (!obj.transactions && !obj.history && !obj.records && !obj.dailyLimit && !obj.fixedDailyLimit && !obj.budget && !obj.totalBudget) {
+        for (const k of Object.keys(obj)) {
+          if (k.toLowerCase().includes('masarif') && obj[k]) {
+            const nested = parseAndNormalizeAnyBackup(obj[k]);
+            if (nested) return nested;
+          }
+        }
+      }
+
+      // 4. Extract transactions array from any known key
+      const rawTxList =
+        (Array.isArray(obj.transactions) && obj.transactions) ||
+        (Array.isArray(obj.history) && obj.history) ||
+        (Array.isArray(obj.records) && obj.records) ||
+        (Array.isArray(obj.logs) && obj.logs) ||
+        (Array.isArray(obj.items) && obj.items) ||
+        (Array.isArray(obj.expenses) && obj.expenses) ||
+        [];
+
+      const normalizedTransactions = [];
+      let derivedStashFromTx = 0;
+
+      rawTxList.forEach((item, idx) => {
+        if (!item || typeof item !== 'object') return;
+        const rawAmt = Number(item.amount ?? item.value ?? item.price ?? item.cost ?? 0);
+        if (isNaN(rawAmt) || rawAmt === 0) return;
+
+        const absAmt = Math.abs(rawAmt);
+        const rawType = String(item.type ?? item.action ?? item.kind ?? '').toLowerCase().trim();
+
+        let normType = 'expense';
+        if (
+          rawType === 'income' || rawType === 'add' || rawType === 'deposit' ||
+          rawType.includes('دخل') || rawType.includes('إضافة') || rawType.includes('اضافة')
+        ) {
+          normType = 'income';
+        } else if (
+          rawType === 'save' || rawType === 'savings' || rawType === 'stash' ||
+          rawType.includes('توفير') || rawType.includes('حصالة')
+        ) {
+          normType = 'save';
+          derivedStashFromTx += absAmt;
+        } else if (
+          rawType === 'unsave' || rawType === 'withdraw' || rawType === 'withdraw_save' ||
+          rawType.includes('سحب') || rawType.includes('إرجاع') || rawType.includes('ارجاع')
+        ) {
+          normType = 'withdraw';
+          derivedStashFromTx -= absAmt;
+        } else if (rawAmt < 0 && !rawType) {
+          normType = 'expense';
+        }
+
+        const catText = String(item.category ?? item.catName ?? item.cat ?? '').trim();
+        const noteText = String(item.note ?? item.title ?? item.desc ?? item.description ?? '').trim();
+
+        // Map category text to our category ID
+        let catId = item.catId || 'other';
+        if (catText.includes('قهوة')) catId = 'coffee';
+        else if (catText.includes('أكل') || catText.includes('اكل') || catText.includes('طعام')) catId = 'food';
+        else if (catText.includes('مشاوير') || catText.includes('مواصلات') || catText.includes('بنزين')) catId = 'rides';
+        else if (catText.includes('تسوق') || catText.includes('شراء')) catId = 'shopping';
+        else if (catText.includes('فواتير') || catText.includes('فاتورة')) catId = 'bills';
+
+        const matchedCat = CATEGORIES.find((c) => c.id === catId) || CATEGORIES[5];
+
+        normalizedTransactions.push({
+          id: Number(item.id) || (Date.now() + idx),
+          type: normType,
+          amount: Math.round(absAmt * 100) / 100,
+          catId: normType === 'save' || normType === 'withdraw' ? 'savings' : matchedCat.id,
+          catName: catText || (normType === 'save' ? 'توفير' : normType === 'withdraw' ? 'سحب من التوفير' : normType === 'income' ? 'دخل إضافي' : matchedCat.name),
+          note: noteText,
+          date: normalizeDateString(item.date ?? item.timestamp ?? item.createdAt ?? item.day),
+          time: item.time || ''
+        });
+      });
+
+      // 5. Extract dates & budget parameters
+      const now = new Date();
+      const defaultStart = toLocalISO(new Date(now.getFullYear(), now.getMonth(), 1));
+      const defaultEnd = toLocalISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+
+      const startDate = obj.startDate ? normalizeDateString(obj.startDate) : defaultStart;
+      const endDate = obj.endDate ? normalizeDateString(obj.endDate) : defaultEnd;
+      const periodDays = Math.max(1, getDatesBetween(startDate, endDate).length);
+
+      const rawDaily = Number(obj.dailyLimit ?? obj.fixedDailyLimit ?? obj.limit ?? obj.dailyBudget ?? 0);
+      const rawTotal = Number(obj.totalBudget ?? obj.budget ?? obj.monthlyBudget ?? obj.remaining ?? 0);
+
+      let dailyLimit = rawDaily > 0 ? rawDaily : (rawTotal > 0 ? Math.round((rawTotal / periodDays) * 100) / 100 : 100);
+      let totalBudget = rawTotal > 0 ? rawTotal : dailyLimit * periodDays;
+
+      // 6. Extract savings vault balance
+      const explicitSavings = obj.savings ?? obj.vault ?? obj.piggyBank ?? obj.saved ?? obj.hassala ?? obj.savedStash;
+      let savings = explicitSavings !== undefined && !isNaN(Number(explicitSavings))
+        ? Math.max(0, Number(explicitSavings))
+        : Math.max(0, derivedStashFromTx);
+
+      // Verify the parsed object actually came from a valid backup
+      const hasAnyRecognizedField =
+        normalizedTransactions.length > 0 ||
+        rawDaily > 0 ||
+        rawTotal > 0 ||
+        explicitSavings !== undefined ||
+        obj.startDate !== undefined ||
+        obj.budgetMode !== undefined;
+
+      if (!hasAnyRecognizedField) return null;
+
+      return {
+        dailyLimit: Math.round(dailyLimit * 100) / 100,
+        totalBudget: Math.round(totalBudget * 100) / 100,
+        mode: obj.mode || obj.budgetMode || 'daily',
+        startDate,
+        endDate,
+        customEnd: Boolean(obj.customEnd),
+        savings: Math.round(savings * 100) / 100,
+        manualPlans: (obj.manualPlans && typeof obj.manualPlans === 'object') ? obj.manualPlans : {},
+        transactions: normalizedTransactions,
+        updatedAt: Date.now()
+      };
+    }
+
+    /* =========================================================================
+       3. INDEXEDDB & LOCALSTORAGE SYNC
+    ========================================================================= */
+    function openIDB(dbName = IDB_NAME, storeName = IDB_STORE) {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject('no-idb');
-        const req = indexedDB.open(IDB_NAME, 1);
+        const req = indexedDB.open(dbName, 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(IDB_STORE)) {
-            db.createObjectStore(IDB_STORE);
+          if (!db.objectStoreNames.contains(storeName)) {
+            db.createObjectStore(storeName);
           }
         };
         req.onsuccess = (e) => resolve(e.target.result);
@@ -602,93 +870,294 @@
     }
 
     function saveIDB(snapshot) {
-      openIDB().then((db) => {
+      openIDB(IDB_NAME, IDB_STORE).then((db) => {
         const tx = db.transaction(IDB_STORE, 'readwrite');
         tx.objectStore(IDB_STORE).put(snapshot, 'current');
       }).catch(() => {});
     }
 
-    function loadIDB() {
-      return openIDB().then((db) => {
-        return new Promise((resolve) => {
-          const tx = db.transaction(IDB_STORE, 'readonly');
-          const req = tx.objectStore(IDB_STORE).get('current');
-          req.onsuccess = () => resolve(req.result || null);
+    function readFromIDB(dbName, storeName, keyName) {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(dbName);
+          req.onsuccess = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(storeName)) {
+              db.close();
+              return resolve(null);
+            }
+            const tx = db.transaction(storeName, 'readonly');
+            const getReq = tx.objectStore(storeName).get(keyName);
+            getReq.onsuccess = () => {
+              db.close();
+              resolve(getReq.result || null);
+            };
+            getReq.onerror = () => {
+              db.close();
+              resolve(null);
+            };
+          };
           req.onerror = () => resolve(null);
-        });
-      }).catch(() => null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
     }
 
-    function loadLocalState() {
+    function findBestLegacyLocalStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.dailyLimit === 'number') {
-            parsed.totalBudget = Number(parsed.totalBudget) || 3450;
-            parsed.savings = Number(parsed.savings) || 0;
-            parsed.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-            return parsed;
+        const candidateKeys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k !== STORAGE_KEY && (LEGACY_KEYS.includes(k) || k.toLowerCase().includes('masarif'))) {
+            candidateKeys.push(k);
           }
         }
-      } catch (e) {}
-      return defaultState();
+        candidateKeys.sort((a, b) => {
+          const ia = LEGACY_KEYS.indexOf(a);
+          const ib = LEGACY_KEYS.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return b.localeCompare(a);
+        });
+
+        let bestFallback = null;
+        for (const k of candidateKeys) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = parseAndNormalizeAnyBackup(raw);
+          if (parsed) {
+            if (parsed.transactions.length > 0 || parsed.savings > 0) {
+              return parsed;
+            }
+            if (!bestFallback && (parsed.dailyLimit !== 100 || parsed.totalBudget !== 3000)) {
+              bestFallback = parsed;
+            }
+          }
+        }
+        return bestFallback;
+      } catch (e) {
+        return null;
+      }
     }
 
-    let state = loadLocalState();
+    function loadInitialState() {
+      try {
+        const currentRaw = localStorage.getItem(STORAGE_KEY);
+        if (currentRaw) {
+          const parsed = parseAndNormalizeAnyBackup(currentRaw);
+          if (parsed) {
+            // If current is completely empty, check if legacy has transactions
+            if (parsed.transactions.length === 0 && parsed.savings === 0) {
+              const legacy = findBestLegacyLocalStorage();
+              if (legacy && (legacy.transactions.length > 0 || legacy.savings > 0)) {
+                return { state: legacy, autoRecovered: true };
+              }
+            }
+            return { state: parsed, autoRecovered: false };
+          }
+        }
+        const legacy = findBestLegacyLocalStorage();
+        if (legacy) {
+          return { state: legacy, autoRecovered: true };
+        }
+      } catch (e) {}
+      return { state: defaultState(), autoRecovered: false };
+    }
+
+    const initResult = loadInitialState();
+    let state = initResult.state;
+    let selectedDateISO = getTodayISO();
     let selectedCatId = 'coffee';
-    let lastEventTrigger = null; // 'big_expense' | 'savings' | null
+    let showAllTx = false;
+    let lastEventTrigger = null;
     let remarkIndexOffset = 0;
+    let previewRecoveryChoice = 2;
     let undoSnapshot = null;
     let toastTimer = null;
     let resetArmed = false;
     let resetTimeout = null;
+    let hasInitialScrolled = false;
 
     function persist() {
       state.updatedAt = Date.now();
       const snap = JSON.parse(JSON.stringify(state));
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
+        // Keep v8 mirror updated for backwards compatibility
+        const v8Mirror = {
+          budgetMode: state.mode || 'daily',
+          fixedDailyLimit: state.dailyLimit,
+          budget: state.totalBudget,
+          startDate: state.startDate,
+          endDate: state.endDate,
+          customEnd: state.customEnd,
+          savings: state.savings,
+          manualPlans: state.manualPlans,
+          transactions: state.transactions.map((t) => ({
+            id: t.id,
+            type: t.type === 'withdraw' ? 'withdraw_save' : t.type,
+            amount: t.amount,
+            category: t.catName,
+            note: t.note,
+            date: t.date
+          })),
+          updatedAt: state.updatedAt
+        };
+        localStorage.setItem(COMPAT_V8_KEY, JSON.stringify(v8Mirror));
       } catch (e) {}
       saveIDB(snap);
     }
 
-    // Restore from IndexedDB if newer
-    loadIDB().then((idbData) => {
-      if (idbData && typeof idbData.dailyLimit === 'number') {
-        if ((idbData.updatedAt || 0) > (state.updatedAt || 0)) {
-          state = idbData;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    if (initResult.autoRecovered) {
+      persist();
+      setTimeout(() => {
+        showToast(`تم استرجاع بياناتك القديمة تلقائياً (${state.transactions.length} عملية)`, false, 'emerald');
+      }, 450);
+    }
+
+    // Async check IndexedDB (current + legacy IDBs) if local state is empty
+    (async function syncFromIndexedDBs() {
+      const currentIDB = await readFromIDB(IDB_NAME, IDB_STORE, 'current');
+      if (currentIDB) {
+        const norm = parseAndNormalizeAnyBackup(currentIDB);
+        if (norm && ((norm.updatedAt || 0) > (state.updatedAt || 0) || (state.transactions.length === 0 && norm.transactions.length > 0))) {
+          state = norm;
+          persist();
           renderAll();
+          return;
         }
-      } else {
-        saveIDB(JSON.parse(JSON.stringify(state)));
       }
-    });
+      if (state.transactions.length === 0 && state.savings === 0) {
+        for (const leg of LEGACY_IDBS) {
+          const legData = await readFromIDB(leg.name, leg.store, leg.key);
+          if (legData) {
+            const normLeg = parseAndNormalizeAnyBackup(legData);
+            if (normLeg && (normLeg.transactions.length > 0 || normLeg.savings > 0)) {
+              state = normLeg;
+              persist();
+              renderAll();
+              showToast(`تم نقل ${normLeg.transactions.length} عملية من الذاكرة السابقة`, false, 'emerald');
+              break;
+            }
+          }
+        }
+      }
+    })();
+
+    async function pullFromLegacyStorage(manualTrigger = false) {
+      const legacyLS = findBestLegacyLocalStorage();
+      if (legacyLS && (legacyLS.transactions.length > 0 || legacyLS.savings > 0 || legacyLS.dailyLimit !== 100)) {
+        saveUndoPoint();
+        state = legacyLS;
+        persist();
+        renderAll();
+        if (manualTrigger) closeSettingsModal();
+        showToast(`تم سحب البيانات بنجاح (${state.transactions.length} عملية | الحصالة: ${fmt(state.savings)})`, true, 'emerald');
+        return;
+      }
+
+      for (const leg of LEGACY_IDBS) {
+        const legData = await readFromIDB(leg.name, leg.store, leg.key);
+        if (legData) {
+          const normLeg = parseAndNormalizeAnyBackup(legData);
+          if (normLeg && (normLeg.transactions.length > 0 || normLeg.savings > 0)) {
+            saveUndoPoint();
+            state = normLeg;
+            persist();
+            renderAll();
+            if (manualTrigger) closeSettingsModal();
+            showToast(`تم سحب ${state.transactions.length} عملية من قاعدة البيانات القديمة`, true, 'emerald');
+            return;
+          }
+        }
+      }
+
+      if (manualTrigger) {
+        showToast('ما لقيت بيانات قديمة مخزنة في هذا المتصفح، جرب استيراد ملف JSON', false, 'amber');
+      }
+    }
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') persist();
     });
 
     /* =========================================================================
-       3. TOAST & UNDO
+       4. UNIVERSAL JSON FILE IMPORTER & EXPORTER
+    ========================================================================= */
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const rawText = e.target.result;
+          const importedState = parseAndNormalizeAnyBackup(rawText);
+
+          if (!importedState) {
+            showToast('تعذر التعرف على محتوى الملف: تأكد أنه ملف نسخة مصاريف (JSON)', false, 'rose');
+            return;
+          }
+
+          saveUndoPoint();
+          state = importedState;
+          selectedDateISO = getTodayISO();
+          lastEventTrigger = null;
+          persist();
+          renderAll();
+          closeSettingsModal();
+
+          const txCount = state.transactions.length;
+          const savVal = fmt(state.savings);
+          showToast(`تم استيراد ${txCount} عملية والحد ${fmt(state.dailyLimit)} (الحصالة: ${savVal}) بنجاح!`, true, 'emerald');
+        } catch (err) {
+          showToast('خطأ في قراءة الملف: الملف تالف أو صيغته غير مدعومة', false, 'rose');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.onerror = () => {
+        showToast('فشل فتح الملف من الجهاز', false, 'rose');
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `masarif-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية بنجاح', false, 'emerald');
+    }
+
+    /* =========================================================================
+       5. TOAST & UNDO
     ========================================================================= */
     function showToast(msg, canUndo = false, tone = 'emerald') {
       const toast = document.getElementById('toast');
       const textEl = document.getElementById('toast-text');
-      const undoBtn = document.getElementById('toast-undo');
+      const undoBtn = document.getElementById('toast-undo-btn');
       const dot = document.getElementById('toast-indicator');
 
       textEl.textContent = msg;
       undoBtn.classList.toggle('hidden', !canUndo);
-      dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+      dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
         tone === 'rose' ? 'bg-rose-400' :
         tone === 'amber' ? 'bg-amber-400' : 'bg-emerald-400'
       );
 
       toast.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 4200);
     }
 
     function saveUndoPoint() {
@@ -703,65 +1172,70 @@
       persist();
       document.getElementById('toast').classList.remove('show');
       renderAll();
-      showToast('تم التراجع عن آخر حركة', false, 'amber');
+      showToast('تم التراجع عن آخر إجراء', false, 'amber');
     }
 
     /* =========================================================================
-       4. URL QUERY PARAMETERS AUTOMATION (?add=, ?expense=, ?save=)
+       6. SAMSUNG ROUTINES URL AUTOMATION
     ========================================================================= */
     function handleUrlAutomation() {
       try {
         const params = new URLSearchParams(window.location.search);
-        const addParam = parseFloat(params.get('add'));
-        const expParam = parseFloat(params.get('expense') || params.get('deduct'));
-        const saveParam = parseFloat(params.get('save'));
+        const spendRaw = params.get('spend') || params.get('expense') || params.get('deduct');
+        const addRaw = params.get('add') || params.get('income');
+        const saveRaw = params.get('save');
         const noteParam = (params.get('note') || '').trim();
-        let didRun = false;
 
-        if (!isNaN(expParam) && expParam > 0) {
-          recordTransaction('expense', expParam, 'other', noteParam || 'خصم تلقائي');
-          showToast(`تم خصم ${fmt(expParam)} تلقائياً`, true, 'rose');
-          didRun = true;
-        } else if (!isNaN(addParam) && addParam > 0) {
-          // Support ?add=100&note=bank as income boost or expense depending on context; adds to budget
-          recordTransaction('income', addParam, 'other', noteParam || 'إضافة تلقائية');
-          showToast(`تم إضافة +${fmt(addParam)} تلقائياً`, true, 'emerald');
-          didRun = true;
-        } else if (!isNaN(saveParam) && saveParam > 0) {
-          addToSavings(saveParam, noteParam || 'توفير تلقائي');
-          didRun = true;
+        const parseArabicNum = (s) => {
+          if (!s) return NaN;
+          const clean = s.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          const m = clean.match(/(\d+(?:\.\d+)?)/);
+          return m ? parseFloat(m[1]) : NaN;
+        };
+
+        const spendVal = parseArabicNum(spendRaw);
+        const addVal = parseArabicNum(addRaw);
+        const saveVal = parseArabicNum(saveRaw);
+        let handled = false;
+
+        if (!isNaN(spendVal) && spendVal > 0) {
+          recordTransaction('expense', spendVal, 'other', noteParam || 'خصم تلقائي');
+          showToast(`تم خصم ${fmt(spendVal)} تلقائياً`, true, 'rose');
+          handled = true;
+        } else if (!isNaN(addVal) && addVal > 0) {
+          recordTransaction('income', addVal, 'other', noteParam || 'إضافة تلقائية');
+          showToast(`تم إضافة +${fmt(addVal)} للميزانية`, true, 'emerald');
+          handled = true;
+        } else if (!isNaN(saveVal) && saveVal > 0) {
+          addToSavings(saveVal, noteParam || 'توفير تلقائي');
+          handled = true;
         }
 
-        if (didRun && window.history && window.history.replaceState) {
+        if (handled && window.history && window.history.replaceState) {
           window.history.replaceState({}, document.title, window.location.pathname);
         }
       } catch (e) {}
     }
 
     /* =========================================================================
-       5. CORE ACTIONS
+       7. CORE ACTIONS
     ========================================================================= */
     function recordTransaction(type, amount, catId, note) {
       saveUndoPoint();
       const cat = CATEGORIES.find((c) => c.id === catId) || CATEGORIES[0];
-      const tx = {
+      state.transactions.unshift({
         id: Date.now() + Math.floor(Math.random() * 1000),
-        type, // 'expense' | 'income' | 'save' | 'withdraw'
+        type,
         amount: Math.round(amount * 100) / 100,
         catId: cat.id,
         catName: cat.name,
         note: note || '',
-        date: getTodayISO(),
+        date: selectedDateISO,
         time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
-      };
-      state.transactions.unshift(tx);
+      });
 
       if (type === 'expense') {
-        if (amount >= 150 || amount >= state.dailyLimit * 0.5) {
-          lastEventTrigger = 'big_expense';
-        } else {
-          lastEventTrigger = null;
-        }
+        lastEventTrigger = (amount >= 150 || amount >= state.dailyLimit * 0.5) ? 'big_expense' : null;
       } else if (type === 'save') {
         lastEventTrigger = 'savings';
       } else {
@@ -790,9 +1264,7 @@
         return;
       }
 
-      const note = noteInput.value.trim();
-      recordTransaction(type, val, selectedCatId, note);
-
+      recordTransaction(type, val, selectedCatId, noteInput.value.trim());
       amtInput.value = '';
       noteInput.value = '';
 
@@ -806,7 +1278,11 @@
     function adjustDailyLimit(delta) {
       const next = Math.max(5, Math.round((state.dailyLimit + delta) * 100) / 100);
       saveUndoPoint();
+      const days = getDatesBetween(state.startDate, state.endDate).length;
       state.dailyLimit = next;
+      if (state.mode === 'daily') {
+        state.totalBudget = Math.round(next * days * 100) / 100;
+      }
       lastEventTrigger = null;
       persist();
       renderAll();
@@ -814,9 +1290,9 @@
     }
 
     function addToSavings(amount, note = '') {
-      const metrics = getMetrics();
-      if (amount > metrics.monthRemaining) {
-        showToast('المتبقي في الميزانية أقل من هالمبلغ', false, 'amber');
+      const m = calculateMetrics();
+      if (amount > m.remainingBudget) {
+        showToast('المتبقي في الرصيد الكلي أقل من هالمبلغ', false, 'amber');
         return;
       }
       saveUndoPoint();
@@ -826,9 +1302,9 @@
         type: 'save',
         amount,
         catId: 'savings',
-        catName: 'الحصالة',
+        catName: 'توفير',
         note: note || 'إيداع في الحصالة',
-        date: getTodayISO(),
+        date: selectedDateISO,
         time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
       });
       lastEventTrigger = 'savings';
@@ -839,25 +1315,37 @@
     }
 
     function transferTodaySurplus() {
-      const metrics = getMetrics();
-      const surplus = Math.max(0, Math.round((state.dailyLimit - metrics.todaySpent) * 100) / 100);
+      const m = calculateMetrics();
+      const surplus = Math.max(0, Math.round((m.activeLimit - m.activeSpent) * 100) / 100);
       if (surplus <= 0) {
-        showToast('ما فيه فائض متبقي لليوم عشان ترحّله', false, 'amber');
+        showToast('ما فيه فائض متبقي لترحيله حالياً', false, 'amber');
         return;
       }
       addToSavings(surplus, 'ترحيل فائض اليوم');
     }
 
-    function toggleWithdrawDrawer() {
-      const drawer = document.getElementById('withdraw-drawer');
+    function toggleVaultDrawer() {
+      const drawer = document.getElementById('vault-drawer');
       drawer.classList.toggle('hidden');
       if (!drawer.classList.contains('hidden')) {
-        document.getElementById('withdraw-amount').focus();
+        document.getElementById('vault-custom-amount').focus();
       }
     }
 
+    function vaultCustomDeposit() {
+      const input = document.getElementById('vault-custom-amount');
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val <= 0) {
+        input.focus();
+        showToast('اكتب مبلغ صحيح', false, 'amber');
+        return;
+      }
+      input.value = '';
+      addToSavings(val, 'إيداع في الحصالة');
+    }
+
     function withdrawFromSavings() {
-      const input = document.getElementById('withdraw-amount');
+      const input = document.getElementById('vault-custom-amount');
       const val = parseFloat(input.value);
       if (isNaN(val) || val <= 0) {
         input.focus();
@@ -875,9 +1363,9 @@
         type: 'withdraw',
         amount: val,
         catId: 'savings',
-        catName: 'سحب من الحصالة',
+        catName: 'سحب من التوفير',
         note: 'استرجاع للميزانية',
-        date: getTodayISO(),
+        date: selectedDateISO,
         time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
       });
       input.value = '';
@@ -901,61 +1389,144 @@
       lastEventTrigger = null;
       persist();
       renderAll();
-      showToast('تم حذف العملية', true, 'amber');
+      showToast('تم حذف العملية واسترجاع قيمتها', true, 'amber');
     }
 
     /* =========================================================================
-       6. METRICS & INTERACTIVE REMARK ENGINE
+       8. METRICS, CARRYOVER & RECOVERY CALCULATIONS
     ========================================================================= */
-    function getMetrics() {
-      const today = getTodayISO();
-      let todaySpent = 0;
+    function calculateMetrics() {
+      const todayISO = getTodayISO();
+      const allDays = getDatesBetween(state.startDate, state.endDate);
+      const totalDays = Math.max(1, allDays.length);
+      const dayIdxMap = {};
+      allDays.forEach((iso, idx) => { dayIdxMap[iso] = idx; });
+
+      const baseDaily = state.mode === 'total'
+        ? (state.totalBudget / totalDays)
+        : (Number(state.dailyLimit) || 100);
+
+      const adjArr = new Array(totalDays).fill(0);
+      const netAdjArr = new Array(totalDays).fill(0);
+      const dailySpentMap = {};
       let totalSpent = 0;
-      let totalAdded = 0;
-      const dailyTotals = {};
+      let totalIncome = 0;
 
       state.transactions.forEach((tx) => {
         if (tx.type === 'expense') {
           totalSpent += tx.amount;
-          dailyTotals[tx.date] = (dailyTotals[tx.date] || 0) + tx.amount;
-          if (tx.date === today) todaySpent += tx.amount;
-        } else if (tx.type === 'income') {
-          totalAdded += tx.amount;
+          dailySpentMap[tx.date] = (dailySpentMap[tx.date] || 0) + tx.amount;
+        } else if (tx.type === 'income' || tx.type === 'withdraw') {
+          totalIncome += tx.amount;
+          const idx = dayIdxMap[tx.date];
+          if (idx !== undefined) {
+            adjArr[idx] += tx.amount;
+            netAdjArr[idx] += tx.amount;
+          }
         }
       });
 
-      const effectiveBudget = state.totalBudget + totalAdded;
-      const monthRemaining = effectiveBudget - totalSpent - state.savings;
-      const todayRemaining = state.dailyLimit - todaySpent;
-      const todayPctUsed = state.dailyLimit > 0 ? (todaySpent / state.dailyLimit) * 100 : 0;
+      const dayLimits = {};
+      const dayNetAdj = {};
 
-      // Calculate adherence streak over last 7 days
-      let streak = 0;
-      for (let i = 0; i < 7; i++) {
-        const dIso = getOffsetDateISO(-i);
-        const spent = dailyTotals[dIso] || 0;
-        if (spent <= state.dailyLimit) streak++;
-        else break;
+      for (let i = 0; i < totalDays; i++) {
+        const iso = allDays[i];
+        let lim = baseDaily + adjArr[i];
+        if (lim < 0) {
+          if (i + 1 < totalDays) {
+            adjArr[i + 1] += lim;
+            netAdjArr[i + 1] += lim;
+          }
+          lim = 0;
+        }
+        dayLimits[iso] = lim;
+        dayNetAdj[iso] = netAdjArr[i];
+
+        if (iso <= todayISO) {
+          const spent = dailySpentMap[iso] || 0;
+          const diff = lim - spent;
+          if (diff > 0.01 && i + 1 < totalDays) {
+            adjArr[i + 1] += diff;
+            netAdjArr[i + 1] += diff;
+          } else if (diff < -0.01 && state.manualPlans && state.manualPlans[iso] !== undefined) {
+            const deficit = -diff;
+            const remAfter = totalDays - 1 - i;
+            if (remAfter > 0) {
+              const choice = state.manualPlans[iso];
+              const nDays = choice === 'all' ? remAfter : Math.max(1, Math.min(Number(choice), remAfter));
+              const perDay = deficit / nDays;
+              for (let k = 1; k <= nDays; k++) {
+                adjArr[i + k] -= perDay;
+                netAdjArr[i + k] -= perDay;
+              }
+            }
+          }
+        }
       }
 
+      const activeLimit = dayLimits[selectedDateISO] !== undefined ? dayLimits[selectedDateISO] : baseDaily;
+      const activeSpent = dailySpentMap[selectedDateISO] || 0;
+      const activeRemaining = activeLimit - activeSpent;
+      const activeNetAdj = dayNetAdj[selectedDateISO] || 0;
+
+      const selIdx = allDays.indexOf(selectedDateISO);
+      const nextISO = (selIdx !== -1 && selIdx + 1 < allDays.length) ? allDays[selIdx + 1] : null;
+      const tomorrowLimit = nextISO ? dayLimits[nextISO] : baseDaily;
+
+      const remainingBudget = (state.totalBudget + totalIncome) - totalSpent - state.savings;
+
       return {
-        todaySpent,
-        totalSpent,
-        effectiveBudget,
-        monthRemaining,
-        todayRemaining,
-        todayPctUsed,
-        dailyTotals,
-        streak
+        todayISO,
+        allDays,
+        baseDaily,
+        activeLimit,
+        activeSpent,
+        activeRemaining,
+        activeNetAdj,
+        tomorrowLimit,
+        remainingBudget,
+        dailySpentMap,
+        dayLimits
       };
     }
 
-    function getContextualRemark(metrics) {
+    function selectToday() {
+      selectedDateISO = getTodayISO();
+      showAllTx = false;
+      renderAll();
+    }
+
+    function selectRecoveryDays(choice) {
+      previewRecoveryChoice = choice;
+      if (state.manualPlans[selectedDateISO] !== undefined) {
+        state.manualPlans[selectedDateISO] = choice;
+        persist();
+      }
+      renderAll();
+    }
+
+    function togglePinRecovery() {
+      if (state.manualPlans[selectedDateISO] !== undefined) {
+        delete state.manualPlans[selectedDateISO];
+        showToast('تم إلغاء خطة التعويض', false, 'amber');
+      } else {
+        state.manualPlans[selectedDateISO] = previewRecoveryChoice;
+        showToast('تم تثبيت خصم التعويض على الأيام القادمة', false, 'emerald');
+      }
+      persist();
+      renderAll();
+    }
+
+    /* =========================================================================
+       9. INTERACTIVE REMARK ENGINE
+    ========================================================================= */
+    function getContextualRemark(m) {
       const hour = new Date().getHours();
-      const { todaySpent, todayPctUsed, todayRemaining } = metrics;
+      const { activeSpent, activeLimit, activeRemaining } = m;
+      const pctUsed = activeLimit > 0 ? (activeSpent / activeLimit) * 100 : (activeSpent > 0 ? 150 : 0);
 
       let pool = [];
-      let mood = 'emerald'; // 'emerald' | 'amber' | 'rose' | 'gold'
+      let mood = 'emerald';
       let tag = 'وضعك ممتاز';
 
       if (lastEventTrigger === 'savings') {
@@ -964,25 +1535,25 @@
         tag = 'بطل التوفير';
       } else if (lastEventTrigger === 'big_expense') {
         pool = REMARKS_POOL.bigExpense;
-        mood = todayPctUsed > 100 ? 'rose' : 'amber';
-        tag = todayPctUsed > 100 ? 'تجاوز الحد' : 'عملية كبيرة';
-      } else if (todaySpent === 0) {
+        mood = pctUsed > 100 ? 'rose' : 'amber';
+        tag = pctUsed > 100 ? 'تجاوز الحد' : 'عملية كبيرة';
+      } else if (activeSpent === 0) {
         pool = REMARKS_POOL.zeroSpent;
         mood = 'emerald';
         tag = 'يوم نظيف';
-      } else if (todayPctUsed > 100) {
+      } else if (pctUsed > 100) {
         pool = REMARKS_POOL.overLimit;
         mood = 'rose';
         tag = 'تجاوزت الحد';
-      } else if (todayPctUsed >= 95) {
+      } else if (pctUsed >= 95) {
         pool = REMARKS_POOL.atLimit;
         mood = 'amber';
         tag = 'على الحافة';
-      } else if (todayPctUsed >= 70) {
+      } else if (pctUsed >= 70) {
         pool = REMARKS_POOL.highWithinLimit;
         mood = 'amber';
         tag = 'انتبه للحد';
-      } else if (todayPctUsed >= 35) {
+      } else if (pctUsed >= 35) {
         pool = REMARKS_POOL.moderateSpent;
         mood = 'emerald';
         tag = 'توازن حلو';
@@ -995,34 +1566,34 @@
         tag = 'ماشي صح';
       }
 
-      const idx = (Math.floor(todaySpent) + remarkIndexOffset) % pool.length;
+      const idx = (Math.floor(activeSpent) + remarkIndexOffset) % pool.length;
       const text = pool[idx];
-      const subtext = todayRemaining >= 0
-        ? `صرفت ${fmt(todaySpent)} من أصل ${fmt(state.dailyLimit)} اليوم • باقي ${fmt(todayRemaining)}`
-        : `صرفت ${fmt(todaySpent)} من أصل ${fmt(state.dailyLimit)} • زيادة ${fmt(Math.abs(todayRemaining))}`;
+      const dayLabel = selectedDateISO === m.todayISO ? 'اليوم' : formatShortDate(selectedDateISO);
+      const subtext = activeRemaining >= 0
+        ? `صرفت ${fmt(activeSpent)} من أصل ${fmt(activeLimit)} (${dayLabel}) • باقي ${fmt(activeRemaining)}`
+        : `صرفت ${fmt(activeSpent)} من أصل ${fmt(activeLimit)} • زيادة ${fmt(Math.abs(activeRemaining))}`;
 
       return { text, subtext, mood, tag };
     }
 
     function cycleInteractiveRemark() {
       remarkIndexOffset++;
-      renderRemarkCard(getMetrics(), true);
+      renderRemarkCard(calculateMetrics(), true);
     }
 
-    function renderRemarkCard(metrics, animate = false) {
+    function renderRemarkCard(m, animate = false) {
       const card = document.getElementById('remark-card');
       const iconBox = document.getElementById('remark-icon-box');
       const tagEl = document.getElementById('remark-tag');
       const textEl = document.getElementById('remark-text');
       const subEl = document.getElementById('remark-subtext');
 
-      const info = getContextualRemark(metrics);
+      const info = getContextualRemark(m);
       tagEl.textContent = info.tag;
       textEl.textContent = info.text;
       subEl.textContent = info.subtext;
 
-      // Apply mood styling
-      const baseCard = 'relative overflow-hidden bg-cardBase hover:bg-cardElevated/80 active:scale-[0.99] border border-borderSubtle border-r-4 rounded-2xl p-3.5 cursor-pointer transition-all shadow-md shadow-black/20';
+      const baseCard = 'relative overflow-hidden bg-cardBase hover:bg-cardElevated/80 active:scale-[0.99] border border-borderSoft border-r-4 rounded-2xl p-3.5 cursor-pointer transition-all shadow-md shadow-black/20';
 
       if (info.mood === 'rose') {
         card.className = `${baseCard} border-r-rose-500`;
@@ -1054,7 +1625,7 @@
     }
 
     /* =========================================================================
-       7. RENDER ALL SECTIONS
+       10. RENDER ALL UI SECTIONS
     ========================================================================= */
     function renderCategoryChips() {
       const wrap = document.getElementById('category-chips');
@@ -1065,7 +1636,7 @@
             class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition ${
               active
                 ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300'
-                : 'bg-bgBase border-borderSubtle text-slate-400 hover:text-slate-200'
+                : 'bg-bgBase border-borderSoft text-slate-400 hover:text-slate-200'
             }">
             <span style="color: ${active ? '#34d399' : cat.color}">${cat.svg}</span>
             <span>${cat.name}</span>
@@ -1083,110 +1654,189 @@
     }
 
     function renderAll() {
-      const m = getMetrics();
+      const m = calculateMetrics();
+      const isToday = selectedDateISO === m.todayISO;
 
-      // Header Date
-      document.getElementById('header-date').textContent = formatArabicHeaderDate(getTodayISO());
+      document.getElementById('header-date').textContent = formatArabicHeaderDate(m.todayISO);
+      document.getElementById('back-today-btn').classList.toggle('hidden', isToday);
+      document.getElementById('active-day-title').textContent = isToday ? 'المتبقي اليوم' : `المتبقي ليوم ${formatShortDate(selectedDateISO)}`;
+      document.getElementById('target-date-badge').textContent = isToday ? 'اليوم' : formatShortDate(selectedDateISO);
 
-      // Interactive Remark Card
       renderRemarkCard(m, false);
 
-      // Hero Balance & Ring
-      const remTodayEl = document.getElementById('remaining-today');
+      // Ring & Balance
+      const remEl = document.getElementById('remaining-today');
       const ringEl = document.getElementById('today-ring');
       const pctEl = document.getElementById('ring-pct');
 
-      remTodayEl.textContent = fmt(m.todayRemaining);
-      document.getElementById('daily-limit-label').textContent = fmt(state.dailyLimit);
-      document.getElementById('total-budget-btn').textContent = fmt(m.effectiveBudget);
+      remEl.textContent = fmt(m.activeRemaining);
+      document.getElementById('daily-limit-label').textContent = fmt(m.activeLimit);
 
-      const remRatio = state.dailyLimit > 0
-        ? Math.max(0, Math.min(1, m.todayRemaining / state.dailyLimit))
+      const carryHint = document.getElementById('carryover-hint');
+      if (m.activeNetAdj > 0.5) {
+        carryHint.textContent = `الحد الأساسي ${fmt(m.baseDaily)} (+${fmt(m.activeNetAdj)} مرحّل/إضافي)`;
+      } else if (m.activeNetAdj < -0.5) {
+        carryHint.textContent = `الحد الأساسي ${fmt(m.baseDaily)} (-${fmt(Math.abs(m.activeNetAdj))} تعويض)`;
+      } else {
+        carryHint.textContent = `الحد اليومي الأساسي: ${fmt(m.baseDaily)}`;
+      }
+
+      document.getElementById('tomorrow-limit-chip').textContent = `بكرة: ${fmt(m.tomorrowLimit)}`;
+
+      const remRatio = m.activeLimit > 0
+        ? Math.max(0, Math.min(1, m.activeRemaining / m.activeLimit))
         : 0;
       const circumference = 226.19;
       ringEl.style.strokeDashoffset = circumference * (1 - remRatio);
       pctEl.textContent = `${Math.max(0, Math.round(remRatio * 100))}%`;
 
-      if (m.todayRemaining < 0) {
+      if (m.activeRemaining < 0) {
         ringEl.style.stroke = '#ef4444';
-        remTodayEl.className = 'font-display text-3xl sm:text-4xl font-extrabold text-rose-400 num-tab tracking-tight';
+        remEl.className = 'font-display text-3xl sm:text-4xl font-extrabold text-rose-400 num-tab tracking-tight';
       } else if (remRatio <= 0.3) {
         ringEl.style.stroke = '#f59e0b';
-        remTodayEl.className = 'font-display text-3xl sm:text-4xl font-extrabold text-amber-400 num-tab tracking-tight';
+        remEl.className = 'font-display text-3xl sm:text-4xl font-extrabold text-amber-400 num-tab tracking-tight';
       } else {
         ringEl.style.stroke = '#10b981';
-        remTodayEl.className = 'font-display text-3xl sm:text-4xl font-extrabold text-emerald-400 num-tab tracking-tight';
+        remEl.className = 'font-display text-3xl sm:text-4xl font-extrabold text-emerald-400 num-tab tracking-tight';
       }
 
-      // 3-Col Strip
-      document.getElementById('stat-today-spent').textContent = fmt(m.todaySpent);
+      // 3-Column Strip
+      document.getElementById('stat-today-spent').textContent = fmt(m.activeSpent);
       const monthRemEl = document.getElementById('stat-month-rem');
-      monthRemEl.textContent = fmt(m.monthRemaining);
-      monthRemEl.className = `text-sm font-extrabold num-tab mt-0.5 block ${m.monthRemaining < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
-      document.getElementById('stat-streak').textContent = `${m.streak} يوم`;
+      monthRemEl.textContent = fmt(m.remainingBudget);
+      monthRemEl.className = `text-sm font-extrabold num-tab mt-0.5 block ${m.remainingBudget < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
+      document.getElementById('stat-savings-mini').textContent = fmt(state.savings);
 
-      // Savings Card
+      // Savings Vault
       document.getElementById('savings-total').textContent = fmt(state.savings);
-      const surplus = Math.max(0, Math.round((state.dailyLimit - m.todaySpent) * 100) / 100);
+      const surplus = Math.max(0, Math.round((m.activeLimit - m.activeSpent) * 100) / 100);
       document.getElementById('surplus-btn-label').textContent = surplus > 0
         ? `ترحيل فائض اليوم (${fmt(surplus)}) للحصالة`
         : 'ترحيل فائض اليوم للحصالة';
 
-      // 7-Day Adherence Strip
-      renderWeekStrip(m.dailyTotals);
+      // Recovery Panel if overspent on selected day
+      renderRecoveryCard(m);
 
-      // Recent Transactions
-      renderTransactions();
+      // Calendar Strip & Transactions
+      renderCalendarStrip(m);
+      renderTransactions(m);
     }
 
-    function renderWeekStrip(dailyTotals) {
-      const strip = document.getElementById('week-strip');
-      const cells = [];
+    function renderRecoveryCard(m) {
+      const card = document.getElementById('recovery-card');
+      const selIdx = m.allDays.indexOf(selectedDateISO);
+      const remAfter = selIdx !== -1 ? (m.allDays.length - 1 - selIdx) : 0;
 
-      for (let i = 6; i >= 0; i--) {
-        const iso = getOffsetDateISO(-i);
-        const spent = dailyTotals[iso] || 0;
-        const isToday = i === 0;
-        const ratio = state.dailyLimit > 0 ? spent / state.dailyLimit : 0;
+      if (selectedDateISO <= m.todayISO && m.activeRemaining < -0.5 && remAfter > 0) {
+        const deficit = Math.abs(m.activeRemaining);
+        const pinned = state.manualPlans[selectedDateISO];
+        const activeChoice = pinned !== undefined ? pinned : previewRecoveryChoice;
+        const nDays = activeChoice === 'all' ? remAfter : Math.min(Number(activeChoice), remAfter);
+        const perDay = deficit / nDays;
 
-        let dotColor = 'bg-emerald-500';
-        let borderCls = isToday ? 'border-emerald-500/60 bg-emerald-500/8' : 'border-borderSubtle bg-bgBase/70';
+        card.classList.remove('hidden');
+        document.getElementById('recovery-title').textContent = `تجاوزت الحد بـ ${fmt(deficit)}`;
+        document.getElementById('recovery-desc').textContent = `لو خصمت الزيادة على ${activeChoice === 'all' ? 'باقي الشهر' : nDays + ' أيام'}، بينخصم ${fmt(perDay)} من حد كل يوم قادم.`;
 
-        if (spent > state.dailyLimit) {
-          dotColor = 'bg-rose-500';
-          if (isToday) borderCls = 'border-rose-500/60 bg-rose-500/8';
-        } else if (ratio >= 0.7) {
-          dotColor = 'bg-amber-500';
-          if (isToday) borderCls = 'border-amber-500/60 bg-amber-500/8';
+        document.querySelectorAll('#recovery-pills button').forEach((btn) => {
+          const isAct = String(btn.dataset.days) === String(activeChoice);
+          btn.className = isAct
+            ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500 text-slate-950'
+            : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-bgBase border border-borderSoft text-slate-300';
+        });
+
+        const pinBtn = document.getElementById('pin-recovery-btn');
+        if (pinned !== undefined) {
+          pinBtn.textContent = 'الخصم مثبت على التقويم (اضغط للإلغاء)';
+          pinBtn.className = 'w-full py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs transition';
+        } else {
+          pinBtn.textContent = 'تثبيت خصم التعويض على التقويم';
+          pinBtn.className = 'w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs transition';
         }
-
-        cells.push(`
-          <div class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border ${borderCls}">
-            <span class="text-[9.5px] font-bold ${isToday ? 'text-white' : 'text-slate-400'}">${isToday ? 'اليوم' : formatShortArabicDay(iso)}</span>
-            <span class="w-2 h-2 rounded-full ${dotColor} my-1.5"></span>
-            <span class="text-[10px] font-extrabold text-slate-300 num-tab">${fmt(spent)}</span>
-          </div>
-        `);
+      } else {
+        card.classList.add('hidden');
       }
-      strip.innerHTML = cells.join('');
     }
 
-    function renderTransactions() {
-      const list = document.getElementById('transactions-list');
-      document.getElementById('tx-count-label').textContent = `${state.transactions.length} عملية`;
+    function renderCalendarStrip(m) {
+      const strip = document.getElementById('calendar-strip');
+      let todayEl = null;
+      strip.innerHTML = '';
 
-      if (state.transactions.length === 0) {
+      m.allDays.forEach((iso) => {
+        const dayNum = Number(iso.split('-')[2]);
+        const spent = m.dailySpentMap[iso] || 0;
+        const lim = m.dayLimits[iso] !== undefined ? m.dayLimits[iso] : m.baseDaily;
+        const isToday = iso === m.todayISO;
+        const isSel = iso === selectedDateISO;
+        const isOver = spent > lim + 0.5;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = [
+          'min-w-[62px] flex flex-col items-center justify-center py-2 px-1.5 rounded-xl border shrink-0 transition',
+          isToday ? 'border-emerald-500 bg-emerald-500/12' :
+          isSel ? 'border-sky-400 bg-sky-500/12' :
+          isOver ? 'border-rose-500/45 bg-rose-500/8' : 'border-borderSoft bg-bgBase/80'
+        ].join(' ');
+
+        const statusDot = isOver ? 'bg-rose-500' : (spent > 0 ? 'bg-emerald-500' : 'bg-slate-600');
+        const subText = isToday
+          ? `باقي ${fmt(Math.max(0, lim - spent))}`
+          : (iso < m.todayISO ? (spent > 0 ? `-${fmt(spent)}` : '0') : `${fmt(lim)}`);
+
+        cell.innerHTML = `
+          <span class="text-[11px] font-extrabold ${isToday ? 'text-emerald-300' : 'text-slate-200'} num-tab">${dayNum}</span>
+          <span class="w-1.5 h-1.5 rounded-full ${statusDot} my-1"></span>
+          <span class="text-[9.5px] font-bold ${isOver ? 'text-rose-300' : 'text-slate-400'} num-tab">${subText}</span>
+        `;
+
+        cell.onclick = () => {
+          selectedDateISO = iso;
+          showAllTx = false;
+          renderAll();
+        };
+
+        if (isToday) todayEl = cell;
+        strip.appendChild(cell);
+      });
+
+      if (!hasInitialScrolled && todayEl) {
+        hasInitialScrolled = true;
+        setTimeout(() => todayEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 60);
+      }
+    }
+
+    function toggleShowAllTx() {
+      showAllTx = !showAllTx;
+      renderTransactions(calculateMetrics());
+    }
+
+    function renderTransactions(m) {
+      const list = document.getElementById('transactions-list');
+      const filtered = showAllTx
+        ? state.transactions
+        : state.transactions.filter((t) => t.date === selectedDateISO);
+
+      document.getElementById('tx-header-title').textContent = showAllTx
+        ? 'كل العمليات'
+        : (selectedDateISO === m.todayISO ? 'عمليات اليوم' : `عمليات ${formatShortDate(selectedDateISO)}`);
+      document.getElementById('tx-count-label').textContent = `${filtered.length} عملية`;
+      document.getElementById('toggle-all-tx-btn').textContent = showAllTx ? 'عمليات اليوم' : 'عرض الكل';
+
+      if (filtered.length === 0) {
         list.innerHTML = `
-          <div class="text-center py-6 px-3 bg-bgBase/50 border border-dashed border-borderSubtle rounded-xl">
-            <p class="text-xs font-bold text-slate-400">لا توجد عمليات مسجلة بعد</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">جرّب أزرار الخصم السريع فوق وشوف تعليق مصاريف</p>
+          <div class="text-center py-5 px-3 bg-bgBase/50 border border-dashed border-borderSoft rounded-xl">
+            <p class="text-xs font-bold text-slate-400">لا توجد عمليات مسجلة هنا</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">استخدم أزرار الخصم السريع فوق لتسجيل أول عملية</p>
           </div>
         `;
         return;
       }
 
-      list.innerHTML = state.transactions.slice(0, 30).map((tx) => {
-        const cat = CATEGORIES.find((c) => c.id === tx.catId) || CATEGORIES[4];
+      list.innerHTML = filtered.slice(0, 40).map((tx) => {
+        const cat = CATEGORIES.find((c) => c.id === tx.catId) || CATEGORIES[5];
         let sign = '-';
         let amtCls = 'text-rose-400';
         let bg = cat.bg;
@@ -1213,18 +1863,18 @@
           svg = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="6" x2="12" y2="18"/></svg>';
         }
 
-        const title = tx.note ? escapeHtml(tx.note) : tx.catName;
-        const dateTag = tx.date === getTodayISO() ? 'اليوم' : tx.date.slice(5);
+        const title = tx.note ? escapeHtml(tx.note) : escapeHtml(tx.catName);
+        const dateTag = tx.date === m.todayISO ? 'اليوم' : formatShortDate(tx.date);
 
         return `
-          <div class="flex items-center justify-between gap-2.5 bg-bgBase/80 border border-borderSubtle rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between gap-2.5 bg-bgBase/85 border border-borderSoft rounded-xl px-3 py-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:${bg}; color:${color}">
                 ${svg}
               </div>
               <div class="min-w-0">
                 <p class="text-xs font-bold text-slate-100 truncate">${title}</p>
-                <p class="text-[10px] text-slate-400 truncate">${tx.catName} • ${dateTag} ${tx.time ? '• ' + tx.time : ''}</p>
+                <p class="text-[10px] text-slate-400 truncate">${escapeHtml(tx.catName)} • ${dateTag} ${tx.time ? '• ' + tx.time : ''}</p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -1240,13 +1890,17 @@
     }
 
     /* =========================================================================
-       8. SETTINGS, ROUTINE URL COPY & BACKUP
+       11. SETTINGS MODAL & SAFE RESET
     ========================================================================= */
     function openSettingsModal() {
       document.getElementById('set-daily-limit').value = state.dailyLimit;
       document.getElementById('set-total-budget').value = state.totalBudget;
+      document.getElementById('set-start-date').value = state.startDate;
+      document.getElementById('set-end-date').value = state.endDate;
+
       const base = window.location.href.split('?')[0];
-      document.getElementById('routine-url-preview').textContent = `${base}?expense=50&note=coffee`;
+      document.getElementById('routine-url-preview').textContent = `${base}?spend=50&note=coffee`;
+
       resetArmed = false;
       const rBtn = document.getElementById('reset-confirm-btn');
       rBtn.textContent = 'تصفير الشهر';
@@ -1265,11 +1919,20 @@
     function saveSettings() {
       const d = parseFloat(document.getElementById('set-daily-limit').value);
       const t = parseFloat(document.getElementById('set-total-budget').value);
+      const s = document.getElementById('set-start-date').value;
+      const e = document.getElementById('set-end-date').value;
+
       if (isNaN(d) || d <= 0 || isNaN(t) || t <= 0) {
         showToast('أدخل أرقام صحيحة أكبر من صفر', false, 'amber');
         return;
       }
+
       saveUndoPoint();
+      if (s) state.startDate = s;
+      if (e && e >= state.startDate) {
+        state.endDate = e;
+        state.customEnd = true;
+      }
       state.dailyLimit = Math.round(d * 100) / 100;
       state.totalBudget = Math.round(t * 100) / 100;
       persist();
@@ -1293,50 +1956,6 @@
       }
     }
 
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `masarif-backup-${getTodayISO()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('تم تصدير النسخة الاحتياطية', false, 'emerald');
-    }
-
-    function importBackup(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (parsed && typeof parsed.dailyLimit === 'number' && Array.isArray(parsed.transactions)) {
-            saveUndoPoint();
-            state = {
-              dailyLimit: Number(parsed.dailyLimit) || 115,
-              totalBudget: Number(parsed.totalBudget) || 3450,
-              savings: Number(parsed.savings) || 0,
-              transactions: parsed.transactions,
-              updatedAt: Date.now()
-            };
-            persist();
-            renderAll();
-            closeSettingsModal();
-            showToast('تم استيراد البيانات بنجاح', true, 'emerald');
-          } else {
-            showToast('الملف غير صالح', false, 'rose');
-          }
-        } catch (err) {
-          showToast('تعذر قراءة الملف', false, 'rose');
-        }
-        e.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
     function handleSafeReset() {
       const btn = document.getElementById('reset-confirm-btn');
       if (!resetArmed) {
@@ -1353,11 +1972,12 @@
       }
       saveUndoPoint();
       state.transactions = [];
+      state.manualPlans = {};
       lastEventTrigger = null;
       persist();
       renderAll();
       closeSettingsModal();
-      showToast('تم تصفير عمليات الشهر', true, 'amber');
+      showToast('تم تصفير عمليات الشهر الحالي', true, 'amber');
     }
 
     function escapeHtml(str) {
@@ -1367,7 +1987,7 @@
     }
 
     /* =========================================================================
-       9. INIT
+       12. INITIALIZE APP
     ========================================================================= */
     renderCategoryChips();
     handleUrlAutomation();
