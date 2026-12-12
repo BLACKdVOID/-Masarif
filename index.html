@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,25 +14,29 @@
   <link rel="apple-touch-icon" href="icon-512.png" />
   <style>
     :root {
-      --bg: #090d16;
-      --surface: #111826;
-      --surface-2: #172133;
-      --surface-3: #1e2b42;
-      --border: rgba(148, 163, 184, 0.13);
-      --border-strong: rgba(148, 163, 184, 0.24);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #090d14;
+      --surface: #121824;
+      --surface-2: #182030;
+      --surface-3: #1f293d;
+      --border: rgba(255, 255, 255, 0.065);
+      --border-strong: rgba(255, 255, 255, 0.13);
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #8b9bb4;
       --primary: #3b82f6;
-      --cyan: #06b6d4;
-      --cyan-bg: rgba(6, 182, 212, 0.15);
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.12);
       --green: #10b981;
       --green-bright: #34d399;
-      --green-bg: rgba(16, 185, 129, 0.14);
-      --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.14);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.14);
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --red: #f43f5e;
+      --red-soft: #fda4af;
+      --red-bg: rgba(244, 63, 94, 0.11);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --nav-h: 68px;
     }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -40,16 +44,23 @@
       -webkit-tap-highlight-color: transparent;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
     }
+
     body {
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 76px;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 12px) + 18px);
       line-height: 1.5;
+      overflow-x: hidden;
     }
-    .container { max-width: 490px; margin: 0 auto; padding: 14px; }
 
-    /* Header */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 15px 10px;
+    }
+
+    /* Compact Header */
     header {
       display: flex;
       align-items: center;
@@ -57,67 +68,135 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
     .logo {
-      width: 40px; height: 40px; border-radius: 13px;
-      background: radial-gradient(circle at 30% 20%, rgba(16,185,129,0.28), rgba(6,182,212,0.12) 60%, #111827);
-      border: 1px solid rgba(16, 185, 129, 0.38);
-      display: flex; align-items: center; justify-content: center;
-      color: #34d399;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.14);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green-bright);
       flex-shrink: 0;
     }
-    .brand-text h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2; }
-    .brand-text span { font-size: 11.5px; color: var(--muted); display: block; margin-top: 2px; }
-    .header-actions { display: flex; gap: 7px; }
-    .icon-btn {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      transition: transform 0.12s ease;
+    .brand-text h1 {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
     }
-    .icon-btn:active { transform: scale(0.95); }
+    .brand-text span {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: block;
+      margin-top: 1px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      padding: 7px 11px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active {
+      transform: scale(0.95);
+      background: var(--surface-2);
+    }
     .icon-btn.accent {
-      background: rgba(6, 182, 212, 0.11);
-      border-color: rgba(6, 182, 212, 0.32);
-      color: #22d3ee;
+      background: rgba(56, 189, 248, 0.09);
+      border-color: rgba(56, 189, 248, 0.24);
+      color: var(--cyan);
     }
 
     /* Toast */
     .toast {
-      position: fixed; top: 16px; left: 50%;
+      position: fixed;
+      top: 14px;
+      left: 50%;
       transform: translateX(-50%) translateY(-160%);
-      background: #10b981; color: #052e16; font-weight: 800; font-size: 13px;
-      padding: 9px 16px; border-radius: 999px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6); z-index: 999;
-      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); white-space: nowrap;
-      display: flex; align-items: center; gap: 10px;
+      background: #10b981;
+      color: #042f1e;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
     .toast-undo {
-      background: rgba(5, 46, 22, 0.18); border: none; color: #052e16;
-      font-weight: 800; font-size: 12px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+      background: rgba(4, 47, 30, 0.16);
+      border: none;
+      color: #042f1e;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Tab Views */
+    .tab-view {
+      display: none;
+      animation: fadeTab 0.18s ease;
+    }
+    .tab-view.active {
+      display: block;
+    }
+    @keyframes fadeTab {
+      from { opacity: 0.4; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* Cards */
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 15px; margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 12px;
     }
 
-    /* Hero Card with Animated Ring */
+    /* Hero Card - Calm & Balanced */
     .hero-card {
-      background: radial-gradient(110% 100% at 20% 0%, rgba(16, 185, 129, 0.12) 0%, rgba(6, 182, 212, 0.05) 45%, var(--surface) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 22px;
-      padding: 18px 16px 15px;
-      margin-bottom: 12px;
+      background: linear-gradient(165deg, #151e2e 0%, #111723 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 18px 17px 15px;
+      margin-bottom: 11px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
     }
     .hero-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
     .hero-info {
       flex: 1;
@@ -125,13 +204,13 @@
       min-width: 0;
     }
     .hero-label {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
     .hero-big-num {
-      font-size: 44px;
+      font-size: 42px;
       font-weight: 900;
       line-height: 1.05;
       letter-spacing: -1px;
@@ -145,34 +224,37 @@
       margin-top: 5px;
       font-weight: 600;
     }
-    .hero-sub b { color: var(--text); font-weight: 800; }
+    .hero-sub b {
+      color: var(--text-soft);
+      font-weight: 800;
+    }
 
     /* Circular Ring */
     .ring-wrap {
       position: relative;
-      width: 96px;
-      height: 96px;
+      width: 88px;
+      height: 88px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .ring-svg {
-      width: 96px;
-      height: 96px;
+      width: 88px;
+      height: 88px;
       transform: rotate(-90deg);
       overflow: visible;
     }
     .ring-bg {
       fill: none;
-      stroke: rgba(148, 163, 184, 0.14);
-      stroke-width: 9;
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-width: 8;
     }
     .ring-progress {
       fill: none;
-      stroke-width: 9;
+      stroke-width: 8;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
     }
     .ring-center {
       position: absolute;
@@ -185,7 +267,7 @@
       pointer-events: none;
     }
     .ring-pct {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 900;
       color: var(--text);
       line-height: 1.1;
@@ -195,33 +277,42 @@
       font-size: 9.5px;
       color: var(--muted);
       font-weight: 700;
+      margin-top: 1px;
     }
 
-    /* Monthly Remaining Section inside Hero */
+    /* Monthly Remaining inside Hero */
     .month-bar-section {
-      margin-top: 15px;
-      padding-top: 13px;
+      margin-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
     }
     .month-bar-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12.5px;
+      font-size: 12px;
       margin-bottom: 7px;
     }
-    .month-bar-head span { color: var(--muted); font-weight: 600; }
-    .month-bar-head strong { font-size: 14.5px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; }
+    .month-bar-head span {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .month-bar-head strong {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
     .progress-wrap {
-      background: rgba(9, 13, 22, 0.8);
-      height: 7px;
+      background: rgba(9, 13, 20, 0.75);
+      height: 6px;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 11px;
     }
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #3b82f6, #10b981);
+      background: linear-gradient(90deg, #38bdf8, #10b981);
       border-radius: 999px;
       transition: width 0.4s ease;
     }
@@ -241,411 +332,689 @@
       align-items: center;
       gap: 5px;
     }
-    .badge.green { background: var(--green-bg); color: #34d399; }
-    .badge.red { background: var(--red-bg); color: #f87171; }
-    .badge.amber { background: var(--amber-bg); color: #fbbf24; }
-    .badge.blue { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
-    .badge.cyan { background: var(--cyan-bg); color: #22d3ee; }
+    .badge.green { background: var(--green-bg); color: var(--green-bright); }
+    .badge.red { background: var(--red-bg); color: var(--red-soft); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.blue { background: rgba(59, 130, 246, 0.15); color: #93c5fd; }
+    .badge.cyan {
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      cursor: pointer;
+    }
 
-    /* 3 Stat Cards Row */
+    /* 3 Sleek Micro Stat Tiles */
     .stats-3-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 17px;
-      padding: 12px 8px;
+      border-radius: 18px;
+      padding: 11px 8px;
       text-align: center;
     }
     .stat-card.highlight {
-      border-color: rgba(16, 185, 129, 0.28);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.06), var(--surface));
+      border-color: rgba(52, 211, 153, 0.22);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05), var(--surface));
     }
     .stat-card .lbl {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       font-weight: 600;
       display: block;
     }
     .stat-card .val {
-      font-size: 18px;
-      font-weight: 900;
+      font-size: 17px;
+      font-weight: 800;
       color: var(--text);
       display: block;
-      margin-top: 3px;
+      margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
     .stat-card .sub {
-      font-size: 10.5px;
-      color: #34d399;
+      font-size: 10px;
+      color: var(--green-bright);
       font-weight: 700;
       display: block;
-      margin-top: 2px;
+      margin-top: 1px;
     }
     .stat-card .sub.neg { color: var(--amber); }
 
-    /* Section Title Outside / Inside Cards */
+    /* Section Header */
     .sec-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
-      padding: 0 2px;
     }
     .sec-title {
       display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 15px;
+      gap: 6px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--text);
     }
-    .label-sm { font-size: 11.5px; color: var(--muted); }
-
-    /* Quick Action Section */
-    .quick-presets {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 9px;
-    }
-    .preset-btn {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.28);
-      color: #fca5a5;
-      font-weight: 800;
-      font-size: 13.5px;
-      padding: 10px 4px;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-    .preset-btn:active { transform: scale(0.94); background: var(--red); color: #fff; }
-    .stepper-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .step-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-weight: 800;
-      font-size: 13px;
-      height: 44px;
-      min-width: 46px;
-      padding: 0 8px;
-      border-radius: 12px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .step-btn:active { transform: scale(0.94); background: var(--surface-3); }
-    .step-btn.minus { color: #fca5a5; }
-    .step-btn.plus { color: #6ee7b7; }
-    .custom-amount-input {
-      flex: 1;
-      height: 44px;
-      text-align: center;
-      font-size: 19px;
-      font-weight: 900;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 0 8px;
-      min-width: 0;
-      font-variant-numeric: tabular-nums;
-    }
-    .action-btns-row {
-      display: grid;
-      grid-template-columns: 1.15fr 1.1fr 1fr;
-      gap: 7px;
-      margin-bottom: 16px;
-    }
-    .action-btn {
-      height: 46px;
-      border-radius: 13px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      border: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s ease;
-    }
-    .action-btn:active { transform: scale(0.96); }
-    .btn-deduct-solid {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25);
-    }
-    .btn-save-solid {
-      background: linear-gradient(135deg, #06b6d4, #0891b2);
-      color: #042f2e;
-      box-shadow: 0 6px 16px rgba(6, 182, 212, 0.22);
-    }
-    .btn-income-solid {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #052e16;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.22);
-    }
-
-    /* Savings Vault Card */
-    .vault-card {
-      background: var(--surface);
-      border: 1px solid rgba(6, 182, 212, 0.28);
-      border-radius: 20px;
-      padding: 15px;
-      margin-bottom: 14px;
-    }
-    .vault-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .vault-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-    .vault-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .vault-num {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--green-bright);
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-    }
-    .vault-sub {
+    .label-sm {
       font-size: 11.5px;
       color: var(--muted);
       font-weight: 600;
     }
-    .vault-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 13px;
+
+    /* Quick Action Card - Calm & Unified */
+    .quick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 15px;
+      margin-bottom: 12px;
     }
-    .vault-btn {
-      padding: 10px 8px;
-      border-radius: 12px;
-      font-size: 12.5px;
+    .quick-presets {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .preset-btn {
+      background: var(--red-bg);
+      border: 1px solid rgba(244, 63, 94, 0.22);
+      color: var(--red-soft);
       font-weight: 800;
+      font-size: 13px;
+      padding: 9px 2px;
+      border-radius: 12px;
       cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .preset-btn:active {
+      transform: scale(0.94);
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Unified Stepper Pill */
+    .unified-stepper {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 15px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .u-step-btn {
+      background: var(--surface-2);
+      border: none;
+      color: var(--text-soft);
+      font-weight: 800;
+      font-size: 12.5px;
+      height: 40px;
+      min-width: 44px;
+      padding: 0 7px;
+      border-radius: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .u-step-btn:active {
+      transform: scale(0.94);
+      background: var(--surface-3);
+    }
+    .u-step-btn.minus { color: var(--red-soft); }
+    .u-step-btn.plus { color: var(--green-bright); }
+    .u-amount-input {
+      flex: 1;
+      height: 40px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 0 4px;
+      min-width: 0;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clean Action Buttons */
+    .action-btns-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 7px;
+    }
+    .action-btn {
+      height: 44px;
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid transparent;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       transition: transform 0.12s ease;
     }
-    .vault-btn:active { transform: scale(0.96); }
-    .vault-btn.return {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #34d399;
+    .action-btn:active {
+      transform: scale(0.96);
     }
-    .vault-btn.withdraw {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fbbf24;
+    .btn-deduct-primary {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.25);
     }
-    .vault-footer-links {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
+    .btn-save-soft {
+      background: var(--cyan-bg);
+      border-color: rgba(56, 189, 248, 0.28);
+      color: var(--cyan);
+    }
+    .btn-income-soft {
+      background: var(--green-bg);
+      border-color: rgba(16, 185, 129, 0.28);
+      color: var(--green-bright);
+    }
+
+    /* Inline Quick Details Drawer */
+    .inline-detail-toggle {
       margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .vault-link {
+    .link-subtle {
       background: none;
       border: none;
       color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .link-subtle:hover { color: var(--text-soft); }
+    .inline-detail-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .inline-detail-box.open { display: block; }
+
+    /* Compact Smart Advisor */
+    .advisor {
+      border-color: rgba(251, 191, 36, 0.28);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.06), var(--surface));
+      padding: 13px 15px;
+    }
+    .advisor.danger {
+      border-color: rgba(244, 63, 94, 0.35);
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.08), var(--surface));
+    }
+    .advisor.good {
+      border-color: var(--border);
+      background: var(--surface);
+    }
+    .advisor-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+    .advisor-title {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .advisor-desc {
+      font-size: 12.2px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .advisor-desc b { color: var(--text-soft); }
+    .recovery-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
+      margin-top: 10px;
+    }
+    .day-pills {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
       font-size: 11.5px;
       font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: 3px;
       cursor: pointer;
     }
-
-    /* Advisor */
-    .advisor { border-color: rgba(245, 158, 11, 0.38); background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--surface)); }
-    .advisor.danger { border-color: rgba(239, 68, 68, 0.45); background: linear-gradient(180deg, rgba(239, 68, 68, 0.1), var(--surface)); }
-    .advisor.good { border-color: rgba(16, 185, 129, 0.3); background: linear-gradient(180deg, rgba(16, 185, 129, 0.06), var(--surface)); }
-    .advisor-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
-    .advisor-title { font-size: 14px; font-weight: 800; }
-    .advisor-desc { font-size: 12.8px; color: #cbd5e1; line-height: 1.55; }
-    .recovery-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 12px; margin-top: 10px; }
-    .day-pills { display: flex; gap: 6px; margin: 8px 0 10px; flex-wrap: wrap; }
-    .pill {
-      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
-    .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .plan-result {
-      font-size: 12.5px; background: rgba(9, 13, 22, 0.65); padding: 10px;
-      border-radius: 10px; margin-bottom: 10px; border-right: 3px solid var(--amber);
+      font-size: 12px;
+      background: rgba(9, 13, 20, 0.65);
+      padding: 9px 10px;
+      border-radius: 10px;
+      margin-bottom: 9px;
+      border-right: 3px solid var(--amber);
+      color: var(--text-soft);
     }
     .btn-sm {
-      width: 100%; padding: 10px; border-radius: 11px; border: none;
-      background: var(--amber); color: #1c1917; font-weight: 800; font-size: 12.5px; cursor: pointer;
+      width: 100%;
+      padding: 9px;
+      border-radius: 11px;
+      border: none;
+      background: var(--amber);
+      color: #1c1917;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
     }
-    .btn-sm.applied { background: var(--green); color: #052e16; }
+    .btn-sm.applied {
+      background: var(--green);
+      color: #042f1e;
+    }
+
+    /* Savings Vault Dedicated View */
+    .vault-hero {
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.12) 0%, var(--surface) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 24px;
+      padding: 20px 18px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .vault-icon-lg {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .vault-big-num {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--cyan);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .vault-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .v-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 8px 4px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+    .v-chip:active {
+      transform: scale(0.95);
+      background: var(--surface-3);
+    }
+    .vault-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .vault-btn-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
 
     /* Calendar Strip */
     .cal-strip {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
-      padding: 4px 2px 8px;
-      margin-bottom: 10px;
+      padding: 2px 2px 8px;
+      margin-bottom: 12px;
       scrollbar-width: none;
     }
     .cal-strip::-webkit-scrollbar { display: none; }
     .cal-day {
-      min-width: 76px;
+      min-width: 70px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 10px 6px;
+      padding: 9px 5px;
       text-align: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.12s ease, border-color 0.2s ease;
     }
     .cal-day:active { transform: scale(0.95); }
     .cal-day.today {
       border-color: var(--green-bright);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.15), var(--surface));
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.22);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.13), var(--surface));
     }
     .cal-day.selected:not(.today) {
-      border-color: #60a5fa;
-      background: rgba(59, 130, 246, 0.14);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.11);
     }
-    .cal-day.over { border-color: rgba(239, 68, 68, 0.5); }
+    .cal-day.over { border-color: rgba(244, 63, 94, 0.45); }
     .cal-num {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 900;
       color: var(--text);
       line-height: 1.2;
     }
     .cal-sub-lbl {
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--muted);
       font-weight: 700;
-      margin-top: 3px;
+      margin-top: 2px;
     }
-    .cal-day.today .cal-sub-lbl { color: #94a3b8; }
     .cal-val {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
-    .cal-val.spent { color: #f87171; }
+    .cal-val.spent { color: var(--red-soft); }
     .cal-val.rem { color: var(--green-bright); }
-    .cal-val.lim { color: #cbd5e1; }
+    .cal-val.lim { color: var(--text-soft); }
     .cal-val.lim-plus { color: var(--amber); }
 
     /* Transactions List */
-    .tx-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
     .tx-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--surface); padding: 11px 13px; border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      padding: 10px 12px;
+      border-radius: 16px;
       border: 1px solid var(--border);
     }
-    .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .tx-cat-ico {
-      width: 38px; height: 38px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-    .tx-info { display: flex; flex-direction: column; min-width: 0; }
-    .tx-title { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-meta { font-size: 11px; color: var(--muted); }
-    .tx-right { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
-    .tx-amount { font-size: 14.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
-    .tx-amount.exp { color: #f87171; }
-    .tx-amount.inc { color: #34d399; }
-    .tx-amount.sav { color: #22d3ee; }
+    .tx-cat-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tx-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .tx-title {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-meta {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .tx-amount.exp { color: var(--red-soft); }
+    .tx-amount.inc { color: var(--green-bright); }
+    .tx-amount.sav { color: var(--cyan); }
     .tx-amount.unsav { color: #6ee7b7; }
-    .tx-amount.wsav { color: #fbbf24; }
+    .tx-amount.wsav { color: var(--amber); }
     .del-btn {
-      background: rgba(239, 68, 68, 0.14); color: #f87171; border: none;
-      width: 28px; height: 28px; border-radius: 9px; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+      background: rgba(244, 63, 94, 0.12);
+      color: var(--red-soft);
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* Form */
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    input, select {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); padding: 10px 12px; border-radius: 12px; font-size: 13.5px; outline: none;
+    /* Form Controls */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
     }
-    input:focus, select:focus { border-color: rgba(59, 130, 246, 0.6); }
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
     .submit-btn {
-      width: 100%; padding: 11px; border: none; border-radius: 12px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
-      font-weight: 800; font-size: 13.5px; cursor: pointer;
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(14, 19, 30, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-strong);
+      padding: 6px 12px calc(env(safe-area-inset-bottom, 6px) + 6px);
+      z-index: 90;
+    }
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav-tab.active {
+      color: var(--green-bright);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .nav-tab svg {
+      transition: transform 0.15s ease;
+    }
+    .nav-tab.active svg {
+      transform: translateY(-1px);
     }
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 22px;
-      width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-head h3 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
     .close-btn {
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      width: 32px; height: 32px; border-radius: 10px; font-size: 17px; cursor: pointer;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 17px;
+      cursor: pointer;
     }
     .mode-switch {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--bg); padding: 5px; border-radius: 13px; border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
       margin-bottom: 12px;
     }
     .mode-opt {
-      padding: 9px 6px; border: none; border-radius: 9px; font-size: 12px; font-weight: 800;
-      background: transparent; color: var(--muted); cursor: pointer;
+      padding: 9px 6px;
+      border: none;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
     }
-    .mode-opt.active { background: var(--primary); color: #fff; }
+    .mode-opt.active {
+      background: var(--primary);
+      color: #fff;
+    }
     .field-group { margin-bottom: 12px; }
-    .field-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
     .hint-box {
-      font-size: 11.5px; color: #93c5fd; background: rgba(59, 130, 246, 0.1);
-      border: 1px solid rgba(59, 130, 246, 0.25); padding: 9px 11px; border-radius: 11px; margin-bottom: 12px;
+      font-size: 11.5px;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      padding: 9px 11px;
+      border-radius: 11px;
+      margin-bottom: 12px;
     }
     .code-box {
-      background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 10px;
-      font-family: monospace; font-size: 12px; color: #22d3ee;
-      direction: ltr; text-align: left; word-break: break-all; margin: 6px 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--cyan);
+      direction: ltr;
+      text-align: left;
+      word-break: break-all;
+      margin: 6px 0;
     }
-    .step-card { background: var(--surface-2); padding: 11px 12px; border-radius: 13px; margin-bottom: 8px; font-size: 12.5px; border: 1px solid var(--border); }
-    .step-card strong { color: #38bdf8; display: block; margin-bottom: 3px; }
+    .step-card {
+      background: var(--surface-2);
+      padding: 11px 12px;
+      border-radius: 13px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+    }
+    .step-card strong {
+      color: var(--cyan);
+      display: block;
+      margin-bottom: 3px;
+    }
   </style>
 </head>
 <body>
@@ -655,16 +1024,17 @@
   </div>
 
   <div class="container">
+    <!-- Top Bar -->
     <header>
       <div class="brand">
         <div class="logo">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
             <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
           </svg>
         </div>
         <div class="brand-text">
-          <h1>مراقب المصاريف</h1>
+          <h1>مصاريف</h1>
           <span id="today-label">...</span>
         </div>
       </div>
@@ -680,234 +1050,303 @@
       </div>
     </header>
 
-    <!-- Hero Card with Animated Circular Ring -->
-    <div class="hero-card">
-      <div class="hero-top">
-        <div class="hero-info">
-          <div class="hero-label" id="stat-limit-label">باقي لك اليوم</div>
-          <div class="hero-big-num" id="today-limit">100</div>
-          <div class="hero-sub" id="today-carry-sub">من حد اليوم <b>100</b></div>
-        </div>
-
-        <div class="ring-wrap">
-          <svg class="ring-svg" viewBox="0 0 100 100">
-            <defs>
-              <linearGradient id="ringGradGood" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#34d399" />
-                <stop offset="100%" stop-color="#06b6d4" />
-              </linearGradient>
-              <linearGradient id="ringGradWarn" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fbbf24" />
-                <stop offset="100%" stop-color="#f97316" />
-              </linearGradient>
-              <linearGradient id="ringGradBad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#f87171" />
-                <stop offset="100%" stop-color="#dc2626" />
-              </linearGradient>
-            </defs>
-            <circle class="ring-bg" cx="50" cy="50" r="40" />
-            <circle id="daily-ring-circle" class="ring-progress" cx="50" cy="50" r="40"
-              stroke="url(#ringGradGood)"
-              stroke-dasharray="251.33"
-              stroke-dashoffset="0" />
-          </svg>
-          <div class="ring-center">
-            <span class="ring-pct" id="ring-pct-text">100%</span>
-            <span class="ring-pct-lbl">متبقي</span>
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <div id="tab-home" class="tab-view active">
+      <!-- Hero Card -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-info">
+            <div class="hero-label" id="stat-limit-label">باقي لك اليوم</div>
+            <div class="hero-big-num" id="today-limit">100</div>
+            <div class="hero-sub" id="today-carry-sub">من حد اليوم <b>100</b></div>
           </div>
-        </div>
-      </div>
 
-      <div class="month-bar-section">
-        <div class="month-bar-head">
-          <span>المتبقي للشهر:</span>
-          <strong id="remaining-budget">3,000</strong>
-        </div>
-        <div class="progress-wrap">
-          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
-        </div>
-        <div class="hero-badges">
-          <span id="status-badge" class="badge green">وضعك ممتاز</span>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <span id="saved-pill-badge" class="badge cyan" style="display:none;">موفّر: 0</span>
-            <button type="button" id="back-to-today-btn" class="badge blue" style="display:none; border:none; cursor:pointer;" onclick="selectToday()">رجوع لليوم</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3 Clean Stat Cards -->
-    <div class="stats-3-grid">
-      <div class="stat-card">
-        <span class="lbl" id="stat-spent-label">صرفت اليوم</span>
-        <span class="val" id="today-spent">0</span>
-      </div>
-      <div class="stat-card highlight">
-        <span class="lbl" id="stat-next-label">حد بكرة</span>
-        <span class="val" id="tomorrow-limit">100</span>
-        <span class="sub" id="tomorrow-carry-sub" style="display:none;"></span>
-      </div>
-      <div class="stat-card">
-        <span class="lbl">باقي أيام</span>
-        <span class="val" id="days-left">30 يوم</span>
-      </div>
-    </div>
-
-    <!-- Quick Action Pad -->
-    <div class="sec-header">
-      <div class="sec-title">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span>خصم وتوفير</span>
-      </div>
-      <span class="label-sm" id="quick-target-date-label">اليوم</span>
-    </div>
-
-    <div class="quick-presets">
-      <button type="button" class="preset-btn" onclick="quickDeduct(50)">-50</button>
-      <button type="button" class="preset-btn" onclick="quickDeduct(100)">-100</button>
-      <button type="button" class="preset-btn" onclick="quickDeduct(200)">-200</button>
-      <button type="button" class="preset-btn" onclick="quickDeduct(300)">-300</button>
-      <button type="button" class="preset-btn" onclick="quickDeduct(500)">-500</button>
-    </div>
-
-    <div class="stepper-row">
-      <button type="button" class="step-btn minus" onclick="stepAmount(-50)">-50</button>
-      <button type="button" class="step-btn minus" onclick="stepAmount(-10)">-10</button>
-      <input type="number" id="quick-custom-input" class="custom-amount-input" value="10" step="any" min="0" />
-      <button type="button" class="step-btn plus" onclick="stepAmount(10)">+10</button>
-      <button type="button" class="step-btn plus" onclick="stepAmount(50)">+50</button>
-    </div>
-
-    <div class="action-btns-row">
-      <button type="button" class="action-btn btn-deduct-solid" onclick="submitQuickCustom('expense')">
-        خصم المبلغ
-      </button>
-      <button type="button" class="action-btn btn-save-solid" onclick="submitQuickCustom('save')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>
-        وفر المبلغ
-      </button>
-      <button type="button" class="action-btn btn-income-solid" onclick="submitQuickCustom('income')">
-        + إضافة دخل
-      </button>
-    </div>
-
-    <!-- Savings Vault Section -->
-    <div class="sec-header">
-      <div class="sec-title">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>حصالة التوفير</span>
-      </div>
-      <span class="label-sm" id="savings-hint">محفوظ على جنب</span>
-    </div>
-
-    <div class="vault-card" id="savings-card">
-      <div class="vault-top">
-        <div class="vault-left">
-          <div class="vault-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="3"/>
-              <circle cx="12" cy="12" r="3"/>
-              <line x1="12" y1="7" x2="12" y2="9"/>
-              <line x1="12" y1="15" x2="12" y2="17"/>
-              <line x1="7" y1="12" x2="9" y2="12"/>
-              <line x1="15" y1="12" x2="17" y2="12"/>
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 100 100">
+              <defs>
+                <linearGradient id="ringGradGood" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" />
+                  <stop offset="100%" stop-color="#38bdf8" />
+                </linearGradient>
+                <linearGradient id="ringGradWarn" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fbbf24" />
+                  <stop offset="100%" stop-color="#f97316" />
+                </linearGradient>
+                <linearGradient id="ringGradBad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fb7185" />
+                  <stop offset="100%" stop-color="#e11d48" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="50" cy="50" r="40" />
+              <circle id="daily-ring-circle" class="ring-progress" cx="50" cy="50" r="40"
+                stroke="url(#ringGradGood)"
+                stroke-dasharray="251.33"
+                stroke-dashoffset="0" />
             </svg>
+            <div class="ring-center">
+              <span class="ring-pct" id="ring-pct-text">100%</span>
+              <span class="ring-pct-lbl">متبقي</span>
+            </div>
           </div>
-          <div>
-            <div class="vault-num" id="saved-total-display">0</div>
-            <div class="vault-sub">في التوفير</div>
+        </div>
+
+        <div class="month-bar-section">
+          <div class="month-bar-head">
+            <span>المتبقي للشهر:</span>
+            <strong id="remaining-budget">3,000</strong>
+          </div>
+          <div class="progress-wrap">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="hero-badges">
+            <span id="status-badge" class="badge green">وضعك ممتاز</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" id="saved-pill-badge" class="badge cyan" style="display:none;" onclick="switchTab('vault')">الحصالة: 0 ‹</button>
+              <button type="button" id="back-to-today-btn" class="badge blue" style="display:none; border:none; cursor:pointer;" onclick="selectToday()">رجوع لليوم</button>
+            </div>
           </div>
         </div>
-        <span class="label-sm" style="max-width:150px; text-align:left;" id="vault-side-note">اضغط "وفر المبلغ" لحجز أي مبلغ</span>
       </div>
 
-      <div id="savings-controls" style="display:none;">
-        <div class="vault-actions">
-          <button type="button" class="vault-btn return" onclick="returnFromSavings(false)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-            رجّع لليوم
+      <!-- 3 Sleek Stat Tiles -->
+      <div class="stats-3-grid">
+        <div class="stat-card">
+          <span class="lbl" id="stat-spent-label">صرفت اليوم</span>
+          <span class="val" id="today-spent">0</span>
+        </div>
+        <div class="stat-card highlight">
+          <span class="lbl" id="stat-next-label">حد بكرة</span>
+          <span class="val" id="tomorrow-limit">100</span>
+          <span class="sub" id="tomorrow-carry-sub" style="display:none;"></span>
+        </div>
+        <div class="stat-card">
+          <span class="lbl">باقي أيام</span>
+          <span class="val" id="days-left">30 يوم</span>
+        </div>
+      </div>
+
+      <!-- Unified Quick-Entry Card -->
+      <div class="quick-card">
+        <div class="sec-header">
+          <div class="sec-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>تسجيل سريع</span>
+          </div>
+          <span class="label-sm" id="quick-target-date-label">اليوم</span>
+        </div>
+
+        <div class="quick-presets">
+          <button type="button" class="preset-btn" onclick="quickDeduct(50)">-50</button>
+          <button type="button" class="preset-btn" onclick="quickDeduct(100)">-100</button>
+          <button type="button" class="preset-btn" onclick="quickDeduct(200)">-200</button>
+          <button type="button" class="preset-btn" onclick="quickDeduct(300)">-300</button>
+          <button type="button" class="preset-btn" onclick="quickDeduct(500)">-500</button>
+        </div>
+
+        <div class="unified-stepper">
+          <button type="button" class="u-step-btn minus" onclick="stepAmount(-50)">-50</button>
+          <button type="button" class="u-step-btn minus" onclick="stepAmount(-10)">-10</button>
+          <input type="number" id="quick-custom-input" class="u-amount-input" value="10" step="any" min="0" />
+          <button type="button" class="u-step-btn plus" onclick="stepAmount(10)">+10</button>
+          <button type="button" class="u-step-btn plus" onclick="stepAmount(50)">+50</button>
+        </div>
+
+        <div class="action-btns-row">
+          <button type="button" class="action-btn btn-deduct-primary" onclick="submitQuickCustom('expense')">
+            خصم
           </button>
-          <button type="button" class="vault-btn withdraw" onclick="withdrawFromSavings(false)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            اسحب من التوفير
+          <button type="button" class="action-btn btn-save-soft" onclick="submitQuickCustom('save')">
+            توفير
+          </button>
+          <button type="button" class="action-btn btn-income-soft" onclick="submitQuickCustom('income')">
+            + دخل
           </button>
         </div>
-        <div class="vault-footer-links">
-          <button type="button" class="vault-link" onclick="returnFromSavings(true)">رجّع الكل للميزانية</button>
-          <button type="button" class="vault-link" onclick="withdrawFromSavings(true)">تصفير / سحب الكل</button>
+
+        <div class="inline-detail-toggle">
+          <button type="button" class="link-subtle" onclick="toggleInlineDetail()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span id="inline-detail-lbl">إضافة بفئة وملاحظة</span>
+          </button>
+          <button type="button" class="link-subtle" onclick="switchTab('history')">
+            <span>التقويم والسجل ‹</span>
+          </button>
+        </div>
+
+        <div id="inline-detail-box" class="inline-detail-box">
+          <form onsubmit="handleQuickDetailTx(event)">
+            <div class="form-row">
+              <select id="inline-category">
+                <option value="أكل وقهوة">أكل وقهوة</option>
+                <option value="مشاوير">مشاوير</option>
+                <option value="تسوق">تسوق</option>
+                <option value="فواتير">فواتير</option>
+                <option value="ترفيه">ترفيه</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+              <input type="text" id="inline-note" placeholder="ملاحظة (اختياري)" />
+            </div>
+            <button type="submit" class="submit-btn" style="padding:9px; font-size:12.5px;">خصم المبلغ أعلاه مع التفاصيل</button>
+          </form>
         </div>
       </div>
+
+      <!-- Compact Smart Advisor -->
+      <div id="advisor-card" class="card advisor good">
+        <div class="advisor-head">
+          <span id="advisor-icon" style="color:#34d399; display:flex;"></span>
+          <div class="advisor-title" id="advisor-title">خطتك اليومية جاهزة</div>
+        </div>
+        <div class="advisor-desc" id="advisor-desc">...</div>
+
+        <div id="recovery-panel" class="recovery-box" style="display:none;">
+          <span class="label-sm">لو تبي تعوّض الزيادة، اختر من وين تنخصم (ما بنسوي شي تلقائي إلا لو ضغطت تثبيت):</span>
+          <div class="day-pills" id="recovery-pills">
+            <button type="button" class="pill" data-choice="1" onclick="selectRecoveryChoice(1)">بكرة فقط</button>
+            <button type="button" class="pill active" data-choice="2" onclick="selectRecoveryChoice(2)">بكرة وبعده</button>
+            <button type="button" class="pill" data-choice="3" onclick="selectRecoveryChoice(3)">3 أيام</button>
+            <button type="button" class="pill" data-choice="5" onclick="selectRecoveryChoice(5)">5 أيام</button>
+            <button type="button" class="pill" data-choice="all" onclick="selectRecoveryChoice('all')">باقي الشهر</button>
+          </div>
+          <div class="plan-result" id="plan-result"></div>
+          <button type="button" id="apply-plan-btn" class="btn-sm" onclick="toggleManualPlan()">تثبيت خصم التعويض على التقويم</button>
+        </div>
+      </div>
+
+      <!-- Recent Activity Preview (Last 3) -->
+      <div class="sec-header" style="margin-top:4px; padding:0 2px;">
+        <div class="sec-title" style="font-size:13.5px;">
+          <span id="home-recent-title">آخر عمليات اليوم</span>
+        </div>
+        <button type="button" class="link-subtle" onclick="switchTab('history')">عرض الكل ‹</button>
+      </div>
+      <div class="tx-list" id="home-tx-preview"></div>
     </div>
 
-    <!-- Smart Advisor -->
-    <div id="advisor-card" class="card advisor good">
-      <div class="advisor-head">
-        <span id="advisor-icon" style="color:#34d399; display:flex;"></span>
-        <div class="advisor-title" id="advisor-title">خطتك اليومية جاهزة</div>
-      </div>
-      <div class="advisor-desc" id="advisor-desc">...</div>
-
-      <div id="recovery-panel" class="recovery-box" style="display:none;">
-        <span class="label-sm">لو تبي تعوّض الزيادة، اختر من وين تنخصم (ما بنسوي شي تلقائي إلا لو ضغطت تثبيت):</span>
-        <div class="day-pills" id="recovery-pills">
-          <button type="button" class="pill" data-choice="1" onclick="selectRecoveryChoice(1)">بكرة فقط</button>
-          <button type="button" class="pill active" data-choice="2" onclick="selectRecoveryChoice(2)">بكرة وبعده</button>
-          <button type="button" class="pill" data-choice="3" onclick="selectRecoveryChoice(3)">3 أيام</button>
-          <button type="button" class="pill" data-choice="5" onclick="selectRecoveryChoice(5)">5 أيام</button>
-          <button type="button" class="pill" data-choice="all" onclick="selectRecoveryChoice('all')">باقي الشهر</button>
+    <!-- ==================== TAB 2: CALENDAR & HISTORY ==================== -->
+    <div id="tab-history" class="tab-view">
+      <div class="sec-header" style="padding:0 2px;">
+        <div class="sec-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>تقويم الشهر</span>
         </div>
-        <div class="plan-result" id="plan-result"></div>
-        <button type="button" id="apply-plan-btn" class="btn-sm" onclick="toggleManualPlan()">تثبيت خصم التعويض على التقويم</button>
+        <button type="button" id="cal-today-btn" class="badge blue" style="display:none; border:none; cursor:pointer;" onclick="selectToday()">رجوع لليوم</button>
       </div>
+      <div class="cal-strip" id="cal-strip"></div>
+
+      <!-- Detailed Entry Card -->
+      <div class="card">
+        <div class="sec-header" style="margin-bottom:10px;">
+          <div class="sec-title" style="font-size:13.5px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span>تسجيل مصروف بتفاصيل</span>
+          </div>
+        </div>
+        <form onsubmit="handleAddTx(event)">
+          <div class="form-row">
+            <input type="number" id="tx-amount" step="any" min="0.1" placeholder="المبلغ" required />
+            <select id="tx-category">
+              <option value="أكل وقهوة">أكل وقهوة</option>
+              <option value="مشاوير">مشاوير</option>
+              <option value="تسوق">تسوق</option>
+              <option value="فواتير">فواتير</option>
+              <option value="ترفيه">ترفيه</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input type="text" id="tx-note" placeholder="ملاحظة (اختياري)" />
+            <input type="date" id="tx-date" required />
+          </div>
+          <button type="submit" class="submit-btn">إضافة المصروف</button>
+        </form>
+      </div>
+
+      <!-- Full Transactions List -->
+      <div class="sec-header" style="padding:0 2px;">
+        <div class="sec-title" style="font-size:13.5px;">
+          <span id="tx-list-title">عمليات اليوم</span>
+        </div>
+        <button type="button" class="icon-btn" style="padding:5px 10px; font-size:11px;" onclick="toggleShowAllTx()" id="toggle-tx-btn">عرض الكل</button>
+      </div>
+      <div class="tx-list" id="tx-list"></div>
     </div>
 
-    <!-- Calendar Strip -->
-    <div class="sec-header">
-      <div class="sec-title">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span>تقويم الشهر</span>
+    <!-- ==================== TAB 3: SAVINGS VAULT ==================== -->
+    <div id="tab-vault" class="tab-view">
+      <div class="vault-hero">
+        <div class="vault-icon-lg">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="hero-label">إجمالي حصالة التوفير</div>
+        <div class="vault-big-num" id="saved-total-display">0</div>
+        <div class="hero-sub" id="vault-subtitle">محفوظ على جنب بعيد عن حدك اليومي</div>
       </div>
-      <span class="label-sm">اضغط أي يوم للمعاينة</span>
-    </div>
-    <div class="cal-strip" id="cal-strip"></div>
 
-    <!-- Transactions List -->
-    <div class="sec-header">
-      <div class="sec-title">
-        <span id="tx-list-title">عمليات اليوم</span>
-      </div>
-      <button type="button" class="icon-btn" style="padding:5px 10px;font-size:11px;" onclick="toggleShowAllTx()" id="toggle-tx-btn">عرض الكل</button>
-    </div>
-    <div class="tx-list" id="tx-list"></div>
+      <div class="quick-card">
+        <div class="sec-header">
+          <div class="sec-title">
+            <span>إدارة الحصالة</span>
+          </div>
+          <span class="label-sm">حدد المبلغ ثم اختر العملية</span>
+        </div>
 
-    <!-- Detailed Entry Card -->
-    <div class="card">
-      <div class="sec-header" style="margin-bottom:10px;">
-        <div class="sec-title" style="font-size:14px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          <span>تسجيل بتفاصيل (اختياري)</span>
+        <div class="vault-chips">
+          <button type="button" class="v-chip" onclick="setVaultAmount(50)">50</button>
+          <button type="button" class="v-chip" onclick="setVaultAmount(100)">100</button>
+          <button type="button" class="v-chip" onclick="setVaultAmount(200)">200</button>
+          <button type="button" class="v-chip" onclick="setVaultAmountAll()">الكل</button>
+        </div>
+
+        <div class="unified-stepper">
+          <button type="button" class="u-step-btn minus" onclick="stepVaultAmount(-50)">-50</button>
+          <button type="button" class="u-step-btn minus" onclick="stepVaultAmount(-10)">-10</button>
+          <input type="number" id="vault-custom-input" class="u-amount-input" value="50" step="any" min="0" />
+          <button type="button" class="u-step-btn plus" onclick="stepVaultAmount(10)">+10</button>
+          <button type="button" class="u-step-btn plus" onclick="stepVaultAmount(50)">+50</button>
+        </div>
+
+        <div class="vault-btn-grid">
+          <button type="button" class="action-btn btn-save-soft" style="width:100%;" onclick="vaultAdd()">
+            + توفير هذا المبلغ في الحصالة
+          </button>
+          <div class="vault-btn-2col">
+            <button type="button" class="action-btn btn-income-soft" onclick="vaultReturn()">
+              ↩ رجّع لليوم
+            </button>
+            <button type="button" class="action-btn" style="background:var(--amber-bg); border-color:rgba(251,191,36,0.28); color:var(--amber);" onclick="vaultWithdraw()">
+              ↓ سحب من التوفير
+            </button>
+          </div>
         </div>
       </div>
-      <form onsubmit="handleAddTx(event)">
-        <div class="form-row">
-          <input type="number" id="tx-amount" step="any" min="0.1" placeholder="المبلغ" required />
-          <select id="tx-category">
-            <option value="أكل وقهوة">أكل وقهوة</option>
-            <option value="مشاوير">مشاوير</option>
-            <option value="تسوق">تسوق</option>
-            <option value="فواتير">فواتير</option>
-            <option value="ترفيه">ترفيه</option>
-            <option value="أخرى">أخرى</option>
-          </select>
+
+      <div class="sec-header" style="padding:0 2px;">
+        <div class="sec-title" style="font-size:13.5px;">
+          <span>سجل حركات الحصالة</span>
         </div>
-        <div class="form-row">
-          <input type="text" id="tx-note" placeholder="ملاحظة (اختياري)" />
-          <input type="date" id="tx-date" required />
-        </div>
-        <button type="submit" class="submit-btn">إضافة المصروف بالتفاصيل</button>
-      </form>
+      </div>
+      <div class="tx-list" id="vault-tx-list"></div>
     </div>
   </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab active" id="nav-home" onclick="switchTab('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" class="nav-tab" id="nav-history" onclick="switchTab('history')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>التقويم والسجل</span>
+      </button>
+      <button type="button" class="nav-tab" id="nav-vault" onclick="switchTab('vault')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>الحصالة</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Settings Modal -->
   <div id="settings-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'settings-modal')">
@@ -951,7 +1390,7 @@
         <button type="button" class="icon-btn" style="justify-content:center;" onclick="exportBackup()">تصدير نسخة</button>
         <button type="button" class="icon-btn" style="justify-content:center;" onclick="document.getElementById('import-file-input').click()">استيراد نسخة</button>
         <button type="button" class="icon-btn accent" style="justify-content:center;" onclick="recoverLegacyManual()">استرجاع القديم</button>
-        <button type="button" class="icon-btn" style="justify-content:center; color:#f87171;" onclick="resetAllData()">تصفير الشهر</button>
+        <button type="button" class="icon-btn" style="justify-content:center; color:var(--red-soft);" onclick="resetAllData()">تصفير الشهر</button>
       </div>
       <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
     </div>
@@ -1076,7 +1515,6 @@
             allKeys.push(k);
           }
         }
-        // Prefer v6 first, then newest version
         allKeys.sort(function(a, b) {
           const ia = LEGACY_KEYS.indexOf(a);
           const ib = LEGACY_KEYS.indexOf(b);
@@ -1199,6 +1637,7 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       saveToIDB(JSON.parse(JSON.stringify(state)));
     });
+
     let selectedDateISO = todayISO;
     let previewChoice = 2;
     let showAllTx = false;
@@ -1206,6 +1645,28 @@
     let toastTimer = null;
     let hasInitialScrolled = false;
     let modalMode = state.budgetMode || 'daily';
+    let currentTab = 'home';
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['home', 'history', 'vault'].forEach(function(t) {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tabName);
+      });
+      if (tabName === 'history') {
+        setTimeout(function() {
+          const todayEl = document.querySelector('.cal-day.today');
+          if (todayEl) todayEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }, 40);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleInlineDetail() {
+      const box = document.getElementById('inline-detail-box');
+      const isOpen = box.classList.toggle('open');
+      document.getElementById('inline-detail-lbl').textContent = isOpen ? 'إخفاء التفاصيل' : 'إضافة بفئة وملاحظة';
+    }
 
     function showToast(msg, undoTxId) {
       const el = document.getElementById('toast');
@@ -1220,7 +1681,7 @@
       }
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function() { el.classList.remove('show'); }, 3500);
+      toastTimer = setTimeout(function() { el.classList.remove('show'); }, 3400);
     }
 
     function undoLastTx() {
@@ -1322,18 +1783,67 @@
       render();
     }
 
-    function returnFromSavings(returnAll) {
-      const m = calculateMetrics();
-      if (m.savedStash <= 0.01) {
-        showToast('حصالة التوفير فاضية حالياً');
-        return;
-      }
+    function handleQuickDetailTx(e) {
+      e.preventDefault();
       const input = document.getElementById('quick-custom-input');
-      const req = returnAll ? m.savedStash : (parseFloat(input.value) || 0);
-      if (req <= 0) {
+      const amount = parseFloat(input.value);
+      if (!amount || amount <= 0) {
         input.focus();
         return;
       }
+      const category = document.getElementById('inline-category').value;
+      const note = document.getElementById('inline-note').value.trim();
+      const id = Date.now();
+      state.transactions.unshift({
+        id: id,
+        type: 'expense',
+        amount: amount,
+        category: category,
+        note: note,
+        date: selectedDateISO
+      });
+      document.getElementById('inline-note').value = '';
+      saveState();
+      showToast('تم خصم ' + fmt(amount) + ' (' + category + ')', id);
+      render();
+    }
+
+    /* Dedicated Vault Controls */
+    function setVaultAmount(val) {
+      document.getElementById('vault-custom-input').value = val;
+    }
+    function setVaultAmountAll() {
+      const m = calculateMetrics();
+      document.getElementById('vault-custom-input').value = Math.max(0, Number(m.savedStash.toFixed(1)));
+    }
+    function stepVaultAmount(delta) {
+      const input = document.getElementById('vault-custom-input');
+      const current = parseFloat(input.value) || 0;
+      input.value = Math.max(0, current + delta);
+    }
+    function vaultAdd() {
+      const input = document.getElementById('vault-custom-input');
+      const amount = parseFloat(input.value);
+      if (!amount || amount <= 0) { input.focus(); return; }
+      const id = Date.now();
+      state.transactions.unshift({
+        id: id,
+        type: 'save',
+        amount: amount,
+        category: 'توفير',
+        note: '',
+        date: selectedDateISO
+      });
+      saveState();
+      showToast('تم إضافة ' + fmt(amount) + ' للحصالة', id);
+      render();
+    }
+    function vaultReturn() {
+      const m = calculateMetrics();
+      if (m.savedStash <= 0.01) { showToast('الحصالة فاضية حالياً'); return; }
+      const input = document.getElementById('vault-custom-input');
+      const req = parseFloat(input.value) || 0;
+      if (req <= 0) { input.focus(); return; }
       const amount = Math.min(req, m.savedStash);
       const id = Date.now();
       state.transactions.unshift({
@@ -1345,22 +1855,15 @@
         date: selectedDateISO
       });
       saveState();
-      showToast('رجّعت ' + fmt(amount) + ' من التوفير لحد ' + formatShortDate(selectedDateISO), id);
+      showToast('رجّعت ' + fmt(amount) + ' لحد ' + formatShortDate(selectedDateISO), id);
       render();
     }
-
-    function withdrawFromSavings(clearAll) {
+    function vaultWithdraw() {
       const m = calculateMetrics();
-      if (m.savedStash <= 0.01) {
-        showToast('حصالة التوفير فاضية حالياً');
-        return;
-      }
-      const input = document.getElementById('quick-custom-input');
-      const req = clearAll ? m.savedStash : (parseFloat(input.value) || 0);
-      if (req <= 0) {
-        input.focus();
-        return;
-      }
+      if (m.savedStash <= 0.01) { showToast('الحصالة فاضية حالياً'); return; }
+      const input = document.getElementById('vault-custom-input');
+      const req = parseFloat(input.value) || 0;
+      if (req <= 0) { input.focus(); return; }
       const amount = Math.min(req, m.savedStash);
       const id = Date.now();
       state.transactions.unshift({
@@ -1372,7 +1875,7 @@
         date: selectedDateISO
       });
       saveState();
-      showToast('تم شيل ' + fmt(amount) + ' من حصالة التوفير', id);
+      showToast('تم سحب ' + fmt(amount) + ' من الحصالة', id);
       render();
     }
 
@@ -1590,63 +2093,88 @@
     function getCategoryBadge(tx) {
       if (tx.type === 'save') {
         return {
-          bg: 'rgba(6, 182, 212, 0.16)', color: '#22d3ee',
-          svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+          bg: 'rgba(56, 189, 248, 0.14)', color: '#38bdf8',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
         };
       }
       if (tx.type === 'unsave') {
         return {
-          bg: 'rgba(16, 185, 129, 0.16)', color: '#34d399',
-          svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>'
+          bg: 'rgba(16, 185, 129, 0.14)', color: '#34d399',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>'
         };
       }
       if (tx.type === 'withdraw_save') {
         return {
-          bg: 'rgba(245, 158, 11, 0.16)', color: '#fbbf24',
-          svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+          bg: 'rgba(251, 191, 36, 0.14)', color: '#fbbf24',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
         };
       }
       if (tx.type === 'income') {
         return {
-          bg: 'rgba(16, 185, 129, 0.16)', color: '#34d399',
-          svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
+          bg: 'rgba(16, 185, 129, 0.14)', color: '#34d399',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
         };
       }
       const c = tx.category || '';
       if (c.indexOf('أكل') !== -1) {
         return {
-          bg: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24',
-          svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>'
+          bg: 'rgba(251, 191, 36, 0.13)', color: '#fbbf24',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>'
         };
       }
       if (c.indexOf('مشاوير') !== -1) {
         return {
-          bg: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa',
-          svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>'
+          bg: 'rgba(59, 130, 246, 0.14)', color: '#60a5fa',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>'
         };
       }
       if (c.indexOf('تسوق') !== -1) {
         return {
-          bg: 'rgba(168, 85, 247, 0.15)', color: '#c084fc',
-          svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+          bg: 'rgba(168, 85, 247, 0.14)', color: '#c084fc',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
         };
       }
       if (c.indexOf('فواتير') !== -1) {
         return {
-          bg: 'rgba(236, 72, 153, 0.15)', color: '#f472b6',
-          svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+          bg: 'rgba(236, 72, 153, 0.14)', color: '#f472b6',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
         };
       }
       if (c.indexOf('ترفيه') !== -1) {
         return {
-          bg: 'rgba(99, 102, 241, 0.15)', color: '#818cf8',
-          svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>'
+          bg: 'rgba(99, 102, 241, 0.14)', color: '#818cf8',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>'
         };
       }
       return {
-        bg: 'rgba(239, 68, 68, 0.14)', color: '#f87171',
-        svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>'
+        bg: 'rgba(244, 63, 94, 0.12)', color: '#fda4af',
+        svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>'
       };
+    }
+
+    function buildTxItemHTML(tx) {
+      let cls = 'exp';
+      let prefix = '-';
+      if (tx.type === 'income') { cls = 'inc'; prefix = '+'; }
+      else if (tx.type === 'save') { cls = 'sav'; prefix = '+'; }
+      else if (tx.type === 'unsave') { cls = 'unsav'; prefix = '+'; }
+      else if (tx.type === 'withdraw_save') { cls = 'wsav'; prefix = '-'; }
+
+      const badge = getCategoryBadge(tx);
+
+      return '<div class="tx-item">' +
+        '<div class="tx-left">' +
+          '<div class="tx-cat-ico" style="background:' + badge.bg + '; color:' + badge.color + ';">' + badge.svg + '</div>' +
+          '<div class="tx-info">' +
+            '<span class="tx-title">' + (tx.note || tx.category) + '</span>' +
+            '<span class="tx-meta">' + tx.category + ' • ' + formatShortDate(tx.date) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tx-right">' +
+          '<span class="tx-amount ' + cls + '">' + prefix + fmt(tx.amount) + '</span>' +
+          '<button type="button" class="del-btn" onclick="deleteTx(' + tx.id + ')">×</button>' +
+        '</div>' +
+      '</div>';
     }
 
     function render() {
@@ -1658,6 +2186,7 @@
       document.getElementById('quick-target-date-label').textContent =
         isViewingToday ? 'اليوم (' + formatShortDate(todayISO) + ')' : formatShortDate(selectedDateISO);
       document.getElementById('back-to-today-btn').style.display = isViewingToday ? 'none' : 'inline-flex';
+      document.getElementById('cal-today-btn').style.display = isViewingToday ? 'none' : 'inline-flex';
 
       const activeSpent = m.dailySpentMap[selectedDateISO] || 0;
       const activeSaved = m.dailySavedMap[selectedDateISO] || 0;
@@ -1680,7 +2209,7 @@
         todayCarrySub.innerHTML = 'من حد اليوم <b>' + fmt(activeLimit) + '</b>';
       }
 
-      // Animated Circular Ring Update
+      // Circular Ring Update
       const circumference = 251.33;
       const ratio = activeLimit > 0 ? Math.max(0, Math.min(1, activeRemainingToday / activeLimit)) : 0;
       const offset = circumference * (1 - ratio);
@@ -1691,7 +2220,7 @@
       document.getElementById('ring-pct-text').textContent = pctNum + '%';
 
       if (activeRemainingToday < -0.5) {
-        remTodayEl.style.color = '#f87171';
+        remTodayEl.style.color = '#fda4af';
         ringCircle.setAttribute('stroke', 'url(#ringGradBad)');
       } else if (ratio <= 0.25) {
         remTodayEl.style.color = '#fbbf24';
@@ -1704,12 +2233,12 @@
       // Monthly Remaining & Bar
       const remEl = document.getElementById('remaining-budget');
       remEl.textContent = fmt(m.remainingBudget);
-      remEl.style.color = m.remainingBudget < 0 ? '#f87171' : 'var(--text)';
+      remEl.style.color = m.remainingBudget < 0 ? '#fda4af' : 'var(--text)';
 
       const monthLeftRatio = m.effectiveBudget > 0 ? Math.min(100, Math.max(0, (m.remainingBudget / m.effectiveBudget) * 100)) : 0;
       const fill = document.getElementById('progress-fill');
       fill.style.width = monthLeftRatio + '%';
-      fill.style.background = m.remainingBudget < 0 ? '#ef4444' : 'linear-gradient(90deg, #3b82f6, #10b981)';
+      fill.style.background = m.remainingBudget < 0 ? '#f43f5e' : 'linear-gradient(90deg, #38bdf8, #10b981)';
 
       // Badges
       const badge = document.getElementById('status-badge');
@@ -1724,25 +2253,18 @@
         badge.textContent = 'وضعك ممتاز';
       }
 
-      // Savings Pill & Vault Card
+      // Savings Pill & Vault Tab
       const savedPill = document.getElementById('saved-pill-badge');
       const savedTotalDisp = document.getElementById('saved-total-display');
-      const savingsControls = document.getElementById('savings-controls');
-      const vaultSideNote = document.getElementById('vault-side-note');
-
       savedTotalDisp.textContent = fmt(m.savedStash);
       if (m.savedStash > 0.01) {
         savedPill.style.display = 'inline-flex';
-        savedPill.textContent = 'موفّر: ' + fmt(m.savedStash);
-        savingsControls.style.display = 'block';
-        vaultSideNote.textContent = 'اكتب المبلغ فوق ثم رجّعه أو اسحبه';
+        savedPill.textContent = 'الحصالة: ' + fmt(m.savedStash) + ' ‹';
       } else {
         savedPill.style.display = 'none';
-        savingsControls.style.display = 'none';
-        vaultSideNote.textContent = 'اضغط "وفر المبلغ" لحجز أي مبلغ';
       }
 
-      // 3 Stat Cards
+      // 3 Stat Tiles
       document.getElementById('stat-spent-label').textContent = isViewingToday ? 'صرفت اليوم' : 'صرف ' + formatShortDate(selectedDateISO);
       document.getElementById('today-spent').textContent = fmt(activeSpent);
 
@@ -1797,8 +2319,8 @@
         const activeChoice = pinnedChoice !== undefined ? pinnedChoice : previewChoice;
 
         card.className = 'card advisor danger';
-        ico.style.color = '#f87171';
-        ico.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+        ico.style.color = '#fda4af';
+        ico.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
         title.textContent = (inspectISO === todayISO)
           ? 'تجاوزت حدك اليوم بـ ' + fmt(insDeficit)
           : 'تجاوزت الحد يوم ' + formatShortDate(inspectISO) + ' بـ ' + fmt(insDeficit);
@@ -1842,11 +2364,11 @@
         card.className = 'card advisor good';
         panel.style.display = 'none';
         ico.style.color = '#34d399';
-        ico.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+        ico.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
         title.textContent = 'ممتاز، تحت الحد اليومي';
-        const saveNote = m.savedToday > 0 ? ' (منها <b>' + fmt(m.savedToday) + '</b> في حصالة التوفير)' : '';
+        const saveNote = m.savedToday > 0 ? ' (منها <b>' + fmt(m.savedToday) + '</b> في الحصالة)' : '';
         if (m.daysLeftAfterToday > 0) {
-          desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>' + saveNote + '. لو ما صرفتها أو وفرتها، بتترحل بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b>.';
+          desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>' + saveNote + '. لو ما صرفتها أو وفرتها، بتترحل لبكرة ويصير حدك <b>' + fmt(m.tomorrowLimit) + '</b>.';
         } else {
           desc.innerHTML = 'باقي لك اليوم <b>' + fmt(Math.abs(m.todayDiff)) + '</b>' + saveNote + ' (آخر يوم في الفترة).';
         }
@@ -1854,15 +2376,15 @@
         card.className = 'card advisor good';
         panel.style.display = 'none';
         ico.style.color = '#38bdf8';
-        ico.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+        ico.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
         title.textContent = 'خطتك اليومية جاهزة';
         if (m.daysLeftAfterToday > 0) {
           if (m.todayNetAdj > 0.5) {
-            desc.innerHTML = 'باقي لك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (منها <b>' + fmt(m.todayNetAdj) + '</b> إضافي/مرحّل لليوم). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
+            desc.innerHTML = 'باقي لك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (شامل <b>+' + fmt(m.todayNetAdj) + '</b> مرحّل). لو ما صرفت شي اليوم، حدك بكرة بيرتفع إلى <b>' + fmt(m.tomorrowLimit) + '</b>.';
           } else if (m.todayNetAdj < -0.5) {
-            desc.innerHTML = 'باقي لك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (مخصوم منه <b>' + fmt(Math.abs(m.todayNetAdj)) + '</b> تعويض أنت ثبتّه). باقي الأيام ثابتة على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
+            desc.innerHTML = 'باقي لك اليوم <b>' + fmt(m.todayTargetLimit) + '</b> (مخصوم منه <b>' + fmt(Math.abs(m.todayNetAdj)) + '</b> تعويض). باقي الأيام ثابتة على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
           } else {
-            desc.innerHTML = 'تقدر تصرف أو توفر اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>. لو ما صرفت شي اليوم، بتنضاف بالكامل لبكرة ويصير حدك بكرة <b>' + fmt(m.tomorrowLimit) + '</b> وباقي الأيام تبقى على <b>' + fmt(m.steadyFutureLimit) + '</b>.';
+            desc.innerHTML = 'تقدر تصرف أو توفر اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b>. لو ما صرفت شي، بتنضاف بالكامل لبكرة ويصير حدك <b>' + fmt(m.tomorrowLimit) + '</b>.';
           }
         } else {
           desc.innerHTML = 'تقدر تصرف أو توفر اليوم حتى <b>' + fmt(m.todayTargetLimit) + '</b> (آخر يوم في الفترة).';
@@ -1959,43 +2481,43 @@
     }
 
     function renderTransactions() {
+      // 1. Home Recent Preview (Last 3 of selectedDateISO)
+      const homePreview = document.getElementById('home-tx-preview');
+      const homeTitle = document.getElementById('home-recent-title');
+      const dayTxs = state.transactions.filter(function(t) { return t.date === selectedDateISO; });
+      homeTitle.textContent = selectedDateISO === todayISO ? 'آخر عمليات اليوم' : 'عمليات ' + formatShortDate(selectedDateISO);
+
+      if (dayTxs.length === 0) {
+        homePreview.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:13px;background:var(--surface);border-radius:16px;border:1px solid var(--border);">ما سجلت شي هنا لسه</div>';
+      } else {
+        homePreview.innerHTML = dayTxs.slice(0, 3).map(buildTxItemHTML).join('');
+      }
+
+      // 2. Full History Tab List
       const list = document.getElementById('tx-list');
       const title = document.getElementById('tx-list-title');
       const toggleBtn = document.getElementById('toggle-tx-btn');
-      const filtered = showAllTx ? state.transactions : state.transactions.filter(function(t) { return t.date === selectedDateISO; });
+      const filtered = showAllTx ? state.transactions : dayTxs;
 
       title.textContent = showAllTx ? 'كل العمليات (' + filtered.length + ')' : 'عمليات ' + formatShortDate(selectedDateISO);
       toggleBtn.textContent = showAllTx ? 'عمليات اليوم' : 'عرض الكل';
 
       if (filtered.length === 0) {
-        list.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:14px;background:var(--surface);border-radius:16px;border:1px solid var(--border);">لا توجد عمليات مسجلة هنا</div>';
-        return;
+        list.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;background:var(--surface);border-radius:16px;border:1px solid var(--border);">لا توجد عمليات مسجلة هنا</div>';
+      } else {
+        list.innerHTML = filtered.map(buildTxItemHTML).join('');
       }
 
-      list.innerHTML = filtered.map(function(tx) {
-        let cls = 'exp';
-        let prefix = '-';
-        if (tx.type === 'income') { cls = 'inc'; prefix = '+'; }
-        else if (tx.type === 'save') { cls = 'sav'; prefix = '+'; }
-        else if (tx.type === 'unsave') { cls = 'unsav'; prefix = '+'; }
-        else if (tx.type === 'withdraw_save') { cls = 'wsav'; prefix = '-'; }
-
-        const badge = getCategoryBadge(tx);
-
-        return '<div class="tx-item">' +
-          '<div class="tx-left">' +
-            '<div class="tx-cat-ico" style="background:' + badge.bg + '; color:' + badge.color + ';">' + badge.svg + '</div>' +
-            '<div class="tx-info">' +
-              '<span class="tx-title">' + (tx.note || tx.category) + '</span>' +
-              '<span class="tx-meta">' + tx.category + ' • ' + formatShortDate(tx.date) + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="tx-right">' +
-            '<span class="tx-amount ' + cls + '">' + prefix + fmt(tx.amount) + '</span>' +
-            '<button type="button" class="del-btn" onclick="deleteTx(' + tx.id + ')">×</button>' +
-          '</div>' +
-        '</div>';
-      }).join('');
+      // 3. Vault Tab History
+      const vaultList = document.getElementById('vault-tx-list');
+      const vaultTxs = state.transactions.filter(function(t) {
+        return t.type === 'save' || t.type === 'unsave' || t.type === 'withdraw_save';
+      });
+      if (vaultTxs.length === 0) {
+        vaultList.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:16px;background:var(--surface);border-radius:16px;border:1px solid var(--border);">لا توجد حركات في الحصالة بعد</div>';
+      } else {
+        vaultList.innerHTML = vaultTxs.map(buildTxItemHTML).join('');
+      }
     }
 
     function setSettingsMode(mode) {
