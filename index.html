@@ -1128,14 +1128,77 @@
       return memoryFallback || defaultState(3000, false, 'daily', 100);
     }
 
+    const IDB_NAME = 'masarif_idb_v8';
+    const IDB_STORE = 'app_state';
+
+    function openMasarifIDB() {
+      return new Promise(function(resolve, reject) {
+        if (!window.indexedDB) return reject('no-idb');
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function(e) {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = function(e) { resolve(e.target.result); };
+        req.onerror = function() { reject('idb-err'); };
+      });
+    }
+
+    function saveToIDB(dataObj) {
+      openMasarifIDB().then(function(db) {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(dataObj, 'current');
+      }).catch(function() {});
+    }
+
+    function loadFromIDB() {
+      return openMasarifIDB().then(function(db) {
+        return new Promise(function(resolve) {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get('current');
+          req.onsuccess = function() { resolve(req.result || null); };
+          req.onerror = function() { resolve(null); };
+        });
+      }).catch(function() { return null; });
+    }
+
     function saveState() {
+      state.updatedAt = Date.now();
       memoryFallback = state;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+      saveToIDB(JSON.parse(JSON.stringify(state)));
     }
 
     let state = loadState();
+    saveToIDB(JSON.parse(JSON.stringify(state)));
+
+    loadFromIDB().then(function(idbState) {
+      if (!idbState) return;
+      const normIdb = normalizeParsedState(idbState);
+      const idbTime = normIdb.updatedAt || 0;
+      const localTime = state.updatedAt || 0;
+      if (idbTime > localTime || (state.transactions.length === 0 && normIdb.transactions.length > 0)) {
+        state = normIdb;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        render();
+      }
+    });
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'hidden') {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        saveToIDB(JSON.parse(JSON.stringify(state)));
+      }
+    });
+
+    window.addEventListener('pagehide', function() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      saveToIDB(JSON.parse(JSON.stringify(state)));
+    });
     let selectedDateISO = todayISO;
     let previewChoice = 2;
     let showAllTx = false;
