@@ -1,24 +1,25 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#070a10" />
+  <meta name="theme-color" content="#080b12" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
-  <title>مصاريف v21</title>
+  <title>مصاريف v22</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070a10;
-      --surface: #0e131e;
-      --surface-2: #141b2a;
-      --surface-3: #1b2436;
+      --bg: #080b12;
+      --surface: #0f1420;
+      --surface-2: #151c2c;
+      --surface-3: #1c2538;
       --border: rgba(255, 255, 255, 0.065);
       --border-strong: rgba(255, 255, 255, 0.13);
       --text: #f8fafc;
@@ -79,38 +80,48 @@
       z-index: 999;
     }
 
-    /* Toast Notification */
+    /* Sleek Bottom Toast Pill (Never covers header!) */
     .toast {
       position: fixed;
-      top: calc(var(--safe-top) + 10px);
+      bottom: calc(var(--safe-bottom) + 128px);
       left: 50%;
-      transform: translateX(-50%) translateY(-180%);
-      background: #10b981;
+      transform: translateX(-50%) translateY(18px);
+      opacity: 0;
+      background: rgba(16, 185, 129, 0.96);
       color: #03261c;
-      font-weight: 800;
-      font-size: 13px;
+      font-weight: 700;
+      font-size: 0.78rem;
       padding: 8px 16px;
       border-radius: 999px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
       z-index: 950;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      max-width: 92vw;
+      gap: 8px;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
     }
 
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
 
     .toast-undo {
-      background: rgba(3, 38, 28, 0.2);
+      background: rgba(3, 38, 28, 0.22);
       border: none;
       color: #03261c;
       font-weight: 800;
-      font-size: 12px;
-      padding: 3px 10px;
+      font-size: 0.72rem;
+      padding: 2px 9px;
       border-radius: 999px;
       cursor: pointer;
+      pointer-events: auto;
+      flex-shrink: 0;
     }
 
     /* Top Header */
@@ -435,7 +446,7 @@
       display: none;
     }
 
-    /* 3 Interactive Stat Cards (v21) */
+    /* 3 Interactive Stat Cards */
     .stats-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -452,6 +463,10 @@
       text-align: center;
       color: var(--text);
       width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
     .stat-tile.clickable {
@@ -517,6 +532,15 @@
     }
 
     .stat-tile .val.purple { color: var(--purple); }
+
+    .stat-tile .sub-roll {
+      font-size: 0.63rem;
+      font-weight: 700;
+      color: var(--green-bright);
+      margin-top: 1px;
+      display: none;
+      font-variant-numeric: tabular-nums;
+    }
 
     /* Slim 2-Line Smart Runway Banner */
     .action-strip {
@@ -1239,7 +1263,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(7, 10, 16, 0.94);
+      background: rgba(8, 11, 18, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
@@ -1282,9 +1306,10 @@
 <body>
   <canvas id="fx-canvas"></canvas>
 
+  <!-- Sleek Compact Bottom Toast Pill -->
   <div id="toast" class="toast">
     <span id="toast-msg">تم</span>
-    <button id="toast-undo" class="toast-undo" style="display:none;" onclick="undoLastTx()">تراجع</button>
+    <button type="button" id="toast-undo" class="toast-undo" style="display:none;" onclick="undoLastTx()">تراجع</button>
   </div>
 
   <!-- ==================== FIRST-TIME ONBOARDING MODAL ==================== -->
@@ -1302,7 +1327,7 @@
 
       <div class="seg-2">
         <button type="button" id="ob-mode-total" class="seg-btn active" onclick="setObMode('total')">ميزانية إجمالية</button>
-        <button type="button" id="ob-mode-fixed" class="seg-btn" onclick="setObMode('fixed')">حد يومي ثابت</button>
+        <button type="button" id="ob-mode-daily" class="seg-btn" onclick="setObMode('daily')">حد يومي ثابت</button>
       </div>
 
       <label id="ob-amt-lbl" class="lbl">كم ميزانيتك لهذا الشهر؟</label>
@@ -1334,7 +1359,7 @@
           </svg>
         </div>
         <h1>مصاريف</h1>
-        <span class="ver-pill">v21</span>
+        <span class="ver-pill">v22</span>
       </div>
       <div class="top-right">
         <button type="button" id="roster-btn" class="hdr-icon-btn" onclick="openRoster()" title="قائمة الشخصيات (30)">🎭</button>
@@ -1383,7 +1408,7 @@
         </div>
       </div>
 
-      <!-- 3 Interactive Stat Cards (v21) -->
+      <!-- 3 Interactive Stat Cards -->
       <div class="stats-3">
         <button type="button" class="stat-tile clickable expense-tile" onclick="openSheet('expense', true)">
           <span class="stat-plus-badge red">+</span>
@@ -1394,6 +1419,7 @@
         <div class="stat-tile">
           <span class="lbl">حد بكرة 📅</span>
           <span id="stat-tomorrow" class="val">100</span>
+          <span id="stat-tomorrow-roll" class="sub-roll"></span>
         </div>
 
         <button type="button" class="stat-tile clickable piggy-tile" onclick="openSheet('save', true)">
@@ -1403,7 +1429,7 @@
         </button>
       </div>
 
-      <!-- Slim 2-Line Smart Runway Notice -->
+      <!-- Slim 2-Line Smart Runway Banner -->
       <div id="action-strip" class="action-strip">
         <div class="action-strip-row">
           <span id="action-strip-msg" class="action-strip-msg"></span>
@@ -1501,7 +1527,7 @@
         <label class="lbl">نظام الميزانية</label>
         <select id="cfg-mode" class="field" onchange="onCfgModeChange()">
           <option value="total">ميزانية إجمالية تتقسم على الأيام</option>
-          <option value="fixed">حد يومي ثابت</option>
+          <option value="daily">حد يومي ثابت</option>
         </select>
 
         <div id="cfg-total-wrap">
@@ -1858,29 +1884,33 @@
     }
 
     /* ==================== 3. DUAL STORAGE (LOCALSTORAGE + INDEXEDDB) ==================== */
-    const STORAGE_KEY = 'masarif_v21_state';
+    const STORAGE_KEY = 'masarif_v22_state';
     const LEGACY_KEYS = [
-      'masarif_v20_state', 'masarif_v19_state', 'masarif_v18_state',
+      'masarif_v21_state', 'masarif_v20_state', 'masarif_v19_state', 'masarif_v18_state',
       'masarif_v17_state', 'masarif_v16_state', 'masarif_v10_state',
       'masarif_v9_state', 'masarif_state_v10', 'masarif_smart_v8', 'masarif_data'
     ];
     const IDB_NAME = 'MasarifDB';
     const IDB_STORE = 'appState';
 
-    function defaultState(keepMode = 'total', keepTotal = 3000, keepDaily = null, keepSound = true, keepCurrency = '', keepOnboard = false) {
+    function defaultState(keepMode = 'total', keepBudget = 3000, keepFixedDaily = null, keepSound = true, keepCurrency = '', keepOnboard = false) {
       const today = getTodayDate();
       const startISO = toLocalISO(today);
       const endISO = toLocalISO(new Date(today.getFullYear(), today.getMonth() + 1, 0));
       const days = Math.max(1, getDatesBetween(startISO, endISO).length);
-      const daily = keepDaily || Math.max(1, Math.floor(keepTotal / days));
-      const total = keepMode === 'fixed' ? round1(daily * days) : round1(keepTotal);
+      const mode = (keepMode === 'daily' || keepMode === 'fixed') ? 'daily' : 'total';
+      const fixedDaily = keepFixedDaily || Math.max(1, Math.floor(keepBudget / days));
+      const budget = mode === 'daily' ? round1(fixedDaily * days) : round1(keepBudget);
       return {
-        version: '21',
+        version: '22',
         onboarded: keepOnboard,
         soundEnabled: keepSound !== false,
-        budgetMode: keepMode,
-        totalBudget: total,
-        dailyLimit: daily,
+        budgetMode: mode,
+        budget: budget,
+        fixedDailyLimit: fixedDaily,
+        activeDailyLimit: null,
+        rolloverAnchorDate: startISO,
+        rebalanceTimestamp: 0,
         startDate: startISO,
         endDate: endISO,
         currency: keepCurrency || '',
@@ -1906,9 +1936,12 @@
 
       const days = Math.max(1, getDatesBetween(startDate, endDate).length);
       const rawMode = obj.budgetMode || obj.mode;
-      const budgetMode = (rawMode === 'fixed' || rawMode === 'daily') ? 'fixed' : 'total';
-      const dailyLimit = round1(parseNum(obj.dailyLimit || obj.fixedDailyLimit || 100) || 100);
-      const totalBudget = round1(parseNum(obj.totalBudget || obj.budget) || (dailyLimit * days));
+      const budgetMode = (rawMode === 'fixed' || rawMode === 'daily') ? 'daily' : 'total';
+      const fixedDailyLimit = round1(parseNum(obj.fixedDailyLimit || obj.dailyLimit || 100) || 100);
+      const budget = round1(parseNum(obj.budget || obj.totalBudget) || (fixedDailyLimit * days));
+      const activeDailyLimit = obj.activeDailyLimit !== undefined && obj.activeDailyLimit !== null
+        ? round1(parseNum(obj.activeDailyLimit))
+        : (budgetMode === 'total' && obj.dailyLimit ? round1(parseNum(obj.dailyLimit)) : null);
 
       const rawTxs = Array.isArray(obj.transactions) ? obj.transactions : [];
       const transactions = rawTxs.map((tx, i) => {
@@ -1928,17 +1961,24 @@
           amount,
           category: String(tx.category || tx.cat || (t === 'income' ? 'دخل إضافي' : t === 'save' ? 'توفير' : 'عام')),
           note: String(tx.note || ''),
-          date: normalizeDateISO(tx.date, todayISO)
+          date: normalizeDateISO(tx.date, todayISO),
+          ts: Number(tx.ts || tx.id || 0)
         };
       }).filter(Boolean);
 
+      let rolloverAnchorDate = normalizeDateISO(obj.rolloverAnchorDate, startDate);
+      if (rolloverAnchorDate < startDate) rolloverAnchorDate = startDate;
+
       return {
-        version: '21',
+        version: '22',
         onboarded: Boolean(obj.onboarded || obj.onboardingDone || transactions.length > 0),
         soundEnabled: obj.soundEnabled !== false,
         budgetMode,
-        totalBudget,
-        dailyLimit,
+        budget,
+        fixedDailyLimit,
+        activeDailyLimit: activeDailyLimit > 0 ? activeDailyLimit : null,
+        rolloverAnchorDate,
+        rebalanceTimestamp: Number(obj.rebalanceTimestamp || 0),
         startDate,
         endDate,
         currency: String(obj.currency || ''),
@@ -2014,7 +2054,7 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         syncSoundUI();
         syncBudgetInputs();
-        render(false);
+        refreshSpeechAndRender(false);
       }
     });
 
@@ -2044,7 +2084,7 @@
         name: 'Heisenberg', cat: 'movies', emoji: '🎩', tone: 'good', body: { r: 245, g: 214, b: 182 },
         lines: [
           "I am not in danger. I am the danger.",
-          "Say my name. Monthly balance: {monthRem}.",
+          "Say my budget. Monthly balance: {monthRem}.",
           "We need to cook... at home. Skip the delivery.",
           "Yeah, science! {rem} left today, down to the decimal.",
           "Jesse, why did we spend {spent} today?"
@@ -2055,7 +2095,7 @@
         lines: [
           "I am the storm that is approaching.",
           "Where is your motivation? {rem} left today.",
-          "Foolishness, Dante. Impulse buying is weakness.",
+          "I need more power... and less spending.",
           "Now I'm a little motivated. Vault: {piggy}.",
           "Show me your motivation. {days} days remaining."
         ]
@@ -2109,16 +2149,16 @@
       arthur: {
         name: 'Arthur Morgan', cat: 'games', emoji: '🤠', tone: 'warn', body: { r: 240, g: 206, b: 174 },
         lines: [
+          "I have a plan! Just stick to {limit} today.",
           "You're alright, boah. {rem} left today.",
           "We need more money! Monthly balance: {monthRem}.",
-          "I gave you all I had... {spent} gone today.",
-          "LENNYYY! Where did the budget go?"
+          "I gave you all I had... {spent} gone today."
         ]
       },
       cj: {
         name: 'CJ', cat: 'games', emoji: '🕶️', tone: 'good', body: { r: 190, g: 145, b: 110 },
         lines: [
-          "Ah shit, here we go again.",
+          "Ah sh*t, here we go again.",
           "All we had to do was follow the damn budget!",
           "Respect + | Solid control today.",
           "Grove Street, home. Vault sitting at {piggy}."
@@ -2127,8 +2167,8 @@
       batman: {
         name: 'Batman', cat: 'movies', emoji: '🦇', tone: 'violet', body: { r: 30, g: 41, b: 59 },
         lines: [
-          "I'm Batman.",
           "I am vengeance... against overspending.",
+          "I'm Batman. Daily limit: {limit}.",
           "Even Bruce Wayne tracks his burn rate. {monthRem} left.",
           "Why do we fall? So we don't blow {limit} tomorrow."
         ]
@@ -2136,8 +2176,8 @@
       bully: {
         name: 'Bully Maguire', cat: 'memes', emoji: '🕷️', tone: 'violet', body: { r: 30, g: 30, b: 40 },
         lines: [
+          "I'm gonna put some dirt in your eye.",
           "I missed the part where that's my problem.",
-          "I'm gonna put some dirt in your receipt.",
           "Gonna cry? You spent {spent} today.",
           "You'll get your rent when you fix this damn budget!"
         ]
@@ -2175,7 +2215,7 @@
           "Yare yare daze...",
           "Good grief. You spent {spent} already?",
           "ORA ORA ORA! Destroying impulse purchases.",
-          "Yes, yes, yes, oh my God. Vault hit {piggy}."
+          "Vault hit {piggy}. Not bad."
         ]
       },
       saitama: {
@@ -2210,14 +2250,14 @@
         lines: [
           "Hmm. Wind's howling...",
           "Toss a coin to your vault ({piggy}).",
-          "Damn, you're broke... or close. {monthRem} left.",
+          "Damn, you're close to broke. {monthRem} left.",
           "How about a round of Gwent instead of shopping?"
         ]
       },
       saul: {
         name: 'Saul Goodman', cat: 'movies', emoji: '⚖️', tone: 'warn', body: { r: 248, g: 216, b: 184 },
         lines: [
-          "Better Call Saul.",
+          "Better Call Saul!",
           "Did you know you have rights? Not to blow {limit}, though.",
           "It's all good, man. {rem} left today.",
           "Legally speaking, {monthRem} covers {days} days if you behave."
@@ -2271,8 +2311,8 @@
       aizen: {
         name: 'Aizen', cat: 'anime', emoji: '👓', tone: 'violet', body: { r: 240, g: 220, b: 200 },
         lines: [
-          "All according to keikaku.",
           "Since when were you under the impression you could overspend?",
+          "All according to keikaku.",
           "Admiration is the furthest thing from understanding your budget.",
           "Vault at {piggy}. Everything is part of my plan."
         ]
@@ -2289,8 +2329,8 @@
       chief: {
         name: 'Master Chief', cat: 'games', emoji: '🪖', tone: 'good', body: { r: 77, g: 102, b: 68 },
         lines: [
+          "Finishing this fight. {days} days to go.",
           "I need a weapon... against impulse buying.",
-          "Finishing this month. {days} days to go.",
           "Cortana, calculate the safe daily limit: {safe}.",
           "Vault secured at {piggy}. Moving out."
         ]
@@ -2307,7 +2347,7 @@
       shrek: {
         name: 'Shrek', cat: 'memes', emoji: '🧅', tone: 'good', body: { r: 132, g: 204, b: 22 },
         lines: [
-          "What are you doing in my wallet?!",
+          "Get out of my swamp... and my wallet!",
           "Budgets are like onions. They have layers.",
           "That'll do, donkey. That'll do. ({rem} left)",
           "Ogres save money. Vault: {piggy}."
@@ -2326,7 +2366,7 @@
       ],
       clean: [
         "Zero spent today. Respect +",
-        "Clean sheet. Keep it up and tomorrow's limit hits {tomorrow}.",
+        "Clean sheet. Daily limit locked at {limit}.",
         "Stonks. Not a single cent left the wallet.",
         "0 spent. Pure discipline.",
         "Wallet breathing easy today. {rem} intact."
@@ -2334,7 +2374,7 @@
       chill: [
         "Spent {spent}, still {rem} left. Smooth sailing.",
         "Balanced burn rate. {monthRem} remaining.",
-        "Under control. Stop here and tomorrow is {tomorrow}.",
+        "Under control. Daily limit: {limit}.",
         "Clean pacing today. Keep cooking.",
         "Solid discipline. Still in the green."
       ],
@@ -2370,6 +2410,11 @@
         "Ahead of schedule. {monthRem} easily covers {days} days.",
         "Elite saving. Room to bump limit to {safe}.",
         "King-tier pacing. Suggested limit: {safe}."
+      ],
+      rebalanced: [
+        "Rebalanced! New daily limit is {limit}. {rem} left today.",
+        "Locked in at {limit}/day. Total month stays {monthRem}.",
+        "Clean recalibration. {limit} per day for the next {days} days."
       ],
       broke: [
         "Balance zero. Official cooked status.",
@@ -3338,20 +3383,24 @@
       requestAnimationFrame(animLoop);
     }
 
-    /* ==================== 7. ACCURATE ACCOUNTING ENGINE ==================== */
-    function calculateMetrics() {
-      const todayISO = getTodayISO();
+    /* ==================== 7. LAW OF CONSERVATION OF MONEY — v22 ACCOUNTING ENGINE ==================== */
+    function computeMetrics() {
+      const todayStr = getTodayISO();
       const allDays = getDatesBetween(state.startDate, state.endDate);
       const totalDays = Math.max(1, allDays.length);
 
-      const grossBudget = state.budgetMode === 'fixed'
-        ? round1(state.dailyLimit * totalDays)
-        : round1(state.totalBudget);
+      const baseBudget = (state.budgetMode === 'daily')
+        ? round1(state.fixedDailyLimit * totalDays)
+        : round1(state.budget);
 
-      const baseDaily = round1(state.dailyLimit);
+      const baseDaily = (state.budgetMode === 'daily')
+        ? round1(state.fixedDailyLimit)
+        : round1(state.activeDailyLimit || (baseBudget / totalDays));
 
-      let totalSpent = 0, totalIncome = 0, piggyBalance = 0, periodPiggyNet = 0, spentToday = 0;
-      const dailySpentMap = {}, dailyIncomeMap = {};
+      let totalExpenses = 0, totalIncome = 0, piggyBalance = 0;
+      let piggySavedInPeriod = 0, piggyReturnedInPeriod = 0, spentToday = 0;
+      const dailySpentMap = {}, dailyUnabsorbedIncomeMap = {};
+      const rebalTs = Number(state.rebalanceTimestamp || 0);
 
       state.transactions.forEach(tx => {
         if (tx.type === 'save') piggyBalance += tx.amount;
@@ -3359,67 +3408,79 @@
 
         if (tx.date >= state.startDate && tx.date <= state.endDate) {
           if (tx.type === 'expense') {
-            totalSpent += tx.amount;
+            totalExpenses += tx.amount;
             dailySpentMap[tx.date] = (dailySpentMap[tx.date] || 0) + tx.amount;
-            if (tx.date === todayISO) spentToday += tx.amount;
+            if (tx.date === todayStr) spentToday += tx.amount;
           } else if (tx.type === 'income') {
             totalIncome += tx.amount;
-            dailyIncomeMap[tx.date] = (dailyIncomeMap[tx.date] || 0) + tx.amount;
+            const txTs = Number(tx.ts || tx.id || 0);
+            if (txTs > rebalTs) {
+              dailyUnabsorbedIncomeMap[tx.date] = (dailyUnabsorbedIncomeMap[tx.date] || 0) + tx.amount;
+            }
           } else if (tx.type === 'save') {
-            periodPiggyNet += tx.amount;
+            piggySavedInPeriod += tx.amount;
           } else if (tx.type === 'unsave') {
-            periodPiggyNet -= tx.amount;
+            piggyReturnedInPeriod += tx.amount;
           }
+          // withdraw_save reduces ONLY piggyBalance — never double-deducts from remainingMonth!
         }
       });
 
       piggyBalance = Math.max(0, round1(piggyBalance));
-      const netTotalBudget = round1(grossBudget + totalIncome - periodPiggyNet);
-      const remainingMonth = round1(netTotalBudget - totalSpent);
+      const piggyNetDeducted = round1(piggySavedInPeriod - piggyReturnedInPeriod);
+      const netTotalBudget = round1(baseBudget + totalIncome - piggyNetDeducted);
+      const remainingMonth = round1(netTotalBudget - totalExpenses);
 
-      const futureAndToday = allDays.filter(d => d >= todayISO);
-      const daysLeftInclToday = Math.max(1, futureAndToday.length);
-      const futureDaysOnly = allDays.filter(d => d > todayISO);
+      const futureAndToday = allDays.filter(d => d >= todayStr);
+      const daysLeftIncl = Math.max(1, futureAndToday.length);
+      const futureDaysOnly = allDays.filter(d => d > todayStr);
+
+      const anchor = (state.rolloverAnchorDate && state.rolloverAnchorDate >= state.startDate)
+        ? state.rolloverAnchorDate
+        : state.startDate;
 
       const adj = new Array(totalDays).fill(0);
       const dayLimits = {};
 
       for (let i = 0; i < totalDays; i++) {
         const iso = allDays[i];
-        const inc = dailyIncomeMap[iso] || 0;
-        let limit = Math.max(0, baseDaily + adj[i] + inc);
-        dayLimits[iso] = round1(limit);
+        const inc = iso >= anchor ? (dailyUnabsorbedIncomeMap[iso] || 0) : 0;
+        const limit = Math.max(0, round1(baseDaily + adj[i] + inc));
+        dayLimits[iso] = limit;
 
-        if (iso < todayISO) {
+        // Rollover ONLY accumulates from rolloverAnchorDate onwards!
+        if (iso >= anchor && iso < todayStr) {
           const spent = dailySpentMap[iso] || 0;
-          const diff = limit - spent;
+          const diff = round1(limit - spent);
           if (diff > 0.05 && i + 1 < totalDays) {
-            adj[i + 1] += diff;
+            adj[i + 1] = round1(adj[i + 1] + diff);
           }
         }
       }
 
-      const todayTargetLimit = dayLimits[todayISO] !== undefined ? dayLimits[todayISO] : baseDaily;
-      const rawTodayLeft = round1(todayTargetLimit - spentToday);
-      const todayLeft = Math.min(rawTodayLeft, remainingMonth);
-      const todayDiff = round1(spentToday - todayTargetLimit);
+      const todayLimit = dayLimits[todayStr] !== undefined ? round1(dayLimits[todayStr]) : baseDaily;
+      const todayLeft = round1(Math.min(todayLimit - spentToday, remainingMonth));
+      const todayDiff = round1(spentToday - todayLimit);
 
-      const tomorrowISO = futureDaysOnly[0] || null;
-      const tomorrowRollover = Math.max(0, todayLeft);
-      const tomorrowLimit = tomorrowISO ? round1(baseDaily + tomorrowRollover) : 0;
+      const tomorrowBase = futureDaysOnly.length > 0 ? baseDaily : 0;
+      const tomorrowRollover = (futureDaysOnly.length > 0 && todayLeft > 0.5) ? round1(todayLeft) : 0;
 
-      const safeDaily = Math.max(0, Math.floor((remainingMonth + spentToday) / daysLeftInclToday));
-      const runwayDays = baseDaily > 0 ? round1(Math.max(0, remainingMonth) / baseDaily) : daysLeftInclToday;
-      const isBroke = remainingMonth <= 0;
-      const isRunwayShort = !isBroke && safeDaily < baseDaily - 1 && runwayDays < daysLeftInclToday - 0.15;
-      const isSurplus = !isBroke && safeDaily > baseDaily + 2;
+      const startOfTodayPool = round1(remainingMonth + spentToday);
+      const safeDaily = Math.max(0, Math.floor(startOfTodayPool / daysLeftIncl));
+      const delta = safeDaily - baseDaily;
+      const isExhausted = remainingMonth <= 0;
+      const hasSurplus = (!isExhausted) && (safeDaily > Math.ceil(baseDaily)) && (delta >= 20);
+      const isShort = (!isExhausted) && (safeDaily < Math.floor(baseDaily)) && (delta < -10);
+      const runwayDays = baseDaily > 0 ? round1(Math.max(0, remainingMonth) / baseDaily) : daysLeftIncl;
 
       return {
-        todayISO, allDays, grossBudget, periodPiggyNet: Math.max(0, round1(periodPiggyNet)),
-        netTotalBudget, remainingMonth, piggyBalance, baseDaily, spentToday,
-        todayTargetLimit, todayLeft, todayDiff, tomorrowLimit,
-        daysLeftInclToday, daysLeftAfterToday: futureDaysOnly.length,
-        safeDaily, runwayDays, isBroke, isRunwayShort, isSurplus,
+        todayStr, allDays, totalDays, baseBudget, baseDaily,
+        piggyNetDeducted: Math.max(0, piggyNetDeducted),
+        netTotalBudget, remainingMonth, piggyBalance, spentToday,
+        todayLimit, todayLeft, todayDiff,
+        tomorrowBase, tomorrowRollover,
+        daysLeftIncl, daysLeftAfterToday: futureDaysOnly.length,
+        safeDaily, runwayDays, isExhausted, hasSurplus, isShort,
         dailySpentMap, dayLimits
       };
     }
@@ -3431,16 +3492,16 @@
       const today = getTodayDate();
       const endDef = state.endDate || toLocalISO(new Date(today.getFullYear(), today.getMonth() + 1, 0));
       document.getElementById('ob-end-date').value = endDef;
-      document.getElementById('ob-amount').value = state.budgetMode === 'fixed' ? state.dailyLimit : state.totalBudget;
+      document.getElementById('ob-amount').value = state.budgetMode === 'daily' ? state.fixedDailyLimit : state.budget;
       setObMode(state.budgetMode || 'total');
       document.getElementById('onboard-overlay').classList.add('open');
     }
 
     function setObMode(mode) {
-      obMode = mode;
-      document.getElementById('ob-mode-total').classList.toggle('active', mode === 'total');
-      document.getElementById('ob-mode-fixed').classList.toggle('active', mode === 'fixed');
-      document.getElementById('ob-amt-lbl').textContent = mode === 'total' ? 'كم ميزانيتك لهذا الشهر؟' : 'كم حدك اليومي الثابت؟';
+      obMode = mode === 'daily' ? 'daily' : 'total';
+      document.getElementById('ob-mode-total').classList.toggle('active', obMode === 'total');
+      document.getElementById('ob-mode-daily').classList.toggle('active', obMode === 'daily');
+      document.getElementById('ob-amt-lbl').textContent = obMode === 'total' ? 'كم ميزانيتك لهذا الشهر؟' : 'كم حدك اليومي الثابت؟';
       updateObPreview();
     }
 
@@ -3452,29 +3513,33 @@
 
     function updateObPreview() {
       const amt = Math.max(0, parseNum(document.getElementById('ob-amount').value));
-      const todayISO = getTodayISO();
-      const endISO = document.getElementById('ob-end-date').value || todayISO;
-      const days = Math.max(1, getDatesBetween(todayISO, endISO >= todayISO ? endISO : todayISO).length);
+      const todayStr = getTodayISO();
+      const endISO = document.getElementById('ob-end-date').value || todayStr;
+      const days = Math.max(1, getDatesBetween(todayStr, endISO >= todayStr ? endISO : todayStr).length);
       const daily = obMode === 'total' ? Math.floor(amt / days) : amt;
       document.getElementById('ob-preview').textContent = `حدك اليومي بيصير ${fmt(daily)} لمدة ${days} يوم`;
     }
 
     function finishOnboarding() {
       const amt = Math.max(1, round1(parseNum(document.getElementById('ob-amount').value) || 3000));
-      const todayISO = getTodayISO();
+      const todayStr = getTodayISO();
       const endISO = document.getElementById('ob-end-date').value || state.endDate;
-      const validEnd = endISO >= todayISO ? endISO : todayISO;
-      const days = Math.max(1, getDatesBetween(todayISO, validEnd).length);
+      const validEnd = endISO >= todayStr ? endISO : todayStr;
+      const days = Math.max(1, getDatesBetween(todayStr, validEnd).length);
 
       state.budgetMode = obMode;
-      state.startDate = todayISO;
+      state.startDate = todayStr;
       state.endDate = validEnd;
+      state.rolloverAnchorDate = todayStr;
+      state.rebalanceTimestamp = Date.now();
       if (obMode === 'total') {
-        state.totalBudget = amt;
-        state.dailyLimit = Math.max(1, Math.floor(amt / days));
+        state.budget = amt;
+        state.fixedDailyLimit = Math.max(1, Math.floor(amt / days));
+        state.activeDailyLimit = null;
       } else {
-        state.dailyLimit = amt;
-        state.totalBudget = round1(amt * days);
+        state.fixedDailyLimit = amt;
+        state.budget = round1(amt * days);
+        state.activeDailyLimit = null;
       }
       state.onboarded = true;
       persistState();
@@ -3483,7 +3548,7 @@
       SoundEngine.playOnboardStart();
       haptic(20);
       overrideMood = 'welcome'; overrideTone = 'good';
-      overrideText = nextPhrase('welcome', getVars(calculateMetrics()));
+      overrideText = nextPhrase('welcome', getVars(computeMetrics()));
       triggerMascotTalk(overrideText);
       render(true);
     }
@@ -3500,10 +3565,10 @@
       return {
         rem: fmt(Math.max(0, m.todayLeft)),
         spent: fmt(m.spentToday),
-        limit: fmt(m.todayTargetLimit),
-        tomorrow: fmt(m.tomorrowLimit),
+        limit: fmt(m.todayLimit),
+        tomorrow: fmt(m.tomorrowBase),
         monthRem: fmt(m.remainingMonth),
-        days: m.daysLeftInclToday,
+        days: m.daysLeftIncl,
         safe: fmt(m.safeDaily),
         piggy: fmt(m.piggyBalance),
         ...extra
@@ -3548,7 +3613,7 @@
       if (manual || fromSpam) haptic(18);
       burstEmojis([cfg.emoji, '💨', '✨']);
 
-      const m = calculateMetrics();
+      const m = computeMetrics();
       overrideMood = 'chill';
       overrideTone = cfg.tone;
       overrideText = fromSpam
@@ -3576,7 +3641,7 @@
       if (manual) SoundEngine.playTap();
       overrideMood = null; overrideTone = null; overrideText = null;
       updateCameoUI();
-      renderCompanion(calculateMetrics(), true);
+      refreshSpeechAndRender(true);
     }
 
     function renderRosterGrid() {
@@ -3615,7 +3680,7 @@
       pokeCount++;
       clearTimeout(pokeResetTimer);
       clearTimeout(overrideTimer);
-      const m = calculateMetrics();
+      const m = computeMetrics();
       const vars = getVars(m);
 
       if (pokeCount >= 5) {
@@ -3656,35 +3721,42 @@
       overrideTimer = setTimeout(() => {
         if (!mascot.cameo) {
           overrideMood = null; overrideTone = null; overrideText = null;
-          renderCompanion(calculateMetrics(), false);
+          renderCompanion(computeMetrics(), false);
         }
       }, 3800);
     }
 
     function cycleSpeech() {
       SoundEngine.playTap();
-      const m = calculateMetrics();
-      if (mascot.cameo && CAMEOS[mascot.cameo]) {
-        overrideText = nextCameoPhrase(mascot.cameo, getVars(m));
-      } else {
-        const base = getBaseMood(m);
-        overrideMood = null; overrideTone = base.tone;
-        overrideText = nextPhrase(base.cat, getVars(m));
-      }
-      triggerMascotTalk(overrideText);
-      renderCompanion(m, true);
+      refreshSpeechAndRender(true);
     }
 
     function getBaseMood(m) {
-      if (m.isBroke) return { mood: 'broke', cat: 'broke', tone: 'danger', outfit: 'beggar' };
+      if (m.isExhausted) return { mood: 'broke', cat: 'broke', tone: 'danger', outfit: 'beggar' };
       if (m.todayDiff > 0.5) return { mood: 'over', cat: 'over', tone: 'danger', outfit: 'beggar' };
-      if (m.isRunwayShort) return { mood: 'beggar', cat: 'runwayShort', tone: 'warn', outfit: 'beggar' };
-      const ratio = m.todayTargetLimit > 0 ? (m.spentToday / m.todayTargetLimit) : 0;
+      if (m.isShort) return { mood: 'beggar', cat: 'runwayShort', tone: 'warn', outfit: 'beggar' };
+      const ratio = m.todayLimit > 0 ? (m.spentToday / m.todayLimit) : 0;
       if (ratio >= 0.8) return { mood: 'low', cat: 'low', tone: 'warn', outfit: 'none' };
-      if (sessionOutfit === 'king' || m.isSurplus) return { mood: 'king', cat: m.isSurplus ? 'surplus' : 'king', tone: 'good', outfit: 'king' };
+      if (sessionOutfit === 'king' || m.hasSurplus) return { mood: 'king', cat: m.hasSurplus ? 'surplus' : 'king', tone: 'good', outfit: 'king' };
       if (m.spentToday === 0) return { mood: 'clean', cat: 'clean', tone: 'good', outfit: 'none' };
       if (ratio >= 0.5) return { mood: 'mid', cat: 'mid', tone: 'good', outfit: 'none' };
       return { mood: 'chill', cat: 'chill', tone: 'good', outfit: 'none' };
+    }
+
+    // Always regenerates fresh dynamic speech text so no stale number is ever stuck!
+    function refreshSpeechAndRender(pop = true, explicitPool = null) {
+      const m = computeMetrics();
+      const vars = getVars(m);
+      if (mascot.cameo && CAMEOS[mascot.cameo]) {
+        overrideText = nextCameoPhrase(mascot.cameo, vars);
+      } else {
+        const base = getBaseMood(m);
+        overrideMood = null;
+        overrideTone = base.tone;
+        overrideText = nextPhrase(explicitPool || base.cat, vars);
+      }
+      triggerMascotTalk(overrideText);
+      render(pop);
     }
 
     function renderCompanion(m, pop = false) {
@@ -3712,7 +3784,7 @@
       else { lastAddedTxId = null; uBtn.style.display = 'none'; }
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
     }
 
     function undoLastTx() {
@@ -3722,10 +3794,10 @@
       lastAddedTxId = null;
       persistState();
       document.getElementById('toast').classList.remove('show');
-      render(true);
+      refreshSpeechAndRender(true);
     }
 
-    /* ==================== 10. TRANSACTIONS & SMART KEYBOARD SHEET (v21) ==================== */
+    /* ==================== 10. TRANSACTIONS & SMART KEYBOARD SHEET ==================== */
     let sheetMode = 'expense', sheetCat = 'عام';
 
     ['in-amount', 'in-note'].forEach(id => {
@@ -3747,11 +3819,9 @@
       setSheetMode(mode);
 
       if (autoFocusAmount) {
-        // Direct tap from "صرفت اليوم" or "الحصالة" stat cards: unlock & focus amount immediately
         amtEl.removeAttribute('readonly');
         noteEl.removeAttribute('readonly');
       } else {
-        // Tap from floating "+ عملية جديدة": prevent auto-keyboard popup
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         amtEl.setAttribute('readonly', 'readonly');
         noteEl.setAttribute('readonly', 'readonly');
@@ -3810,7 +3880,7 @@
     function quickDeduct(amt) {
       haptic(15);
       const id = Date.now();
-      state.transactions.unshift({ id, type: 'expense', amount: amt, category: 'خصم سريع', note: '', date: getTodayISO() });
+      state.transactions.unshift({ id, ts: id, type: 'expense', amount: amt, category: 'خصم سريع', note: '', date: getTodayISO() });
       persistState();
       SoundEngine.playDeduct();
       spawnArcadeDeductFX(amt);
@@ -3819,7 +3889,7 @@
     }
 
     function handleExpenseReaction(amt) {
-      const m = calculateMetrics();
+      const m = computeMetrics();
       if (mascot.cameo) {
         overrideText = nextCameoPhrase(mascot.cameo, getVars(m));
         mascot.shiver = 0.7;
@@ -3829,7 +3899,7 @@
         return;
       }
 
-      const isHeavy = amt >= m.baseDaily * 0.45 || m.todayDiff > 0.5 || m.isBroke || m.isRunwayShort;
+      const isHeavy = amt >= m.baseDaily * 0.45 || m.todayDiff > 0.5 || m.isExhausted || m.isShort;
       if (isHeavy) {
         sessionOutfit = null;
         overrideMood = 'beggar'; overrideTone = 'danger';
@@ -3856,7 +3926,7 @@
       const date = document.getElementById('in-date').value || getTodayISO();
       const id = Date.now();
       const cat = sheetMode === 'expense' ? sheetCat : (sheetMode === 'income' ? 'دخل إضافي' : 'توفير');
-      state.transactions.unshift({ id, type: sheetMode, amount: amt, category: cat, note, date });
+      state.transactions.unshift({ id, ts: id, type: sheetMode, amount: amt, category: cat, note, date });
       closeAllSheets();
       persistState();
 
@@ -3869,7 +3939,7 @@
         if (mascot.cameo) exitCameo(false);
         SoundEngine.playIncome();
         sessionOutfit = 'king';
-        const m = calculateMetrics();
+        const m = computeMetrics();
         overrideMood = 'king'; overrideTone = 'good';
         overrideText = nextPhrase('afterIncome', getVars(m));
         mascot.crownY = -32; mascot.crownVy = 0;
@@ -3881,7 +3951,7 @@
       } else {
         if (mascot.cameo) exitCameo(false);
         SoundEngine.playSave();
-        const m = calculateMetrics();
+        const m = computeMetrics();
         overrideMood = 'celebrate'; overrideTone = 'violet';
         overrideText = nextPhrase('afterSave', getVars(m));
         burstEmojis(['🔒', '🐷', '✨']);
@@ -3896,18 +3966,18 @@
       const inp = document.getElementById('piggy-amt-input');
       const amt = round1(parseNum(inp.value));
       if (amt <= 0) { showToast('أدخل مبلغ صحيح'); return; }
-      const m = calculateMetrics();
+      const m = computeMetrics();
       if ((type === 'unsave' || type === 'withdraw_save') && amt > m.piggyBalance + 0.05) {
         showToast('رصيد الحصالة ما يكفي'); return;
       }
       const id = Date.now();
       const cat = type === 'save' ? 'توفير' : (type === 'unsave' ? 'استعادة من الحصالة' : 'صرف من الحصالة');
-      state.transactions.unshift({ id, type, amount: amt, category: cat, note: '', date: getTodayISO() });
+      state.transactions.unshift({ id, ts: id, type, amount: amt, category: cat, note: '', date: getTodayISO() });
       inp.value = '';
       persistState();
       if (type === 'save') SoundEngine.playSave(); else SoundEngine.playTap();
       showToast(type === 'save' ? `تم إيداع ${fmt(amt)} بالحصالة 🔒` : type === 'unsave' ? `تم استعادة ${fmt(amt)} للميزانية ↩` : `تم صرف ${fmt(amt)} من الحصالة`, id);
-      render(true);
+      refreshSpeechAndRender(true, type === 'save' ? 'afterSave' : null);
     }
 
     function deleteTx(id) {
@@ -3915,19 +3985,39 @@
       state.transactions = state.transactions.filter(t => t.id !== id);
       persistState();
       showToast('تم حذف العملية');
-      render(true);
+      refreshSpeechAndRender(true);
     }
 
-    /* ==================== 11. SMART RADAR ACTION (ADJUSTS DAILY LIMIT ONLY!) ==================== */
-    function handleStripAction() {
+    /* ==================== 11. SMART BANNER REBALANCE (CONSERVATION OF MONEY FIX!) ==================== */
+    function applySuggestedLimit(newLimit) {
+      const m = computeMetrics();
+      const targetLimit = Math.max(1, round1(newLimit));
+
+      // 1. LOCK the real total budget BEFORE modifying any daily limit!
+      // NEVER multiply newLimit * totalDays!
+      if (state.budgetMode === 'daily') {
+        state.budget = round1(state.fixedDailyLimit * m.totalDays);
+        state.budgetMode = 'total';
+      }
+
+      // 2. Snap activeDailyLimit & anchor rollover cleanly to today
+      state.activeDailyLimit = targetLimit;
+      state.fixedDailyLimit = targetLimit;
+      state.rolloverAnchorDate = m.todayStr;
+      state.rebalanceTimestamp = Date.now();
+
+      persistState();
+      syncBudgetInputs();
       SoundEngine.playTap();
-      const m = calculateMetrics();
+      haptic(15);
+      showToast(`تم ضبط الحد اليومي على ${fmt(targetLimit)} ✅`);
+      refreshSpeechAndRender(true, 'rebalanced');
+    }
+
+    function handleStripAction() {
+      const m = computeMetrics();
       if (stripActionType === 'safe' || stripActionType === 'boost') {
-        state.dailyLimit = Math.max(1, m.safeDaily);
-        persistState();
-        syncBudgetInputs();
-        showToast(`تم ضبط الحد اليومي على ${fmt(state.dailyLimit)} ✅`);
-        render(true);
+        applySuggestedLimit(m.safeDaily);
       }
     }
 
@@ -3966,7 +4056,7 @@
     }
 
     function render(popBubble = false) {
-      const m = calculateMetrics();
+      const m = computeMetrics();
       const curr = state.currency ? ` ${state.currency}` : '';
 
       const heroNum = document.getElementById('today-left-num');
@@ -3975,26 +4065,33 @@
       document.getElementById('hero-curr').textContent = state.currency || '';
       const heroEm = document.getElementById('hero-emoji');
       if (m.todayLeft < -0.5) { heroNum.classList.add('danger'); heroEm.textContent = '🥣'; }
-      else if (m.todayTargetLimit > 0 && (m.todayLeft / m.todayTargetLimit) <= 0.25) { heroNum.classList.add('warn'); heroEm.textContent = '😅'; }
-      else if (m.isSurplus || sessionOutfit === 'king') { heroEm.textContent = '👑'; }
+      else if (m.todayLimit > 0 && (m.todayLeft / m.todayLimit) <= 0.25) { heroNum.classList.add('warn'); heroEm.textContent = '😅'; }
+      else if (m.hasSurplus || sessionOutfit === 'king') { heroEm.textContent = '👑'; }
       else { heroEm.textContent = '💵'; }
-      document.getElementById('today-sub-txt').innerHTML = `من حد اليوم <strong>${fmt(m.todayTargetLimit)}${curr}</strong>`;
+      document.getElementById('today-sub-txt').innerHTML = `من حد اليوم <strong>${fmt(m.todayLimit)}${curr}</strong>`;
 
-      document.getElementById('month-rem-lbl').textContent = `المتبقي للشهر (${m.daysLeftInclToday} يوم)`;
+      document.getElementById('month-rem-lbl').textContent = `المتبقي للشهر (${m.daysLeftIncl} يوم)`;
       document.getElementById('month-rem-val').textContent = `${fmt(m.remainingMonth)}${curr}`;
       const barPct = m.netTotalBudget > 0 ? Math.max(0, Math.min(100, (m.remainingMonth / m.netTotalBudget) * 100)) : 0;
       const barFill = document.getElementById('month-bar-fill');
       barFill.style.width = `${barPct}%`;
-      barFill.style.background = m.remainingMonth <= 0 ? 'var(--red)' : (m.isRunwayShort ? 'var(--amber)' : 'linear-gradient(90deg, #38bdf8, #10b981)');
+      barFill.style.background = m.remainingMonth <= 0 ? 'var(--red)' : (m.isShort ? 'var(--amber)' : 'linear-gradient(90deg, #38bdf8, #10b981)');
 
       const pNote = document.getElementById('piggy-deduct-note');
-      if (m.periodPiggyNet > 0.05) {
+      if (m.piggyNetDeducted > 0.05) {
         pNote.style.display = 'block';
-        pNote.textContent = `بعد خصم ${fmt(m.periodPiggyNet)}${curr} للحصالة 🔒`;
+        pNote.textContent = `بعد خصم ${fmt(m.piggyNetDeducted)}${curr} للحصالة 🔒`;
       } else { pNote.style.display = 'none'; }
 
       document.getElementById('stat-spent').textContent = `${fmt(m.spentToday)}${curr}`;
-      document.getElementById('stat-tomorrow').textContent = m.daysLeftAfterToday > 0 ? `${fmt(m.tomorrowLimit)}${curr}` : '-';
+      document.getElementById('stat-tomorrow').textContent = m.daysLeftAfterToday > 0 ? `${fmt(m.tomorrowBase)}${curr}` : '-';
+      const rollEl = document.getElementById('stat-tomorrow-roll');
+      if (m.tomorrowRollover > 0.5) {
+        rollEl.style.display = 'block';
+        rollEl.textContent = `+${fmt(m.tomorrowRollover)} مرحّل`;
+      } else {
+        rollEl.style.display = 'none';
+      }
       document.getElementById('stat-piggy').textContent = `${fmt(m.piggyBalance)}${curr}`;
       document.getElementById('piggy-big-val').textContent = `${fmt(m.piggyBalance)}${curr}`;
 
@@ -4004,12 +4101,12 @@
       strip.className = 'action-strip';
       stripActionType = null;
 
-      if (m.isRunwayShort) {
+      if (m.isShort) {
         strip.classList.add('show', 'warn');
         sMsg.textContent = `رصيدك يكفي ${fmt(m.runwayDays)} يوم — الحد الآمن ${fmt(m.safeDaily)}`;
-        sBtn.textContent = `اضبط على ${fmt(m.safeDaily)}`;
+        sBtn.textContent = `عدّل لـ ${fmt(m.safeDaily)}`;
         stripActionType = 'safe';
-      } else if (m.isSurplus) {
+      } else if (m.hasSurplus) {
         strip.classList.add('show', 'good');
         sMsg.textContent = `عندك فائض! تقدر ترفع حدك لـ ${fmt(m.safeDaily)}`;
         sBtn.textContent = `ارفع لـ ${fmt(m.safeDaily)}`;
@@ -4045,8 +4142,8 @@
       renderCalendar(m);
       renderCategoryBreakdown();
 
-      document.getElementById('sum-gross').textContent = `${fmt(m.grossBudget)}${curr}`;
-      document.getElementById('sum-piggy').textContent = `${fmt(m.periodPiggyNet)}${curr}`;
+      document.getElementById('sum-gross').textContent = `${fmt(m.baseBudget)}${curr}`;
+      document.getElementById('sum-piggy').textContent = `${fmt(m.piggyNetDeducted)}${curr}`;
       document.getElementById('sum-net').textContent = `${fmt(m.netTotalBudget)}${curr}`;
     }
 
@@ -4101,11 +4198,11 @@
         const sp = m.dailySpentMap[iso] || 0;
         const lim = m.dayLimits[iso];
         let cls = 'cal-day';
-        if (iso === m.todayISO) cls += ' today';
+        if (iso === m.todayStr) cls += ' today';
         if (iso === historyFilterDay) cls += ' selected';
         if (iso < state.startDate) cls += ' pre';
         else if (sp > 0 && lim !== undefined) cls += (sp > lim + 0.5 ? ' over' : ' good');
-        const subVal = sp > 0 ? `-${fmt(sp)}` : (lim !== undefined && iso >= m.todayISO ? fmt(lim) : '-');
+        const subVal = sp > 0 ? `-${fmt(sp)}` : (lim !== undefined && iso >= m.todayStr ? fmt(lim) : '-');
         html += `<div class="${cls}" onclick="selectCalDay('${iso}')"><span class="cal-d">${d}</span><span class="cal-v">${subVal}</span></div>`;
       }
       document.getElementById('cal-grid').innerHTML = html;
@@ -4116,9 +4213,10 @@
 
     /* ==================== 13. SETTINGS, BACKUP, CACHE & SAMSUNG ROUTINES ==================== */
     function syncBudgetInputs() {
+      const m = computeMetrics();
       document.getElementById('cfg-mode').value = state.budgetMode;
-      document.getElementById('cfg-total').value = state.totalBudget;
-      document.getElementById('cfg-daily').value = state.dailyLimit;
+      document.getElementById('cfg-total').value = state.budget;
+      document.getElementById('cfg-daily').value = m.baseDaily;
       document.getElementById('cfg-start').value = state.startDate;
       document.getElementById('cfg-end').value = state.endDate;
       document.getElementById('cfg-curr').value = state.currency || '';
@@ -4133,7 +4231,8 @@
 
     function saveBudgetSettings() {
       SoundEngine.playTap();
-      const mode = document.getElementById('cfg-mode').value;
+      const todayStr = getTodayISO();
+      const mode = document.getElementById('cfg-mode').value === 'daily' ? 'daily' : 'total';
       const start = document.getElementById('cfg-start').value || state.startDate;
       const end = document.getElementById('cfg-end').value || state.endDate;
       state.startDate = start;
@@ -4144,15 +4243,27 @@
 
       const dInput = round1(parseNum(document.getElementById('cfg-daily').value));
       const tInput = round1(parseNum(document.getElementById('cfg-total').value));
-      if (mode === 'fixed') {
-        if (dInput > 0) { state.dailyLimit = dInput; state.totalBudget = round1(dInput * days); }
+
+      if (mode === 'daily') {
+        if (dInput > 0) {
+          state.fixedDailyLimit = dInput;
+          state.budget = round1(dInput * days);
+        }
+        state.activeDailyLimit = null;
       } else {
-        if (tInput > 0) state.totalBudget = tInput;
-        state.dailyLimit = dInput > 0 ? dInput : Math.max(1, Math.floor(state.totalBudget / days));
+        if (tInput > 0) state.budget = tInput;
+        state.activeDailyLimit = null;
+        state.fixedDailyLimit = Math.max(1, Math.floor(state.budget / days));
       }
-      persistState(); syncBudgetInputs();
+
+      // Cleanly reset anchor & rebalance timestamp so users can recover from any old inflated state!
+      state.rolloverAnchorDate = todayStr >= state.startDate ? todayStr : state.startDate;
+      state.rebalanceTimestamp = Date.now();
+
+      persistState();
+      syncBudgetInputs();
       showToast('تم حفظ إعدادات الميزانية ✅');
-      render(true);
+      refreshSpeechAndRender(true);
     }
 
     function exportBackup() {
@@ -4160,7 +4271,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `masarif-v21-${getTodayISO()}.json`;
+      a.download = `masarif-v22-${getTodayISO()}.json`;
       a.click();
       showToast('تم تصدير النسخة 📤');
     }
@@ -4176,7 +4287,7 @@
           state = norm;
           persistState(); syncSoundUI(); syncBudgetInputs();
           showToast(`تم استيراد ${state.transactions.length} عملية بنجاح 📥`);
-          render(true);
+          refreshSpeechAndRender(true);
         } catch (err) { showToast('تعذر قراءة ملف النسخة'); }
       };
       r.readAsText(f);
@@ -4188,10 +4299,10 @@
 
     function confirmResetAll() {
       SoundEngine.playTap();
-      state = defaultState(state.budgetMode, state.totalBudget, state.dailyLimit, state.soundEnabled, state.currency, true);
+      state = defaultState(state.budgetMode, state.budget, state.fixedDailyLimit, state.soundEnabled, state.currency, true);
       persistState(); syncBudgetInputs(); closeResetModal();
       showToast('تم تصفير الشهر والبدء من اليوم');
-      render(true);
+      refreshSpeechAndRender(true, 'welcome');
     }
 
     function copyAutoUrl() {
@@ -4213,7 +4324,7 @@
       } catch (e) {}
       setTimeout(() => {
         const clean = window.location.href.split('?')[0].split('#')[0];
-        window.location.replace(`${clean}?v=21&t=${Date.now()}`);
+        window.location.replace(`${clean}?v=22&t=${Date.now()}`);
       }, 400);
     }
 
@@ -4239,17 +4350,17 @@
 
         if (addVal > 0) {
           const id = Date.now();
-          state.transactions.unshift({ id, type: 'expense', amount: round1(addVal), category: cat, note, date: getTodayISO() });
+          state.transactions.unshift({ id, ts: id, type: 'expense', amount: round1(addVal), category: cat, note, date: getTodayISO() });
           showToast(`تم خصم ${fmt(addVal)} تلقائياً ⚡`, id);
           did = true;
         } else if (incVal > 0) {
           const id = Date.now();
-          state.transactions.unshift({ id, type: 'income', amount: round1(incVal), category: 'دخل تلقائي', note, date: getTodayISO() });
+          state.transactions.unshift({ id, ts: id, type: 'income', amount: round1(incVal), category: 'دخل تلقائي', note, date: getTodayISO() });
           showToast(`تم إضافة +${fmt(incVal)} تلقائياً ⚡`, id);
           did = true;
         } else if (pigVal > 0) {
           const id = Date.now();
-          state.transactions.unshift({ id, type: 'save', amount: round1(pigVal), category: 'توفير تلقائي', note, date: getTodayISO() });
+          state.transactions.unshift({ id, ts: id, type: 'save', amount: round1(pigVal), category: 'توفير تلقائي', note, date: getTodayISO() });
           showToast(`تم إيداع ${fmt(pigVal)} بالحصالة ⚡`, id);
           did = true;
         }
@@ -4267,7 +4378,7 @@
       checkSamsungRoutineURL();
       syncSoundUI();
       syncBudgetInputs();
-      const m = calculateMetrics();
+      const m = computeMetrics();
       overrideMood = 'welcome';
       overrideTone = 'good';
       overrideText = nextPhrase('welcome', getVars(m));
