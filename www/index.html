@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
-  <title>مصاريف v26</title>
+  <title>مصاريف v27</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -728,6 +728,21 @@
       border-radius: 8px;
       font-weight: 800;
       cursor: pointer;
+    }
+
+    .tx-edit {
+      background: var(--accent-soft);
+      color: #93c5fd;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .empty-box {
@@ -1462,7 +1477,7 @@
           </svg>
         </div>
         <h1>مصاريف</h1>
-        <span class="ver-pill">v26</span>
+        <span class="ver-pill">v27</span>
       </div>
       <div class="top-right">
         <button type="button" id="roster-btn" class="hdr-icon-btn" onclick="openRoster()" title="قائمة الشخصيات (30)">🎭</button>
@@ -1687,10 +1702,11 @@
         <div id="sms-status" style="font-size:0.76rem;color:var(--muted);margin-bottom:8px;"></div>
         <button type="button" id="sms-enable-btn" class="primary-btn" style="margin-bottom:8px;" onclick="enableSms()">فعّل قراءة الرسائل</button>
         <button type="button" id="sms-scan-btn" class="ghost-btn" style="width:100%;margin-bottom:8px;display:none;" onclick="manualCheckSms()">فحص الرسائل الآن 🔄</button>
-        <label class="lbl">عملة الخصم من الرسائل الدولية</label>
+        <label class="lbl">عملة الخصم من رسائل برق</label>
         <select id="sms-currency" class="field" onchange="saveSmsCurrency()">
-          <option value="SAR">بالريال السعودي (SAR — الموصى به)</option>
-          <option value="LOCAL">بالعملة الأجنبية الأصلية (مثل EGP)</option>
+          <option value="LOCAL">بالجنيه / العملة الأصلية (EGP)</option>
+          <option value="EGP_ONLY">بالجنيه المصري فقط (EGP فقط)</option>
+          <option value="SAR">بالريال السعودي (SAR)</option>
         </select>
         <label class="lbl">اسم المرسل (كلمات مفصولة بفاصلة)</label>
         <div class="two-col" style="margin-bottom:8px;">
@@ -2067,7 +2083,7 @@
       const fixedDaily = keepFixedDaily || Math.max(1, Math.floor(keepBudget / days));
       const budget = round1(keepBudget > 0 ? keepBudget : fixedDaily * days);
       return {
-        version: '26',
+        version: '27',
         onboarded: keepOnboard,
         soundEnabled: keepSound !== false,
         budgetMode: mode,
@@ -2142,7 +2158,7 @@
       if (rolloverAnchorDate < startDate) rolloverAnchorDate = startDate;
 
       return {
-        version: '26',
+        version: '27',
         onboarded: Boolean(obj.onboarded || obj.onboardingDone || transactions.length > 0),
         soundEnabled: obj.soundEnabled !== false,
         budgetMode,
@@ -2158,7 +2174,7 @@
         smsSeen: Array.isArray(obj.smsSeen) ? obj.smsSeen.slice(-400).map(String) : [],
         smsLog: Array.isArray(obj.smsLog) ? obj.smsLog.slice(0, 15) : [],
         smsSender: typeof obj.smsSender === 'string' ? obj.smsSender : 'barq,برق',
-        smsCurrency: obj.smsCurrency === 'LOCAL' ? 'LOCAL' : 'SAR',
+        smsCurrency: ['LOCAL', 'EGP_ONLY', 'SAR'].includes(obj.smsCurrency) ? obj.smsCurrency : 'SAR',
         updatedAt: obj.updatedAt || Date.now()
       };
     }
@@ -4378,6 +4394,7 @@
           </div>
           <div class="tx-right">
             <span class="tx-amt ${tx.type}">${sign}${fmt(tx.amount)}</span>
+            <button type="button" class="tx-edit" aria-label="تعديل" onclick="openEditSheet(${tx.id})">✏️</button>
             <button type="button" class="tx-del" aria-label="حذف" onclick="deleteTx(${tx.id})">✕</button>
           </div>
         </div>
@@ -4654,7 +4671,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `masarif-v26-${getTodayISO()}.json`;
+      a.download = `masarif-v27-${getTodayISO()}.json`;
       a.click();
       showToast('تم تصدير النسخة 📤');
     }
@@ -4714,7 +4731,7 @@
       } catch (e) {}
       setTimeout(() => {
         const clean = window.location.href.split('?')[0].split('#')[0];
-        window.location.replace(`${clean}?v=26&t=${Date.now()}`);
+        window.location.replace(`${clean}?v=27&t=${Date.now()}`);
       }, 400);
     }
 
@@ -4815,10 +4832,14 @@
         || amtLine.match(new RegExp(numPat));
 
       const isForeign = !!(foreignMatch && foreignMatch[2] && !/^(SAR|SR)$/i.test(foreignMatch[2]));
+      const egpMatch = amtLine.match(new RegExp(numPat + '\\s*(?:EGP|ج\\.?\\s?م\\.?|جنيه)', 'i'));
       let rawAmt = 0;
       let origText = '';
-      if (pref === 'LOCAL' && isForeign) {
-        rawAmt = parseNum(foreignMatch[1]);
+      if (pref === 'EGP_ONLY') {
+        if (!egpMatch) return null;
+        rawAmt = parseNum(egpMatch[1]);
+      } else if (pref === 'LOCAL' && (egpMatch || isForeign)) {
+        rawAmt = parseNum((egpMatch || foreignMatch)[1]);
       } else if (sarMatch) {
         rawAmt = parseNum(sarMatch[1]);
         if (isForeign) origText = `${parseNum(foreignMatch[1])} ${foreignMatch[2].toUpperCase()}`;
@@ -4909,7 +4930,7 @@
       const btn = document.getElementById('sms-enable-btn');
       const scanBtn = document.getElementById('sms-scan-btn');
       const curSel = document.getElementById('sms-currency');
-      if (curSel) curSel.value = state.smsCurrency === 'LOCAL' ? 'LOCAL' : 'SAR';
+      if (curSel) curSel.value = ['LOCAL', 'EGP_ONLY', 'SAR'].includes(state.smsCurrency) ? state.smsCurrency : 'SAR';
       document.getElementById('sms-sender').value = state.smsSender || '';
       document.getElementById('sms-log').innerHTML = (state.smsLog || []).length
         ? state.smsLog.map(l => `<div class="sms-row"><b>${esc(l.result)}</b><span>${esc(l.body)}</span></div>`).join('')
@@ -4930,7 +4951,8 @@
     }
 
     function saveSmsCurrency() {
-      state.smsCurrency = document.getElementById('sms-currency').value === 'LOCAL' ? 'LOCAL' : 'SAR';
+      const val = document.getElementById('sms-currency').value;
+      state.smsCurrency = ['LOCAL', 'EGP_ONLY', 'SAR'].includes(val) ? val : 'SAR';
       persistState();
       showToast('تم حفظ عملة القراءة ✅');
     }
