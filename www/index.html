@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
-  <title>مصاريف v25</title>
+  <title>مصاريف v26</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1462,7 +1462,7 @@
           </svg>
         </div>
         <h1>مصاريف</h1>
-        <span class="ver-pill">v25</span>
+        <span class="ver-pill">v26</span>
       </div>
       <div class="top-right">
         <button type="button" id="roster-btn" class="hdr-icon-btn" onclick="openRoster()" title="قائمة الشخصيات (30)">🎭</button>
@@ -2067,7 +2067,7 @@
       const fixedDaily = keepFixedDaily || Math.max(1, Math.floor(keepBudget / days));
       const budget = round1(keepBudget > 0 ? keepBudget : fixedDaily * days);
       return {
-        version: '25',
+        version: '26',
         onboarded: keepOnboard,
         soundEnabled: keepSound !== false,
         budgetMode: mode,
@@ -2142,7 +2142,7 @@
       if (rolloverAnchorDate < startDate) rolloverAnchorDate = startDate;
 
       return {
-        version: '25',
+        version: '26',
         onboarded: Boolean(obj.onboarded || obj.onboardingDone || transactions.length > 0),
         soundEnabled: obj.soundEnabled !== false,
         budgetMode,
@@ -3630,6 +3630,7 @@
 
       let baseDaily = 0;
       let todayLimit = 0;
+      let surplusDaily = 0;
       let tomorrowLimit = 0;
       let tomorrowSubText = '';
       let tomorrowSubTone = 'good';
@@ -3650,19 +3651,30 @@
         }
       } else {
         baseDaily = round1(state.fixedDailyLimit);
-        todayLimit = poolAtStartOfToday <= 0 ? 0 : Math.min(baseDaily, poolAtStartOfToday);
-        tomorrowLimit = daysLeftAfterToday > 0 ? Math.max(0, Math.min(baseDaily, remainingMonth)) : 0;
+        surplusDaily = poolAtStartOfToday > 0 ? Math.max(0, round1(safeDailyExact - baseDaily)) : 0;
+        todayLimit = poolAtStartOfToday <= 0 ? 0 : Math.min(poolAtStartOfToday, Math.max(baseDaily, safeDailyExact));
+
+        if (daysLeftAfterToday > 0) {
+          const tomorrowSafeExact = Math.max(0, round1(remainingMonth / daysLeftAfterToday));
+          tomorrowLimit = remainingMonth <= 0 ? 0 : Math.min(remainingMonth, Math.max(baseDaily, tomorrowSafeExact));
+        }
 
         const delta = safeDaily - baseDaily;
         isShort = (!isExhausted) && (!isPeriodEnded) && (safeDaily < Math.floor(baseDaily)) && (delta <= -5);
-        hasSurplus = (!isExhausted) && (!isPeriodEnded) && (safeDaily > Math.ceil(baseDaily)) && (delta >= 10);
+        hasSurplus = false;
 
         if (daysLeftAfterToday > 0 && isShort) {
           tomorrowSubText = `الآمن: ${fmt(safeDaily)}`;
           tomorrowSubTone = 'warn';
-        } else if (daysLeftAfterToday > 0 && hasSurplus) {
-          tomorrowSubText = `فائض: ${fmt(safeDaily)}/يوم`;
-          tomorrowSubTone = 'good';
+        } else if (daysLeftAfterToday > 0) {
+          const tDelta = round1(tomorrowLimit - todayLimit);
+          if (remainingMonth > 0 && tDelta > 0.5) {
+            tomorrowSubText = `+${fmt(tDelta)} عن اليوم`;
+            tomorrowSubTone = 'good';
+          } else if (tDelta < -0.5) {
+            tomorrowSubText = `-${fmt(Math.abs(tDelta))} عن اليوم`;
+            tomorrowSubTone = 'warn';
+          }
         }
       }
 
@@ -3684,6 +3696,7 @@
         grossBudget, totalIncome,
         piggyNetDeducted: Math.max(0, piggyNetDeducted),
         piggyNetToday,
+        surplusDaily,
         netTotalBudget, remainingMonth, piggyBalance, spentToday,
         todayLimit, todayLeft, todayDiff,
         tomorrowLimit, tomorrowSubText, tomorrowSubTone,
@@ -4384,7 +4397,10 @@
       else if (m.todayLimit > 0 && (m.todayLeft / m.todayLimit) <= 0.25) { heroNum.classList.add('warn'); heroEm.textContent = '😅'; }
       else if (m.hasSurplus || sessionOutfit === 'king') { heroEm.textContent = '👑'; }
       else { heroEm.textContent = '💵'; }
-      document.getElementById('today-sub-txt').innerHTML = `من حد اليوم <strong>${fmt(m.todayLimit)}${curr}</strong>` + (m.piggyNetToday > 0.05 ? ` · (${fmt(m.piggyNetToday)} للحصالة)` : '');
+      const subDetails = [];
+      if (m.surplusDaily > 0.5) subDetails.push(`+${fmt(m.surplusDaily)} فائض`);
+      if (m.piggyNetToday > 0.05) subDetails.push(`${fmt(m.piggyNetToday)} للحصالة`);
+      document.getElementById('today-sub-txt').innerHTML = `من حد اليوم <strong>${fmt(m.todayLimit)}${curr}</strong>` + (subDetails.length ? ` · (${subDetails.join(' · ')})` : '');
 
       document.getElementById('month-rem-lbl').textContent = `المتبقي للشهر (${m.daysLeftIncl} يوم)`;
       document.getElementById('month-rem-val').textContent = `${fmt(m.remainingMonth)}${curr}`;
@@ -4638,7 +4654,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `masarif-v25-${getTodayISO()}.json`;
+      a.download = `masarif-v26-${getTodayISO()}.json`;
       a.click();
       showToast('تم تصدير النسخة 📤');
     }
@@ -4698,7 +4714,7 @@
       } catch (e) {}
       setTimeout(() => {
         const clean = window.location.href.split('?')[0].split('#')[0];
-        window.location.replace(`${clean}?v=25&t=${Date.now()}`);
+        window.location.replace(`${clean}?v=26&t=${Date.now()}`);
       }, 400);
     }
 
