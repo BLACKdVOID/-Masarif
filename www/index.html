@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
-  <title>مصاريف v22</title>
+  <title>مصاريف v23</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,6 +123,25 @@
       pointer-events: auto;
       flex-shrink: 0;
     }
+
+    .toast-cats {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .toast-cat {
+      background: rgba(3, 38, 28, 0.18);
+      border: none;
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .toast-cat:active { transform: scale(0.9); }
 
     /* Top Header */
     .topbar {
@@ -652,7 +671,7 @@
       padding: 10px 12px;
     }
 
-    .tx-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .tx-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; cursor: pointer; }
 
     .tx-ico {
       width: 34px;
@@ -919,6 +938,70 @@
 
     .amt-chip.clr { color: var(--red-text); direction: rtl; }
     .amt-chip:active { transform: scale(0.94); }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+      direction: ltr;
+    }
+
+    .np-key {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .np-key:active { transform: scale(0.94); background: var(--surface-2); }
+    .np-key.bk { color: var(--amber-bright); font-size: 0.95rem; }
+
+    .hist-filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .hist-filters::-webkit-scrollbar { display: none; }
+
+    .hf-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hf-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+
+    .tx-day-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 6px 4px 2px;
+    }
+
+    .tx-day-hdr strong { color: var(--text-soft); direction: ltr; font-variant-numeric: tabular-nums; }
 
     .cat-wrap {
       display: flex;
@@ -1314,6 +1397,12 @@
   <!-- Sleek Compact Bottom Toast Pill -->
   <div id="toast" class="toast">
     <span id="toast-msg">تم</span>
+    <span id="toast-cats" class="toast-cats" style="display:none;">
+      <button type="button" class="toast-cat" onclick="tagLastTx('أكل')" aria-label="أكل">🍔</button>
+      <button type="button" class="toast-cat" onclick="tagLastTx('قهوة')" aria-label="قهوة">☕</button>
+      <button type="button" class="toast-cat" onclick="tagLastTx('مواصلات')" aria-label="مواصلات">🚗</button>
+      <button type="button" class="toast-cat" onclick="tagLastTx('مقاضي')" aria-label="مقاضي">🛒</button>
+    </span>
     <button type="button" id="toast-undo" class="toast-undo" style="display:none;" onclick="undoLastTx()">تراجع</button>
   </div>
 
@@ -1364,7 +1453,7 @@
           </svg>
         </div>
         <h1>مصاريف</h1>
-        <span class="ver-pill">v22</span>
+        <span class="ver-pill">v23</span>
       </div>
       <div class="top-right">
         <button type="button" id="roster-btn" class="hdr-icon-btn" onclick="openRoster()" title="قائمة الشخصيات (30)">🎭</button>
@@ -1483,6 +1572,12 @@
         <button type="button" id="toggle-day-btn" class="sec-link" onclick="toggleHistoryFilter()">تصفية باليوم</button>
       </div>
       <input id="history-search" type="text" class="field" placeholder="ابحث بالملاحظة أو الفئة..." oninput="render(false)" />
+      <div id="hist-filters" class="hist-filters">
+        <button type="button" class="hf-chip active" onclick="setHistoryTypeFilter('all', this)">الكل</button>
+        <button type="button" class="hf-chip" onclick="setHistoryTypeFilter('expense', this)">مصروف 💸</button>
+        <button type="button" class="hf-chip" onclick="setHistoryTypeFilter('income', this)">دخل 👑</button>
+        <button type="button" class="hf-chip" onclick="setHistoryTypeFilter('piggy', this)">الحصالة 🔒</button>
+      </div>
       <div id="full-tx-list" class="tx-list"></div>
     </section>
 
@@ -1562,7 +1657,7 @@
 
       <div class="panel">
         <div class="panel-title"><span>التحديث والنسخ الاحتياطي 💾</span></div>
-        <button type="button" class="primary-btn" style="margin-bottom:8px;" onclick="forceRefreshApp()">🔄 تحديث التطبيق (مسح الكاش)</button>
+        <button type="button" id="refresh-app-btn" class="primary-btn" style="margin-bottom:8px;" onclick="forceRefreshApp()">🔄 تحديث التطبيق (مسح الكاش)</button>
         <button type="button" class="ghost-btn" style="width:100%;margin-bottom:8px;" onclick="openOnboarding()">✨ إعادة عرض المقدمة</button>
         <div class="two-col" style="margin-bottom:8px;">
           <button type="button" class="ghost-btn" onclick="exportBackup()">📤 تصدير JSON</button>
@@ -1576,6 +1671,12 @@
         <div class="panel-title"><span>💬 قراءة رسائل برق تلقائياً</span></div>
         <div id="sms-status" style="font-size:0.76rem;color:var(--muted);margin-bottom:8px;"></div>
         <button type="button" id="sms-enable-btn" class="primary-btn" style="margin-bottom:8px;" onclick="enableSms()">فعّل قراءة الرسائل</button>
+        <button type="button" id="sms-scan-btn" class="ghost-btn" style="width:100%;margin-bottom:8px;display:none;" onclick="manualCheckSms()">فحص الرسائل الآن 🔄</button>
+        <label class="lbl">عملة الخصم من الرسائل الدولية</label>
+        <select id="sms-currency" class="field" onchange="saveSmsCurrency()">
+          <option value="SAR">بالريال السعودي (SAR — الموصى به)</option>
+          <option value="LOCAL">بالعملة الأجنبية الأصلية (مثل EGP)</option>
+        </select>
         <label class="lbl">اسم المرسل (كلمات مفصولة بفاصلة)</label>
         <div class="two-col" style="margin-bottom:8px;">
           <input id="sms-sender" type="text" class="field" placeholder="barq,برق" />
@@ -1613,7 +1714,7 @@
       <button type="button" id="seg-save" class="seg-btn save" onclick="setSheetMode('save')">للحصالة 🔒</button>
     </div>
 
-    <input id="in-amount" type="number" inputmode="decimal" class="field big-amt" placeholder="0" readonly />
+    <input id="in-amount" type="number" inputmode="decimal" class="field big-amt" placeholder="0" />
 
     <div class="amt-builder">
       <button type="button" class="amt-chip" onclick="addSheetAmt(10)">+10</button>
@@ -1623,8 +1724,23 @@
       <button type="button" class="amt-chip clr" onclick="clearSheetAmt()">مسح</button>
     </div>
 
+    <div class="numpad">
+      <button type="button" class="np-key" onclick="numpadKey('1')">1</button>
+      <button type="button" class="np-key" onclick="numpadKey('2')">2</button>
+      <button type="button" class="np-key" onclick="numpadKey('3')">3</button>
+      <button type="button" class="np-key" onclick="numpadKey('4')">4</button>
+      <button type="button" class="np-key" onclick="numpadKey('5')">5</button>
+      <button type="button" class="np-key" onclick="numpadKey('6')">6</button>
+      <button type="button" class="np-key" onclick="numpadKey('7')">7</button>
+      <button type="button" class="np-key" onclick="numpadKey('8')">8</button>
+      <button type="button" class="np-key" onclick="numpadKey('9')">9</button>
+      <button type="button" class="np-key" onclick="numpadKey('.')">.</button>
+      <button type="button" class="np-key" onclick="numpadKey('0')">0</button>
+      <button type="button" class="np-key bk" onclick="numpadKey('bk')">⌫</button>
+    </div>
+
     <div class="two-col">
-      <input id="in-note" type="text" class="field" placeholder="ملاحظة اختيارية..." readonly />
+      <input id="in-note" type="text" class="field" placeholder="ملاحظة اختيارية..." />
       <input id="in-date" type="date" class="field" />
     </div>
 
@@ -1931,7 +2047,7 @@
       const fixedDaily = keepFixedDaily || Math.max(1, Math.floor(keepBudget / days));
       const budget = mode === 'daily' ? round1(fixedDaily * days) : round1(keepBudget);
       return {
-        version: '22',
+        version: '23',
         onboarded: keepOnboard,
         soundEnabled: keepSound !== false,
         budgetMode: mode,
@@ -1947,6 +2063,7 @@
         smsSeen: [],
         smsLog: [],
         smsSender: 'barq,برق',
+        smsCurrency: 'SAR',
         updatedAt: Date.now()
       };
     }
@@ -2004,7 +2121,7 @@
       if (rolloverAnchorDate < startDate) rolloverAnchorDate = startDate;
 
       return {
-        version: '22',
+        version: '23',
         onboarded: Boolean(obj.onboarded || obj.onboardingDone || transactions.length > 0),
         soundEnabled: obj.soundEnabled !== false,
         budgetMode,
@@ -2020,6 +2137,7 @@
         smsSeen: Array.isArray(obj.smsSeen) ? obj.smsSeen.slice(-400).map(String) : [],
         smsLog: Array.isArray(obj.smsLog) ? obj.smsLog.slice(0, 15) : [],
         smsSender: typeof obj.smsSender === 'string' ? obj.smsSender : 'barq,برق',
+        smsCurrency: obj.smsCurrency === 'LOCAL' ? 'LOCAL' : 'SAR',
         updatedAt: obj.updatedAt || Date.now()
       };
     }
@@ -3828,16 +3946,30 @@
       }
     }
 
-    function showToast(msg, undoId = null, undoFn = null) {
+    function showToast(msg, undoId = null, undoFn = null, showQuickCats = false) {
       const el = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       const uBtn = document.getElementById('toast-undo');
+      const catsEl = document.getElementById('toast-cats');
       toastUndoFn = undoFn;
       if (undoId || undoFn) { lastAddedTxId = undoId; uBtn.style.display = 'inline-block'; }
       else { lastAddedTxId = null; uBtn.style.display = 'none'; }
+      catsEl.style.display = (showQuickCats && undoId) ? 'inline-flex' : 'none';
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+      toastTimer = setTimeout(() => el.classList.remove('show'), showQuickCats ? 4500 : 3000);
+    }
+
+    function tagLastTx(cat) {
+      if (!lastAddedTxId) return;
+      const tx = state.transactions.find(t => t.id === lastAddedTxId);
+      if (!tx) return;
+      SoundEngine.playTap();
+      tx.category = cat;
+      persistState();
+      document.getElementById('toast').classList.remove('show');
+      showToast(`تم تصنيفها كـ ${cat} ✅`);
+      refreshSpeechAndRender(false);
     }
 
     let toastUndoFn = null;
@@ -3852,35 +3984,21 @@
       refreshSpeechAndRender(true);
     }
 
-    /* ==================== 10. TRANSACTIONS & SMART KEYBOARD SHEET ==================== */
-    let sheetMode = 'expense', sheetCat = 'عام';
-
-    ['in-amount', 'in-note'].forEach(id => {
-      const el = document.getElementById(id);
-      const unlock = () => { el.removeAttribute('readonly'); };
-      el.addEventListener('pointerdown', unlock);
-      el.addEventListener('touchstart', unlock, { passive: true });
-      el.addEventListener('click', unlock);
-    });
+    /* ==================== 10. TRANSACTIONS & BUILT-IN NUMPAD SHEET ==================== */
+    let sheetMode = 'expense', sheetCat = 'عام', editingTxId = null;
 
     function openSheet(mode = 'expense', autoFocusAmount = false) {
       SoundEngine.playTap();
       haptic(12);
+      editingTxId = null;
       const amtEl = document.getElementById('in-amount');
       const noteEl = document.getElementById('in-note');
       amtEl.value = '';
       noteEl.value = '';
       document.getElementById('in-date').value = getTodayISO();
+      sheetCat = 'عام';
+      document.querySelectorAll('#sheet-cats .cat-chip').forEach(c => c.classList.toggle('active', c.textContent.trim() === 'عام'));
       setSheetMode(mode);
-
-      if (autoFocusAmount) {
-        amtEl.removeAttribute('readonly');
-        noteEl.removeAttribute('readonly');
-      } else {
-        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-        amtEl.setAttribute('readonly', 'readonly');
-        noteEl.setAttribute('readonly', 'readonly');
-      }
 
       document.getElementById('sheet-backdrop').classList.add('open');
       document.getElementById('entry-sheet').classList.add('open');
@@ -3890,7 +4008,42 @@
       }
     }
 
+    function openEditSheet(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      SoundEngine.playTap();
+      haptic(12);
+      editingTxId = id;
+      const mode = ['expense', 'income', 'save'].includes(tx.type) ? tx.type : 'expense';
+      document.getElementById('in-amount').value = tx.amount;
+      document.getElementById('in-note').value = tx.note || '';
+      document.getElementById('in-date').value = tx.date || getTodayISO();
+      sheetCat = tx.category || 'عام';
+      document.querySelectorAll('#sheet-cats .cat-chip').forEach(c => {
+        c.classList.toggle('active', c.textContent.includes(sheetCat));
+      });
+      setSheetMode(mode);
+      document.getElementById('sheet-backdrop').classList.add('open');
+      document.getElementById('entry-sheet').classList.add('open');
+    }
+
+    function numpadKey(k) {
+      SoundEngine.playTap();
+      haptic(8);
+      const el = document.getElementById('in-amount');
+      let v = String(el.value || '');
+      if (k === 'bk') {
+        el.value = v.slice(0, -1);
+      } else if (k === '.') {
+        if (!v.includes('.')) el.value = v ? (v + '.') : '0.';
+      } else {
+        if (v === '0') v = '';
+        if (v.length < 10) el.value = v + k;
+      }
+    }
+
     function closeAllSheets() {
+      editingTxId = null;
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       document.getElementById('sheet-backdrop').classList.remove('open');
       document.getElementById('entry-sheet').classList.remove('open');
@@ -3904,11 +4057,14 @@
       const btn = document.getElementById('sheet-submit');
       const cats = document.getElementById('sheet-cats');
       if (mode === 'expense') {
-        btn.textContent = 'خصم المبلغ 💸'; btn.style.background = 'var(--red)'; cats.style.display = 'flex';
+        btn.textContent = editingTxId ? 'حفظ التعديل ✅' : 'خصم المبلغ 💸';
+        btn.style.background = 'var(--red)'; cats.style.display = 'flex';
       } else if (mode === 'income') {
-        btn.textContent = 'إضافة للميزانية 👑'; btn.style.background = 'var(--green)'; cats.style.display = 'none';
+        btn.textContent = editingTxId ? 'حفظ التعديل ✅' : 'إضافة للميزانية 👑';
+        btn.style.background = 'var(--green)'; cats.style.display = 'none';
       } else {
-        btn.textContent = 'إيداع في الحصالة 🔒'; btn.style.background = '#7c3aed'; cats.style.display = 'none';
+        btn.textContent = editingTxId ? 'حفظ التعديل ✅' : 'إيداع في الحصالة 🔒';
+        btn.style.background = '#7c3aed'; cats.style.display = 'none';
       }
     }
 
@@ -3939,7 +4095,7 @@
       persistState();
       SoundEngine.playDeduct();
       spawnArcadeDeductFX(amt);
-      showToast(`تم خصم ${fmt(amt)} 💸`, id);
+      showToast(`تم خصم ${fmt(amt)} 💸`, id, null, true);
       handleExpenseReaction(amt);
     }
 
@@ -3979,8 +4135,23 @@
       if (amt <= 0) { showToast('أدخل المبلغ أولاً'); return; }
       const note = document.getElementById('in-note').value.trim();
       const date = document.getElementById('in-date').value || getTodayISO();
-      const id = newId();
       const cat = sheetMode === 'expense' ? sheetCat : (sheetMode === 'income' ? 'دخل إضافي' : 'توفير');
+
+      if (editingTxId) {
+        const idx = state.transactions.findIndex(t => t.id === editingTxId);
+        if (idx >= 0) {
+          const prev = state.transactions[idx];
+          state.transactions[idx] = { ...prev, type: sheetMode, amount: amt, category: cat, note, date };
+        }
+        closeAllSheets();
+        persistState();
+        SoundEngine.playTap();
+        showToast('تم تعديل العملية ✅');
+        refreshSpeechAndRender(true);
+        return;
+      }
+
+      const id = newId();
       state.transactions.unshift({ id, ts: id, type: sheetMode, amount: amt, category: cat, note, date });
       closeAllSheets();
       persistState();
@@ -3988,7 +4159,7 @@
       if (sheetMode === 'expense') {
         SoundEngine.playDeduct();
         spawnArcadeDeductFX(amt);
-        showToast(`تم خصم ${fmt(amt)} 💸`, id);
+        showToast(`تم خصم ${fmt(amt)} 💸`, id, null, true);
         handleExpenseReaction(amt);
       } else if (sheetMode === 'income') {
         if (mascot.cameo) exitCameo(false);
@@ -4095,6 +4266,7 @@
       if (c.includes('أكل')) return '🍔';
       if (c.includes('مواصلات')) return '🚗';
       if (c.includes('مقاضي')) return '🛒';
+      if (c.includes('برق')) return '⚡';
       if (c.includes('فواتير')) return '🧾';
       return '💸';
     }
@@ -4103,7 +4275,7 @@
       const sign = (tx.type === 'expense' || tx.type === 'save' || tx.type === 'withdraw_save') ? '-' : '+';
       return `
         <div class="tx-item">
-          <div class="tx-left">
+          <div class="tx-left" onclick="openEditSheet(${tx.id})">
             <div class="tx-ico">${catEmoji(tx)}</div>
             <div class="tx-info">
               <span class="tx-title">${esc(tx.note || tx.category)}</span>
@@ -4112,7 +4284,7 @@
           </div>
           <div class="tx-right">
             <span class="tx-amt ${tx.type}">${sign}${fmt(tx.amount)}</span>
-            <button type="button" class="tx-del" onclick="deleteTx(${tx.id})">✕</button>
+            <button type="button" class="tx-del" aria-label="حذف" onclick="deleteTx(${tx.id})">✕</button>
           </div>
         </div>
       `;
@@ -4191,6 +4363,9 @@
       let filtered = historyFilterDay
         ? state.transactions.filter(t => t.date === historyFilterDay)
         : state.transactions;
+      if (historyTypeFilter === 'expense') filtered = filtered.filter(t => t.type === 'expense');
+      else if (historyTypeFilter === 'income') filtered = filtered.filter(t => t.type === 'income');
+      else if (historyTypeFilter === 'piggy') filtered = filtered.filter(t => ['save', 'unsave', 'withdraw_save'].includes(t.type));
       if (q) {
         filtered = filtered.filter(t => (t.note || '').toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q));
       }
@@ -4199,7 +4374,7 @@
         : `كل العمليات (${filtered.length})`;
       document.getElementById('toggle-day-btn').textContent = historyFilterDay ? 'عرض الكل' : 'تصفية باليوم';
       document.getElementById('full-tx-list').innerHTML = filtered.length
-        ? filtered.map(txHTML).join('')
+        ? renderGroupedHistory(filtered)
         : '<div class="empty-box">لا توجد عمليات مطابقة</div>';
 
       const piggyTxs = state.transactions.filter(t => ['save', 'unsave', 'withdraw_save'].includes(t.type));
@@ -4277,6 +4452,33 @@
         html += `<div class="${cls}" onclick="selectCalDay('${iso}')"><span class="cal-d">${d}</span><span class="cal-v">${subVal}</span></div>`;
       }
       document.getElementById('cal-grid').innerHTML = html;
+    }
+
+    let historyTypeFilter = 'all';
+    function setHistoryTypeFilter(type, el) {
+      SoundEngine.playTap();
+      historyTypeFilter = type;
+      document.querySelectorAll('#hist-filters .hf-chip').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      render(false);
+    }
+
+    function renderGroupedHistory(list) {
+      const groups = new Map();
+      list.forEach(tx => {
+        const d = tx.date || getTodayISO();
+        if (!groups.has(d)) groups.set(d, []);
+        groups.get(d).push(tx);
+      });
+      const dates = Array.from(groups.keys()).sort((a, b) => b.localeCompare(a));
+      const curr = state.currency ? ` ${state.currency}` : '';
+      return dates.map(d => {
+        const txs = groups.get(d);
+        const daySpent = round1(txs.reduce((s, t) => t.type === 'expense' ? s + t.amount : s, 0));
+        const dayInc = round1(txs.reduce((s, t) => t.type === 'income' ? s + t.amount : s, 0));
+        const netTxt = daySpent > 0 ? `-${fmt(daySpent)}${curr}` : (dayInc > 0 ? `+${fmt(dayInc)}${curr}` : '');
+        return `<div class="tx-day-hdr"><span>${shortArDate(d)}</span><strong>${netTxt}</strong></div>` + txs.map(txHTML).join('');
+      }).join('');
     }
 
     function selectCalDay(iso) { SoundEngine.playTap(); historyFilterDay = (historyFilterDay === iso) ? null : iso; render(false); }
@@ -4385,17 +4587,24 @@
       document.body.removeChild(ta);
     }
 
+    const APK_RELEASE_URL = 'https://github.com/BLACKdVOID/-Masarif/releases/download/latest/masarif.apk';
+
     function forceRefreshApp() {
       SoundEngine.playTap();
-      showToast('جاري مسح الكاش وتحديث التطبيق...');
       persistState();
+      if (IS_NATIVE) {
+        showToast('جاري فتح تحميل آخر تحديث APK 📲');
+        try { window.open(APK_RELEASE_URL, '_system'); } catch (e) { window.location.href = APK_RELEASE_URL; }
+        return;
+      }
+      showToast('جاري مسح الكاش وتحديث التطبيق...');
       try {
         if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
         if ('caches' in window) caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
       } catch (e) {}
       setTimeout(() => {
         const clean = window.location.href.split('?')[0].split('#')[0];
-        window.location.replace(`${clean}?v=22&t=${Date.now()}`);
+        window.location.replace(`${clean}?v=23&t=${Date.now()}`);
       }, 400);
     }
 
@@ -4446,33 +4655,85 @@
 
     /* ==================== 13b. BANK SMS (BARQ) ==================== */
     const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-    const SmsPlugin = IS_NATIVE ? window.Capacitor.registerPlugin('MasarifSms') : null;
+    function getSmsPlugin() {
+      try {
+        if (!window.Capacitor) return null;
+        if (window.Capacitor.Plugins && window.Capacitor.Plugins.MasarifSms) return window.Capacitor.Plugins.MasarifSms;
+        if (typeof window.Capacitor.registerPlugin === 'function') return window.Capacitor.registerPlugin('MasarifSms');
+      } catch (e) {}
+      return null;
+    }
+    const SmsPlugin = IS_NATIVE ? getSmsPlugin() : null;
 
     const SMS_INCOME_RE = /(إيداع|ايداع|استلام|استلمت|وارد|راتب|استرداد|مرتجع|تم إضافة|تم اضافة|شحن|received|credited|deposit|refund|cashback|top.?up)/i;
     const SMS_EXPENSE_RE = /(شراء|مشتريات|دفع|سداد|سحب|خصم|مدين|صادر|تحويل|حوالة|إرسال|ارسال|purchase|paid|payment|pos|withdraw|debited|sent|transfer|spent)/i;
     const SMS_SKIP_RE = /(رمز التحقق|كلمة المرور|otp|verification code|لا تشارك)/i;
 
-    function parseBankSms(body) {
-      const text = normalizeDigits(String(body || '')).replace(/\s+/g, ' ').trim();
-      if (!text || SMS_SKIP_RE.test(text)) return null;
-      const num = '(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:[.٫]\\d+)?)';
-      const cur = '(?:SAR|SR|ر\\.?\\s?س\\.?|ريال)';
-      let m = text.match(new RegExp(cur + '\\s*[:=]?\\s*' + num, 'i'))
-        || text.match(new RegExp(num + '\\s*' + cur, 'i'))
-        || text.match(new RegExp('(?:مبلغ|المبلغ|amount)\\s*[:\\-]?\\s*' + num, 'i'));
-      if (!m) return null;
-      const amount = Math.abs(round1(parseNum(m[1])));
-      if (!(amount > 0)) return null;
+    function guessSmsCategory(merchant, type) {
+      if (type === 'income') return 'دخل برق';
+      const m = String(merchant || '').toLowerCase();
+      if (/(talabat|hungerstation|jahez|toyou|keeta|mrsool|mcdonald|kfc|albaik|burger|pizza|shawarma|subway|hardee|popeyes|مطعم|بيك|شاورما|برجر|بيتزا|طلبات)/i.test(m)) return 'أكل';
+      if (/(starbucks|dunkin|barn|costa|coffee|cafe|espresso|tim hortons|قهوة|كافيه|مقهى)/i.test(m)) return 'قهوة';
+      if (/(uber|careem|indrive|bolt|taxi|fuel|petrol|aldrees|sasco|بنزين|أوبر|كريم|محطة)/i.test(m)) return 'مواصلات';
+      if (/(panda|carrefour|danube|tamimi|lulu|othaim|market|grocery|بقالة|سوبرماركت|تموينات|هايبر)/i.test(m)) return 'مقاضي';
+      if (/(stc|mobily|zain|sec|telecom|فاتورة|كهرباء|مياه|سداد)/i.test(m)) return 'فواتير';
+      return 'برق';
+    }
+
+    function parseBankSms(body, currencyPref) {
+      const pref = currencyPref || (typeof state !== 'undefined' && state.smsCurrency) || 'SAR';
+      const normBody = normalizeDigits(String(body || ''));
+      const lines = normBody.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const flat = lines.join(' ').replace(/\s+/g, ' ').trim();
+      if (!flat || SMS_SKIP_RE.test(flat)) return null;
+
       let type = null;
-      if (SMS_INCOME_RE.test(text) && !/(خصم|شراء|purchase|debited)/i.test(text)) type = 'income';
-      else if (SMS_EXPENSE_RE.test(text)) type = 'expense';
-      else if (SMS_INCOME_RE.test(text)) type = 'income';
+      if (SMS_INCOME_RE.test(flat) && !/(خصم|شراء|purchase|debited)/i.test(flat)) type = 'income';
+      else if (SMS_EXPENSE_RE.test(flat)) type = 'expense';
+      else if (SMS_INCOME_RE.test(flat)) type = 'income';
       if (!type) return null;
+
+      const numPat = '(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:[.٫]\\d+)?)';
+      const amtLine = lines.find(l => /^(?:amount|المبلغ|مبلغ)\b/i.test(l))
+        || lines.find(l => !/^(?:balance|wallet balance|الرصيد|رصيد|fx|country|at|لدى)\b/i.test(l) && /(?:SAR|SR|EGP|USD|EUR|GBP|AED|ر\.?\s?س|ريال)/i.test(l))
+        || flat;
+
+      const sarMatch = amtLine.match(new RegExp('(?:SAR|SR|ر\\.?\\s?س\\.?|ريال)\\s*[:=]?\\s*' + numPat, 'i'))
+        || amtLine.match(new RegExp(numPat + '\\s*(?:SAR|SR|ر\\.?\\s?س\\.?|ريال)', 'i'));
+      const foreignMatch = amtLine.match(new RegExp('(?:amount|المبلغ|مبلغ)?\\s*[:=]?\\s*' + numPat + '\\s*([A-Z]{3})\\b', 'i'));
+      const fallbackMatch = amtLine.match(new RegExp('(?:amount|المبلغ|مبلغ)\\s*[:=\\-]?\\s*' + numPat, 'i'))
+        || amtLine.match(new RegExp(numPat));
+
+      const isForeign = !!(foreignMatch && foreignMatch[2] && !/^(SAR|SR)$/i.test(foreignMatch[2]));
+      let rawAmt = 0;
+      let origText = '';
+      if (pref === 'LOCAL' && isForeign) {
+        rawAmt = parseNum(foreignMatch[1]);
+      } else if (sarMatch) {
+        rawAmt = parseNum(sarMatch[1]);
+        if (isForeign) origText = `${parseNum(foreignMatch[1])} ${foreignMatch[2].toUpperCase()}`;
+      } else if (fallbackMatch) {
+        rawAmt = parseNum(fallbackMatch[1]);
+      }
+
+      const amount = Math.round(Math.abs(rawAmt) * 100) / 100;
+      if (!(amount > 0)) return null;
+
       let merchant = '';
-      const mm = text.match(/(?:لدى|في|من عند|إلى|الى|لـ|at|to|from|من)\s*[:\-]?\s*([^\d\n.,;:|]{2,28}?)(?=\s+(?:بتاريخ|بمبلغ|مبلغ|بطاقة|على|on|with|using|SAR|SR|ريال)|[.,;|]|$)/i);
-      if (mm) merchant = mm[1].trim();
-      if (/^(\u062d\u0633\u0627\u0628|\u0628\u0637\u0627\u0642|\u0645\u062d\u0641\u0638|account|card|wallet)/i.test(merchant)) merchant = '';
-      return { type, amount, merchant };
+      const mLine = lines.find(l => /^(?:at|لدى|في|من عند|إلى|الى)\s*[:\-]?\s*.+/i.test(l));
+      if (mLine) {
+        merchant = mLine.replace(/^(?:at|لدى|في|من عند|إلى|الى)\s*[:\-]?\s*/i, '').trim();
+      } else {
+        const mm = flat.match(/(?:لدى|في|من عند|إلى|الى|لـ|at|to|from|من)\s*[:\-]?\s*([^\d\n.,;:|]{2,28}?)(?=\s+(?:بتاريخ|بمبلغ|مبلغ|بطاقة|على|country|balance|on|with|using|SAR|SR|ريال)|[.,;|]|$)/i);
+        if (mm) merchant = mm[1].trim();
+      }
+      if (/^(حساب|بطاق|محفظ|account|card|wallet)/i.test(merchant)) merchant = '';
+
+      const dateMatch = flat.match(/(\d{4}-\d{2}-\d{2})/);
+      const date = dateMatch ? dateMatch[1] : null;
+      const category = guessSmsCategory(merchant, type);
+      const note = origText ? (merchant ? `${merchant} (${origText})` : origText) : merchant;
+      return { type, amount, merchant, category, note, date };
     }
 
     function logSms(entry) {
@@ -4483,30 +4744,36 @@
       const sid = String(msg.id || (msg.sender + '|' + msg.ts));
       if ((state.smsSeen || []).includes(sid)) return false;
       state.smsSeen = (state.smsSeen || []).concat(sid).slice(-400);
-      const p = parseBankSms(msg.body);
+      const p = parseBankSms(msg.body, state.smsCurrency);
       if (!p) { logSms({ ts: msg.ts, sender: msg.sender, body: String(msg.body).slice(0, 160), result: 'تجاهل' }); return false; }
       const id = newId();
-      const d = msg.ts ? toLocalISO(new Date(Number(msg.ts))) : getTodayISO();
+      const d = p.date || (msg.ts ? toLocalISO(new Date(Number(msg.ts))) : getTodayISO());
       state.transactions.unshift({
         id, ts: id, type: p.type, amount: p.amount,
-        category: p.type === 'income' ? 'دخل برق' : 'برق',
-        note: p.merchant, date: d, src: 'sms', smsId: sid
+        category: p.category,
+        note: p.note, date: d, src: 'sms', smsId: sid
       });
-      logSms({ ts: msg.ts, sender: msg.sender, body: String(msg.body).slice(0, 160), result: `${p.type === 'income' ? '+' : '-'}${p.amount} ${p.merchant}` });
+      logSms({ ts: msg.ts, sender: msg.sender, body: String(msg.body).slice(0, 160), result: `${p.type === 'income' ? '+' : '-'}${p.amount} ${p.note || p.category}` });
       return true;
     }
 
     let smsBusy = false;
-    async function importPendingSms() {
+    async function importPendingSms(manual = false) {
       if (!SmsPlugin || smsBusy) return;
       smsBusy = true;
       try {
         const perm = await SmsPlugin.checkPermissions();
-        if (perm.sms !== 'granted') return;
+        if (perm.sms !== 'granted') {
+          if (manual) showToast('فعّل صلاحية قراءة الرسائل أولاً');
+          return;
+        }
         await SmsPlugin.setSenders({ senders: state.smsSender || '' });
         const res = await SmsPlugin.getPending();
         const list = (res && res.messages) || [];
-        if (!list.length) return;
+        if (!list.length) {
+          if (manual) showToast('ما فيه رسائل جديدة حالياً');
+          return;
+        }
         let added = 0;
         list.forEach(msg => { if (ingestSms(msg)) added++; });
         persistState();
@@ -4515,24 +4782,47 @@
           state.onboarded = true;
           showToast(`تم إضافة ${added} عملية من رسائل برق 💬`);
           refreshSpeechAndRender(true);
-        } else { renderSmsPanel(); }
+        } else {
+          renderSmsPanel();
+          if (manual) showToast('وصلت رسائل بس ما تخص عمليات صرف');
+        }
       } catch (e) {} finally { smsBusy = false; }
+    }
+
+    function manualCheckSms() {
+      SoundEngine.playTap();
+      importPendingSms(true);
     }
 
     async function renderSmsPanel() {
       const st = document.getElementById('sms-status');
       const btn = document.getElementById('sms-enable-btn');
+      const scanBtn = document.getElementById('sms-scan-btn');
+      const curSel = document.getElementById('sms-currency');
+      if (curSel) curSel.value = state.smsCurrency === 'LOCAL' ? 'LOCAL' : 'SAR';
       document.getElementById('sms-sender').value = state.smsSender || '';
       document.getElementById('sms-log').innerHTML = (state.smsLog || []).length
         ? state.smsLog.map(l => `<div class="sms-row"><b>${esc(l.result)}</b><span>${esc(l.body)}</span></div>`).join('')
         : '<div class="sms-row"><span>ما فيه رسائل مسجلة بعد</span></div>';
-      if (!SmsPlugin) { st.textContent = 'القراءة التلقائية متاحة في تطبيق الأندرويد (APK) فقط. تقدر تجرب المحلّل أدناه.'; btn.style.display = 'none'; return; }
+      if (!SmsPlugin) {
+        st.textContent = 'القراءة التلقائية متاحة في تطبيق الأندرويد (APK) فقط. تقدر تجرب المحلّل أدناه.';
+        btn.style.display = 'none';
+        if (scanBtn) scanBtn.style.display = 'none';
+        return;
+      }
       try {
         const perm = await SmsPlugin.checkPermissions();
         const ok = perm.sms === 'granted';
         st.textContent = ok ? '✅ مفعّل — رسائل برق تنقرا تلقائياً حتى لو التطبيق مقفل' : 'موقّف — فعّل صلاحية قراءة الرسائل';
         btn.style.display = ok ? 'none' : 'block';
+        if (scanBtn) scanBtn.style.display = ok ? 'block' : 'none';
       } catch (e) { st.textContent = 'تعذر فحص الصلاحية'; }
+    }
+
+    function saveSmsCurrency() {
+      state.smsCurrency = document.getElementById('sms-currency').value === 'LOCAL' ? 'LOCAL' : 'SAR';
+      persistState();
+      showToast('تم حفظ عملة القراءة ✅');
     }
 
     async function enableSms() {
@@ -4552,20 +4842,25 @@
 
     function testSmsParse() {
       const body = document.getElementById('sms-test').value;
-      const p = parseBankSms(body);
+      const p = parseBankSms(body, state.smsCurrency);
       document.getElementById('sms-test-out').textContent = p
-        ? `${p.type === 'income' ? 'دخل ➕' : 'مصروف ➖'} ${p.amount} — ${p.merchant || '(بدون اسم تاجر)'}`
+        ? `${p.type === 'income' ? 'دخل ➕' : 'مصروف ➖'} ${p.amount} [${p.category}] — ${p.note || '(بدون اسم تاجر)'}`
         : 'ما قدرت أفهم الرسالة — ابعث لي نصها وأضبط القارئ';
     }
 
     /* ==================== 14. BOOT ==================== */
     window.onload = function() {
-      if ('serviceWorker' in navigator && !IS_NATIVE && location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
-      }
-      loadFromIDB().then(() => importPendingSms());
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') importPendingSms(); });
-      renderSmsPanel();
+      try {
+        if ('serviceWorker' in navigator && !IS_NATIVE && location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+        const refBtn = document.getElementById('refresh-app-btn');
+        if (refBtn && IS_NATIVE) refBtn.textContent = '📲 تحميل آخر تحديث للتطبيق (APK)';
+        loadFromIDB().then(() => importPendingSms()).catch(() => {});
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') importPendingSms(); });
+        window.addEventListener('focus', () => importPendingSms());
+        renderSmsPanel();
+      } catch (e) {}
       checkSamsungRoutineURL();
       syncSoundUI();
       syncBudgetInputs();
