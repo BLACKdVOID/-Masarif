@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
-  <title>مصاريف v27</title>
+  <title>مصاريف v28</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1477,7 +1477,7 @@
           </svg>
         </div>
         <h1>مصاريف</h1>
-        <span class="ver-pill">v27</span>
+        <span class="ver-pill">v28</span>
       </div>
       <div class="top-right">
         <button type="button" id="roster-btn" class="hdr-icon-btn" onclick="openRoster()" title="قائمة الشخصيات (30)">🎭</button>
@@ -2083,7 +2083,7 @@
       const fixedDaily = keepFixedDaily || Math.max(1, Math.floor(keepBudget / days));
       const budget = round1(keepBudget > 0 ? keepBudget : fixedDaily * days);
       return {
-        version: '27',
+        version: '28',
         onboarded: keepOnboard,
         soundEnabled: keepSound !== false,
         budgetMode: mode,
@@ -2158,7 +2158,7 @@
       if (rolloverAnchorDate < startDate) rolloverAnchorDate = startDate;
 
       return {
-        version: '27',
+        version: '28',
         onboarded: Boolean(obj.onboarded || obj.onboardingDone || transactions.length > 0),
         soundEnabled: obj.soundEnabled !== false,
         budgetMode,
@@ -3656,7 +3656,9 @@
       if (state.budgetMode !== 'daily') {
         baseDaily = safeDailyExact;
         todayLimit = safeDailyExact;
-        tomorrowLimit = daysLeftAfterToday > 0 ? Math.max(0, round1(remainingMonth / daysLeftAfterToday)) : 0;
+        const todayLeftEst = round1(Math.min(todayLimit - spentToday - piggyNetToday, remainingMonth));
+        const poolAfterToday = round1(remainingMonth - Math.max(0, todayLeftEst));
+        tomorrowLimit = daysLeftAfterToday > 0 ? Math.max(0, round1(poolAfterToday / daysLeftAfterToday)) : 0;
         const tomorrowDelta = daysLeftAfterToday > 0 ? round1(tomorrowLimit - todayLimit) : 0;
         if (daysLeftAfterToday > 0 && remainingMonth > 0 && tomorrowDelta > 0.5) {
           tomorrowSubText = `+${fmt(tomorrowDelta)} عن اليوم`;
@@ -3671,8 +3673,10 @@
         todayLimit = poolAtStartOfToday <= 0 ? 0 : Math.min(poolAtStartOfToday, Math.max(baseDaily, safeDailyExact));
 
         if (daysLeftAfterToday > 0) {
-          const tomorrowSafeExact = Math.max(0, round1(remainingMonth / daysLeftAfterToday));
-          tomorrowLimit = remainingMonth <= 0 ? 0 : Math.min(remainingMonth, Math.max(baseDaily, tomorrowSafeExact));
+          const todayLeftEst = round1(Math.min(todayLimit - spentToday - piggyNetToday, remainingMonth));
+          const poolAfterToday = round1(remainingMonth - Math.max(0, todayLeftEst));
+          const tomorrowSafeExact = Math.max(0, round1(poolAfterToday / daysLeftAfterToday));
+          tomorrowLimit = poolAfterToday <= 0 ? 0 : Math.min(poolAfterToday, Math.max(baseDaily, tomorrowSafeExact));
         }
 
         const delta = safeDaily - baseDaily;
@@ -4671,7 +4675,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `masarif-v27-${getTodayISO()}.json`;
+      a.download = `masarif-v28-${getTodayISO()}.json`;
       a.click();
       showToast('تم تصدير النسخة 📤');
     }
@@ -4731,7 +4735,7 @@
       } catch (e) {}
       setTimeout(() => {
         const clean = window.location.href.split('?')[0].split('#')[0];
-        window.location.replace(`${clean}?v=27&t=${Date.now()}`);
+        window.location.replace(`${clean}?v=28&t=${Date.now()}`);
       }, 400);
     }
 
