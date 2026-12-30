@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
-  <title>مصاريف v30</title>
+  <title>مصاريف v31</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,6 +37,16 @@
       --red-text: #fca5a5;
       --purple: #a78bfa;
       --purple-soft: rgba(167, 139, 250, 0.14);
+      --hero-bg: linear-gradient(165deg, #111828 0%, #0b0f19 100%);
+      --hero-border: rgba(255, 255, 255, 0.13);
+      --qbtn-bg: #0f1420;
+      --qbtn-border: rgba(255, 255, 255, 0.08);
+      --qbtn-text: #fca5a5;
+      --qbtn-border-style: solid;
+      --fab-bg: linear-gradient(135deg, #3b82f6, #2563eb);
+      --fab-shadow: rgba(37, 99, 235, 0.45);
+      --nav-bg: rgba(8, 11, 18, 0.94);
+      --edge-glow: transparent;
       --safe-top: env(safe-area-inset-top, 10px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -61,15 +71,19 @@
     body {
       padding-top: calc(var(--safe-top) + 6px);
       padding-bottom: calc(var(--safe-bottom) + 142px);
+      transition: background 0.45s ease;
+      background: radial-gradient(circle at 50% 100%, var(--edge-glow) 0%, transparent 56%), var(--bg);
     }
 
     .app {
       max-width: 460px;
       margin: 0 auto;
       padding: 0 14px;
+      position: relative;
+      z-index: 10;
     }
 
-    /* Fullscreen Arcade Pixel FX Canvas */
+    /* Fullscreen Arcade Pixel FX & Ambient Character Particles Canvas */
     #fx-canvas {
       position: fixed;
       inset: 0;
@@ -77,6 +91,57 @@
       height: 100dvh;
       pointer-events: none;
       z-index: 999;
+    }
+
+    /* Full-Screen Dynamic Character Edge & Bottom Props Overlay */
+    #theme-edge-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      overflow: hidden;
+      transition: opacity 0.35s ease;
+    }
+
+    .edge-prop {
+      position: absolute;
+      font-size: 24px;
+      opacity: 0.78;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+      user-select: none;
+      animation: edgeBob 3.6s ease-in-out infinite;
+    }
+
+    .edge-prop.p-bl { bottom: calc(var(--safe-bottom) + 54px); left: 4px; font-size: 28px; animation-delay: 0s; }
+    .edge-prop.p-br { bottom: calc(var(--safe-bottom) + 54px); right: 4px; font-size: 28px; animation-delay: 0.8s; }
+    .edge-prop.p-ml { top: 44%; left: -4px; font-size: 21px; opacity: 0.58; animation-delay: 1.4s; }
+    .edge-prop.p-mr { top: 44%; right: -4px; font-size: 21px; opacity: 0.58; animation-delay: 2.1s; }
+    .edge-prop.p-tl { top: calc(var(--safe-top) + 46px); left: 2px; font-size: 18px; opacity: 0.5; animation-delay: 0.5s; }
+    .edge-prop.p-tr { top: calc(var(--safe-top) + 46px); right: 2px; font-size: 18px; opacity: 0.5; animation-delay: 1.7s; }
+
+    @keyframes edgeBob {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    body[data-theme="beggar"] .edge-prop {
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85)) saturate(0.85);
+    }
+
+    body[data-theme="beggar"] #theme-edge-layer::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(var(--safe-bottom) + 48px);
+      height: 26px;
+      background: repeating-linear-gradient(-45deg, rgba(120, 113, 108, 0.16) 0 10px, rgba(41, 37, 36, 0.24) 10px 20px);
+      border-top: 1px dashed rgba(168, 162, 158, 0.25);
+    }
+
+    .speech-bubble.speaking {
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+      border-color: rgba(56, 189, 248, 0.65) !important;
     }
 
     /* Sleek Bottom Toast Pill (Never covers header!) */
@@ -218,14 +283,14 @@
 
     /* Hero Card */
     .hero {
-      background: linear-gradient(165deg, #111828 0%, #0b0f19 100%);
-      border: 1px solid var(--border-strong);
+      background: var(--hero-bg);
+      border: 1px solid var(--hero-border);
       border-radius: 22px;
       padding: 15px;
       margin-bottom: 10px;
       position: relative;
       overflow: hidden;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.35s ease;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
     }
 
     .hero.mood-good {
@@ -798,16 +863,27 @@
     }
 
     .q-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--red-text);
+      background: var(--qbtn-bg);
+      border: 1px var(--qbtn-border-style) var(--qbtn-border);
+      color: var(--qbtn-text);
       border-radius: 13px;
-      padding: 10px 2px;
-      font-size: 0.85rem;
+      padding: 9px 2px;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
       direction: ltr;
-      transition: transform 0.1s ease, background 0.15s ease;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: transform 0.1s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .q-btn .q-ico {
+      font-size: 0.72rem;
+      line-height: 1;
+      opacity: 0.92;
     }
 
     .q-btn:active {
@@ -921,19 +997,20 @@
       bottom: calc(var(--safe-bottom) + 68px);
       left: 50%;
       transform: translateX(-50%);
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      background: var(--fab-bg);
       color: #fff;
       border: none;
       border-radius: 99px;
       padding: 11px 22px;
       font-size: 0.9rem;
       font-weight: 800;
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.45);
+      box-shadow: 0 10px 24px var(--fab-shadow);
       cursor: pointer;
       z-index: 45;
       display: flex;
       align-items: center;
       gap: 6px;
+      transition: background 0.35s ease, box-shadow 0.35s ease, transform 0.12s ease;
     }
 
     .fab:active { transform: translateX(-50%) scale(0.95); }
@@ -1530,12 +1607,13 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(8, 11, 18, 0.94);
+      background: var(--nav-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       padding: 6px 10px calc(var(--safe-bottom) + 5px);
       z-index: 50;
+      transition: background 0.35s ease;
     }
 
     .nav-grid {
@@ -1572,6 +1650,7 @@
 </head>
 <body>
   <canvas id="fx-canvas"></canvas>
+  <div id="theme-edge-layer" aria-hidden="true"></div>
 
   <!-- Sleek Compact Bottom Toast Pill -->
   <div id="toast" class="toast">
@@ -1637,12 +1716,13 @@
           </svg>
         </div>
         <h1>مصاريف</h1>
-        <span class="ver-pill">v30</span>
+        <span class="ver-pill">v31</span>
       </div>
       <div class="top-right">
         <button type="button" id="roster-btn" class="hdr-icon-btn" onclick="openRoster()" title="قائمة الشخصيات (30)">🎭</button>
         <button type="button" id="cameo-dice-btn" class="hdr-icon-btn" onclick="triggerRandomCameo(true)" title="شطحة عشوائية">🎲</button>
-        <button type="button" id="sound-toggle-btn" class="hdr-icon-btn" onclick="toggleSound()" title="الصوت">🔊</button>
+        <button type="button" id="voice-toggle-btn" class="hdr-icon-btn" onclick="toggleVoice()" title="صوت الشخصية (إنجليزي)">🗣️</button>
+        <button type="button" id="sound-toggle-btn" class="hdr-icon-btn" onclick="toggleSound()" title="المؤثرات الصوتية">🔊</button>
       </div>
     </header>
 
@@ -1730,7 +1810,7 @@
 
       <!-- Quick Deduct Buttons -->
       <div class="sec-head">
-        <span class="sec-title">خصم سريع ⚡</span>
+        <span id="quick-sec-title" class="sec-title">خصم سريع ⚡</span>
       </div>
       <div id="quick-deduct-grid" class="quick-5">
         <button type="button" class="q-btn" onclick="quickDeduct(10)">-10</button>
@@ -2311,9 +2391,10 @@
       const fixedDaily = keepFixedDaily || Math.max(1, Math.floor(keepBudget / days));
       const budget = round1(keepBudget > 0 ? keepBudget : fixedDaily * days);
       return {
-        version: '30',
+        version: '31',
         onboarded: keepOnboard,
         soundEnabled: keepSound !== false,
+        voiceEnabled: true,
         budgetMode: mode,
         budget: budget,
         fixedDailyLimit: fixedDaily,
@@ -2388,9 +2469,10 @@
       if (rolloverAnchorDate < startDate) rolloverAnchorDate = startDate;
 
       return {
-        version: '30',
+        version: '31',
         onboarded: Boolean(obj.onboarded || obj.onboardingDone || transactions.length > 0),
         soundEnabled: obj.soundEnabled !== false,
+        voiceEnabled: obj.voiceEnabled !== false,
         budgetMode,
         budget,
         fixedDailyLimit,
@@ -2492,6 +2574,7 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         persistState();
         syncSoundUI();
+        syncVoiceUI();
         syncBudgetInputs();
         refreshSpeechAndRender(false);
       }
@@ -2514,7 +2597,593 @@
       syncSoundUI();
       persistState();
       if (state.soundEnabled) SoundEngine.playTap();
-      showToast(state.soundEnabled ? 'تم تشغيل الأصوات 🔊' : 'تم كتم الأصوات 🔇');
+      showToast(state.soundEnabled ? 'تم تشغيل المؤثرات الصوتية 🔊' : 'تم كتم المؤثرات الصوتية 🔇');
+    }
+
+    function syncVoiceUI() {
+      const btn = document.getElementById('voice-toggle-btn');
+      if (!btn) return;
+      const on = state.voiceEnabled !== false;
+      btn.textContent = on ? '🗣️' : '🤐';
+      btn.classList.toggle('muted', !on);
+    }
+
+    function toggleVoice() {
+      state.voiceEnabled = !(state.voiceEnabled !== false);
+      syncVoiceUI();
+      persistState();
+      if (!state.voiceEnabled) {
+        VoiceEngine.stop();
+        showToast('تم كتم صوت الشخصية 🤐');
+      } else {
+        SoundEngine.playTap();
+        const curTxt = (document.getElementById('speech-text') || {}).textContent || '';
+        const persona = mascot.cameo || mascot.outfit || mascot.mood || 'default';
+        if (curTxt) VoiceEngine.speak(curTxt, persona);
+        showToast('تم تشغيل صوت الشخصية بالإنجليزي 🗣️');
+      }
+    }
+
+    /* ==================== 3b. LIVE NATURAL ENGLISH VOICE ENGINE (GEMINI 3.8 TTS + FALLBACK) ==================== */
+    const VOICE_PROFILES = {
+      default:    { voice: 'Puck',       style: 'natural warm witty young anime companion, casual expressive everyday English, never robotic', pitch: 1.08, rate: 1.02 },
+      welcome:    { voice: 'Puck',       style: 'upbeat friendly anime partner greeting a friend, bright natural energy', pitch: 1.12, rate: 1.03 },
+      clean:      { voice: 'Puck',       style: 'impressed cheerful anime buddy giving genuine praise, warm smile in voice', pitch: 1.1, rate: 1.0 },
+      chill:      { voice: 'Zephyr',     style: 'relaxed cool supportive friend, natural conversational cadence', pitch: 1.04, rate: 1.0 },
+      mid:        { voice: 'Zephyr',     style: 'casual cautionary friend giving a playful nudge, conversational English', pitch: 1.0, rate: 1.0 },
+      low:        { voice: 'Puck',       style: 'nervous worried buddy warning about running low, slightly hurried and expressive', pitch: 1.12, rate: 1.08 },
+      king:       { voice: 'Orus',       style: 'pompous regal royal monarch speaking with proud aristocratic swagger and amusement', pitch: 0.9, rate: 0.95 },
+      beggar:     { voice: 'Enceladus',  style: 'dramatic pitiful broke friend whining in comedic despair, trembling sigh', pitch: 0.92, rate: 0.92 },
+      over:       { voice: 'Fenrir',     style: 'exasperated dramatic buddy panicking over broken budget, comedic disbelief', pitch: 0.96, rate: 1.06 },
+      broke:      { voice: 'Enceladus',  style: 'hollow defeated comedic despair, dramatic whisper of total emptiness', pitch: 0.85, rate: 0.88 },
+      celebrate:  { voice: 'Aoede',      style: 'excited joyful anime celebration, beaming pride and sparkle in voice', pitch: 1.16, rate: 1.05 },
+      petting:    { voice: 'Kore',       style: 'flustered tsundere anime character blushing happily while getting headpats, warm and shy', pitch: 1.2, rate: 1.02 },
+      pokeAngry:  { voice: 'Fenrir',     style: 'annoyed snappy anime buddy telling you to stop poking, fiery comedic irritation', pitch: 1.02, rate: 1.1 },
+
+      // 30 Iconic Cameo Voice Impersonations
+      heisenberg: { voice: 'Charon',     style: 'gritty intense raspy middle-aged chemistry mastermind, measured cold menace and dry authority', pitch: 0.82, rate: 0.92 },
+      vergil:     { voice: 'Orus',       style: 'ice-cold composed aristocratic swordsman, crisp aloof disdain and quiet power', pitch: 0.88, rate: 0.95 },
+      luffy:      { voice: 'Puck',       style: 'wildly enthusiastic carefree pirate boy, loud grinning energy and childlike excitement', pitch: 1.18, rate: 1.1 },
+      zoro:       { voice: 'Algenib',    style: 'gruff gravelly stoic swordsman, deadpan low growl and lazy confidence', pitch: 0.82, rate: 0.94 },
+      gojo:       { voice: 'Zephyr',     style: 'cocky playful effortlessly cool anime mentor, smooth teasing smirk in voice', pitch: 1.05, rate: 1.04 },
+      sukuna:     { voice: 'Charon',     style: 'deep sinister amused demon king, dark mocking arrogance and booming menace', pitch: 0.75, rate: 0.9 },
+      kratos:     { voice: 'Charon',     style: 'ultra-deep rumbling Spartan warrior bass, stern gravelly sparse delivery', pitch: 0.68, rate: 0.86 },
+      arthur:     { voice: 'Algenib',    style: 'weathered warm Southern cowboy outlaw drawl, gravelly sincere frontier grit', pitch: 0.84, rate: 0.91 },
+      cj:         { voice: 'Fenrir',     style: 'laid-back streetwise 90s Los Angeles guy, exasperated comedic disbelief', pitch: 0.96, rate: 1.03 },
+      batman:     { voice: 'Charon',     style: 'deep gravelly nocturnal vigilante whisper, brooding dark dead-serious grit', pitch: 0.72, rate: 0.9 },
+      bully:      { voice: 'Puck',       style: 'smug petty sarcastic cocky jerk, taunting dry smirk and casual disrespect', pitch: 1.04, rate: 1.02 },
+      omniman:    { voice: 'Orus',       style: 'commanding stern booming fatherly superhero lecturing with scary intensity', pitch: 0.78, rate: 0.95 },
+      homelander: { voice: 'Orus',       style: 'unnaturally polite unhinged narcissistic superhero, tense forced smile barely hiding rage', pitch: 0.95, rate: 0.97 },
+      thanos:     { voice: 'Charon',     style: 'calm philosophical booming titan, heavy resonant inevitability and solemn weight', pitch: 0.7, rate: 0.86 },
+      jotaro:     { voice: 'Algenib',    style: 'ultra-cool stoic delinquent teen, low bored monotone with quiet badass edge', pitch: 0.82, rate: 0.94 },
+      saitama:    { voice: 'Enceladus',  style: 'completely flat deadpan unbothered bored guy, casual minimal effort', pitch: 0.98, rate: 0.96 },
+      goku:       { voice: 'Puck',       style: 'cheerful bright energetic martial arts hero, friendly enthusiastic shonen spirit', pitch: 1.16, rate: 1.08 },
+      mario:      { voice: 'Puck',       style: 'bouncy cheerful theatrical Italian plumber accent, joyful upbeat exclamation', pitch: 1.24, rate: 1.08 },
+      geralt:     { voice: 'Algenib',    style: 'dry raspy low monster-hunter growl, weary sarcastic medieval deadpan', pitch: 0.76, rate: 0.9 },
+      saul:       { voice: 'Sadaltager', style: 'fast-talking slick charismatic shady lawyer, energetic sales pitch charm', pitch: 1.04, rate: 1.12 },
+      bateman:    { voice: 'Orus',       style: 'polished obsessively articulate 80s Wall Street yuppie, eerily calm perfectionist', pitch: 0.96, rate: 0.98 },
+      gigachad:   { voice: 'Charon',     style: 'ultra-deep stoic effortlessly calm alpha baritone, minimal composed chad energy', pitch: 0.7, rate: 0.88 },
+      vader:      { voice: 'Charon',     style: 'slow booming resonant dark lord bass, ominous heavy theatrical command', pitch: 0.65, rate: 0.82 },
+      loki:       { voice: 'Orus',       style: 'theatrical posh mischievous British trickster, witty dramatic flair', pitch: 0.98, rate: 1.0 },
+      deadpool:   { voice: 'Sadaltager', style: 'snarky fast-talking fourth-wall-breaking wiseass mercenary, playful chaotic wit', pitch: 1.06, rate: 1.12 },
+      aizen:      { voice: 'Orus',       style: 'silky calm intellectual mastermind, polite chilling superiority', pitch: 0.86, rate: 0.92 },
+      levi:       { voice: 'Algenib',    style: 'cold blunt clipped clean-freak captain, dry tired irritation', pitch: 0.84, rate: 0.98 },
+      chief:      { voice: 'Charon',     style: 'calm gravel-voiced stoic sci-fi super-soldier, brief mission-focused grit', pitch: 0.74, rate: 0.9 },
+      dante:      { voice: 'Fenrir',     style: 'cocky stylish rock-and-roll demon hunter, swaggering playful coolness', pitch: 0.96, rate: 1.04 },
+      shrek:      { voice: 'Algenib',    style: 'booming gruff Scottish ogre, grumpy comedic roar with warm undertone', pitch: 0.78, rate: 0.92 }
+    };
+
+    function buildTtsPayload(text, profile, model) {
+      const p = profile || VOICE_PROFILES.default;
+      return {
+        model: model || 'gemini-3.8-flash-lite-tts',
+        input: [{
+          type: 'user_input',
+          content: [{
+            type: 'text',
+            text: String(text || '').trim(),
+            annotations: [{
+              type: 'speech_metadata',
+              style: p.style
+            }]
+          }]
+        }],
+        response_format: { type: 'audio' },
+        generation_config: {
+          speech_config: [{ voice: p.voice }]
+        }
+      };
+    }
+
+    function extractTtsAudioBase64(data) {
+      if (!data || !Array.isArray(data.steps)) return '';
+      for (let i = data.steps.length - 1; i >= 0; i--) {
+        const st = data.steps[i];
+        if (st && st.type === 'model_output' && Array.isArray(st.content)) {
+          const aud = st.content.find(c => c && c.type === 'audio' && c.data);
+          if (aud) return aud.data;
+        }
+      }
+      return '';
+    }
+
+    const VoiceEngine = (() => {
+      const cache = new Map();
+      const MAX_CACHE = 40;
+      let currentAudio = null;
+      let seq = 0;
+
+      function setSpeakingUI(active) {
+        const b = document.getElementById('speech-bubble');
+        if (b) b.classList.toggle('speaking', !!active);
+      }
+
+      function stop() {
+        seq++;
+        if (currentAudio) {
+          try { currentAudio.pause(); currentAudio.src = ''; } catch (e) {}
+          currentAudio = null;
+        }
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+        setSpeakingUI(false);
+      }
+
+      function cleanForSpeech(raw) {
+        return String(raw || '')
+          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+          .replace(/\|/g, ', ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function pickBrowserVoice() {
+        try {
+          if (!window.speechSynthesis) return null;
+          const voices = window.speechSynthesis.getVoices() || [];
+          if (!voices.length) return null;
+          return voices.find(v => /^en[-_](US|GB)/i.test(v.lang) && /natural|neural|google|samantha|daniel|alex/i.test(v.name))
+            || voices.find(v => /^en[-_]/i.test(v.lang))
+            || voices[0];
+        } catch (e) { return null; }
+      }
+
+      function speakBrowserFallback(text, profile, mySeq) {
+        try {
+          if (!window.speechSynthesis || mySeq !== seq) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.pitch = Math.max(0.5, Math.min(1.6, profile.pitch || 1.0));
+          u.rate = Math.max(0.75, Math.min(1.3, profile.rate || 1.0));
+          const v = pickBrowserVoice();
+          if (v) u.voice = v;
+          u.onstart = () => { if (mySeq === seq) { setSpeakingUI(true); triggerMascotTalk(text, Math.max(1.2, text.length * 0.065)); } };
+          u.onend = () => { if (mySeq === seq) setSpeakingUI(false); };
+          u.onerror = () => { if (mySeq === seq) setSpeakingUI(false); };
+          window.speechSynthesis.speak(u);
+        } catch (e) { setSpeakingUI(false); }
+      }
+
+      function playBase64Wav(b64, text, mySeq) {
+        if (mySeq !== seq || !b64) return;
+        const audio = new Audio('data:audio/wav;base64,' + b64);
+        currentAudio = audio;
+        audio.onplay = () => {
+          if (mySeq !== seq) { try { audio.pause(); } catch (e) {} return; }
+          setSpeakingUI(true);
+          const dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : Math.max(1.4, text.length * 0.065);
+          triggerMascotTalk(text, dur);
+        };
+        audio.onloadedmetadata = () => {
+          if (mySeq === seq && audio.duration && isFinite(audio.duration) && !audio.paused) {
+            triggerMascotTalk(text, audio.duration);
+          }
+        };
+        audio.onended = () => { if (mySeq === seq) { currentAudio = null; setSpeakingUI(false); } };
+        audio.onerror = () => { if (mySeq === seq) { currentAudio = null; setSpeakingUI(false); } };
+        audio.play().catch(() => { if (mySeq === seq) setSpeakingUI(false); });
+      }
+
+      async function speak(rawText, personaKey) {
+        if (!state || state.voiceEnabled === false) return;
+        const text = cleanForSpeech(rawText);
+        if (!text || text.length < 2) return;
+        // Skip Arabic-only strings if any sneak in
+        if (!/[A-Za-z]/.test(text)) return;
+
+        stop();
+        const mySeq = seq;
+        const key = VOICE_PROFILES[personaKey] ? personaKey : 'default';
+        const profile = VOICE_PROFILES[key];
+        const cacheKey = `${key}|${text}`;
+
+        if (cache.has(cacheKey)) {
+          playBase64Wav(cache.get(cacheKey), text, mySeq);
+          return;
+        }
+
+        const apiKey = (localStorage.getItem('masarif_gemini_api_key') || '').trim();
+        if (!apiKey) {
+          speakBrowserFallback(text, profile, mySeq);
+          return;
+        }
+
+        try {
+          const models = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
+          let b64 = '';
+          for (const model of models) {
+            if (mySeq !== seq) return;
+            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+              body: JSON.stringify(buildTtsPayload(text, profile, model))
+            });
+            if (res.ok) {
+              const data = await res.json();
+              b64 = extractTtsAudioBase64(data);
+              if (b64) break;
+            }
+          }
+          if (mySeq !== seq) return;
+          if (b64) {
+            if (cache.size >= MAX_CACHE) {
+              const oldest = cache.keys().next().value;
+              cache.delete(oldest);
+            }
+            cache.set(cacheKey, b64);
+            playBase64Wav(b64, text, mySeq);
+          } else {
+            speakBrowserFallback(text, profile, mySeq);
+          }
+        } catch (e) {
+          if (mySeq === seq) speakBrowserFallback(text, profile, mySeq);
+        }
+      }
+
+      return { speak, stop };
+    })();
+
+    /* ==================== 3c. FULL-SCREEN DYNAMIC CHARACTER THEMES & EDGE PROPS ==================== */
+    const THEME_CONFIGS = {
+      default: {
+        bg: '#080b12', surface: '#0f1420', surface2: '#151c2c', accent: '#3b82f6',
+        heroBg: 'radial-gradient(circle at 12% 18%, rgba(16,185,129,0.14), transparent 55%), linear-gradient(165deg, #111828 0%, #0b0f19 100%)',
+        heroBorder: 'rgba(52,211,153,0.28)', qbtnBg: '#0f1420', qbtnBorder: 'rgba(255,255,255,0.08)', qbtnText: '#fca5a5', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #3b82f6, #2563eb)', fabShadow: 'rgba(37,99,235,0.45)', fabLabel: '+ عملية جديدة',
+        navBg: 'rgba(8,11,18,0.94)', edgeGlow: 'transparent', quickTitle: 'خصم سريع ⚡', quickIcons: [], edgeProps: [], fxType: 'none'
+      },
+      beggar: {
+        bg: '#0c0b09', surface: '#171512', surface2: '#221f1a', accent: '#a8a29e',
+        heroBg: 'radial-gradient(circle at 14% 20%, rgba(168,162,158,0.16), transparent 56%), linear-gradient(165deg, #1c1915 0%, #0c0b09 100%)',
+        heroBorder: 'rgba(168,162,158,0.34)', qbtnBg: '#1c1915', qbtnBorder: 'rgba(168,162,158,0.32)', qbtnText: '#d6d3d1', qbtnStyle: 'dashed',
+        fabBg: 'linear-gradient(135deg, #57534e, #44403c)', fabShadow: 'rgba(68,64,60,0.55)', fabLabel: '+ رمي نفايات 🗑️',
+        navBg: 'rgba(12,11,9,0.95)', edgeGlow: 'rgba(120,113,108,0.22)', quickTitle: 'خصم النفايات 🗑️',
+        quickIcons: ['🗑️', '🪰', '🍌', '🥫', '🧻'], edgeProps: ['🗑️', '🍌', '🪰', '🥫', '🧻', '🦴'], fxType: 'flies'
+      },
+      king: {
+        bg: '#0e0b05', surface: '#19140a', surface2: '#241c0e', accent: '#facc15',
+        heroBg: 'radial-gradient(circle at 12% 18%, rgba(250,204,21,0.22), transparent 58%), linear-gradient(165deg, #21190a 0%, #0e0b05 100%)',
+        heroBorder: 'rgba(250,204,21,0.48)', qbtnBg: '#1e170b', qbtnBorder: 'rgba(250,204,21,0.32)', qbtnText: '#fde047', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #eab308, #b45309)', fabShadow: 'rgba(234,179,8,0.42)', fabLabel: '+ أمر ملكي 👑',
+        navBg: 'rgba(14,11,5,0.94)', edgeGlow: 'rgba(250,204,21,0.16)', quickTitle: 'إنفاق ملكي 👑',
+        quickIcons: ['👑', '🪙', '💎', '🏆', '⚜️'], edgeProps: ['👑', '🪙', '✨', '💎', '🏆', '⚜️'], fxType: 'coins'
+      },
+      celebrate: {
+        bg: '#0b0816', surface: '#151028', surface2: '#1f173a', accent: '#a78bfa',
+        heroBg: 'radial-gradient(circle at 12% 18%, rgba(167,139,250,0.22), transparent 58%), linear-gradient(165deg, #1b1333 0%, #0b0816 100%)',
+        heroBorder: 'rgba(167,139,250,0.45)', qbtnBg: '#18122e', qbtnBorder: 'rgba(167,139,250,0.32)', qbtnText: '#ddd6fe', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #8b5cf6, #6d28d9)', fabShadow: 'rgba(139,92,246,0.45)', fabLabel: '+ عملية جديدة ✨',
+        navBg: 'rgba(11,8,22,0.94)', edgeGlow: 'rgba(167,139,250,0.16)', quickTitle: 'خصم احتفالي ✨',
+        quickIcons: ['✨', '🎉', '💜', '⭐', '🔒'], edgeProps: ['✨', '🎉', '💜', '⭐'], fxType: 'hearts'
+      },
+      petting: {
+        bg: '#130912', surface: '#1f101e', surface2: '#2c172b', accent: '#f472b6',
+        heroBg: 'radial-gradient(circle at 12% 18%, rgba(244,114,182,0.22), transparent 58%), linear-gradient(165deg, #241122 0%, #130912 100%)',
+        heroBorder: 'rgba(244,114,182,0.45)', qbtnBg: '#221220', qbtnBorder: 'rgba(244,114,182,0.3)', qbtnText: '#fbcfe8', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #ec4899, #be185d)', fabShadow: 'rgba(236,72,153,0.45)', fabLabel: '+ عملية لطيفة 💖',
+        navBg: 'rgba(19,9,18,0.94)', edgeGlow: 'rgba(244,114,182,0.16)', quickTitle: 'خصم لطيف 🌸',
+        quickIcons: ['💖', '🌸', '✨', '🎀', '💕'], edgeProps: ['🌸', '💖', '✨', '🎀'], fxType: 'hearts'
+      },
+
+      // All 30 Cameo Full-Screen Themes
+      heisenberg: {
+        bg: '#061114', surface: '#0b1d22', surface2: '#112a30', accent: '#38bdf8',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(56,189,248,0.22), transparent 58%), linear-gradient(165deg, #0d2228 0%, #061114 100%)',
+        heroBorder: 'rgba(56,189,248,0.45)', qbtnBg: '#0c2026', qbtnBorder: 'rgba(56,189,248,0.35)', qbtnText: '#7dd3fc', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #0284c7, #0369a1)', fabShadow: 'rgba(2,132,199,0.45)', fabLabel: '+ طبخ مصروف 🧪',
+        navBg: 'rgba(6,17,20,0.94)', edgeGlow: 'rgba(56,189,248,0.18)', quickTitle: 'مختبر المصاريف 🧪',
+        quickIcons: ['🧪', '💎', '⚗️', '🎩', '💵'], edgeProps: ['🧪', '💎', '⚗️', '🎩'], fxType: 'crystals'
+      },
+      vergil: {
+        bg: '#060a18', surface: '#0d142c', surface2: '#141f40', accent: '#60a5fa',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(96,165,250,0.22), transparent 58%), linear-gradient(165deg, #101b3a 0%, #060a18 100%)',
+        heroBorder: 'rgba(96,165,250,0.48)', qbtnBg: '#0e1730', qbtnBorder: 'rgba(96,165,250,0.35)', qbtnText: '#93c5fd', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #2563eb, #1d4ed8)', fabShadow: 'rgba(37,99,235,0.5)', fabLabel: '+ قطع ياماتو ⚡',
+        navBg: 'rgba(6,10,24,0.94)', edgeGlow: 'rgba(59,130,246,0.2)', quickTitle: 'ضربة التحفيز ⚡',
+        quickIcons: ['⚡', '⚔️', '🌀', '❄️', '🔵'], edgeProps: ['⚡', '⚔️', '🌀', '❄️'], fxType: 'slashes_blue'
+      },
+      luffy: {
+        bg: '#140906', surface: '#22100b', surface2: '#2e1610', accent: '#f59e0b',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(245,158,11,0.2), transparent 58%), linear-gradient(165deg, #29120c 0%, #140906 100%)',
+        heroBorder: 'rgba(245,158,11,0.45)', qbtnBg: '#24110c', qbtnBorder: 'rgba(245,158,11,0.32)', qbtnText: '#fcd34d', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #dc2626, #ea580c)', fabShadow: 'rgba(220,38,38,0.45)', fabLabel: '+ غنيمة قراصنة 🍖',
+        navBg: 'rgba(20,9,6,0.94)', edgeGlow: 'rgba(245,158,11,0.16)', quickTitle: 'كنز القراصنة 🏴‍☠️',
+        quickIcons: ['🍖', '🏴‍☠️', '🪙', '👒', '⚓'], edgeProps: ['👒', '🍖', '🏴‍☠️', '⚓'], fxType: 'sparks_gold'
+      },
+      zoro: {
+        bg: '#05120b', surface: '#0a1f14', surface2: '#102c1d', accent: '#22c55e',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(34,197,94,0.2), transparent 58%), linear-gradient(165deg, #0d2618 0%, #05120b 100%)',
+        heroBorder: 'rgba(34,197,94,0.44)', qbtnBg: '#0c2317', qbtnBorder: 'rgba(34,197,94,0.32)', qbtnText: '#86efac', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #16a34a, #15803d)', fabShadow: 'rgba(22,163,74,0.45)', fabLabel: '+ أسلوب 3 سيوف ⚔️',
+        navBg: 'rgba(5,18,11,0.94)', edgeGlow: 'rgba(34,197,94,0.18)', quickTitle: 'تقطيع المصاريف ⚔️',
+        quickIcons: ['⚔️', '🗡️', '🍃', '🍶', '💚'], edgeProps: ['⚔️', '🍃', '🗡️', '🧭'], fxType: 'slashes_green'
+      },
+      gojo: {
+        bg: '#080716', surface: '#110f29', surface2: '#19163c', accent: '#38bdf8',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(56,189,248,0.22), rgba(168,85,247,0.16) 45%, transparent 65%), linear-gradient(165deg, #141133 0%, #080716 100%)',
+        heroBorder: 'rgba(125,211,252,0.5)', qbtnBg: '#131130', qbtnBorder: 'rgba(168,85,247,0.4)', qbtnText: '#c4b5fd', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #38bdf8, #9333ea)', fabShadow: 'rgba(147,51,234,0.48)', fabLabel: '+ توسع المجال 🤞',
+        navBg: 'rgba(8,7,22,0.94)', edgeGlow: 'rgba(168,85,247,0.22)', quickTitle: 'خصم اللانهاية ♾️',
+        quickIcons: ['♾️', '🤞', '🟣', '🔵', '✨'], edgeProps: ['♾️', '🟣', '🔵', '✨'], fxType: 'infinity'
+      },
+      sukuna: {
+        bg: '#160507', surface: '#24090d', surface2: '#330d13', accent: '#ef4444',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(239,68,68,0.25), transparent 58%), linear-gradient(165deg, #2b0a0f 0%, #160507 100%)',
+        heroBorder: 'rgba(239,68,68,0.52)', qbtnBg: '#260a0e', qbtnBorder: 'rgba(239,68,68,0.4)', qbtnText: '#fca5a5', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #dc2626, #7f1d1d)', fabShadow: 'rgba(220,38,38,0.55)', fabLabel: '+ ضريح ملعون 🩸',
+        navBg: 'rgba(22,5,7,0.95)', edgeGlow: 'rgba(239,68,68,0.22)', quickTitle: 'تقطيع ملعون 🩸',
+        quickIcons: ['🩸', '🔪', '🔥', '💀', '⛩️'], edgeProps: ['⛩️', '🩸', '🔥', '💀'], fxType: 'slashes_red'
+      },
+      kratos: {
+        bg: '#120808', surface: '#1e0e0e', surface2: '#2b1414', accent: '#dc2626',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(220,38,38,0.22), transparent 58%), linear-gradient(165deg, #241010 0%, #120808 100%)',
+        heroBorder: 'rgba(220,38,38,0.48)', qbtnBg: '#201010', qbtnBorder: 'rgba(220,38,38,0.35)', qbtnText: '#fca5a5', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #b91c1c, #7f1d1d)', fabShadow: 'rgba(185,28,28,0.5)', fabLabel: '+ ضربة فأس 🪓',
+        navBg: 'rgba(18,8,8,0.95)', edgeGlow: 'rgba(220,38,38,0.2)', quickTitle: 'غضب سبارتا 🪓',
+        quickIcons: ['🪓', '🔥', '⛓️', '🛡️', '⚔️'], edgeProps: ['🪓', '🔥', '⛓️', '❄️'], fxType: 'embers'
+      },
+      arthur: {
+        bg: '#140e08', surface: '#21170e', surface2: '#2e2014', accent: '#d97706',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(217,119,6,0.2), transparent 58%), linear-gradient(165deg, #281b10 0%, #140e08 100%)',
+        heroBorder: 'rgba(217,119,6,0.45)', qbtnBg: '#241910', qbtnBorder: 'rgba(217,119,6,0.34)', qbtnText: '#fde68a', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #b45309, #78350f)', fabShadow: 'rgba(180,83,9,0.45)', fabLabel: '+ حساب الغرب 🤠',
+        navBg: 'rgba(20,14,8,0.95)', edgeGlow: 'rgba(217,119,6,0.18)', quickTitle: 'خطة داتش 🤠',
+        quickIcons: ['🤠', '🐎', '🌵', '💰', '⭐'], edgeProps: ['🤠', '🌵', '🐎', '💰'], fxType: 'dust'
+      },
+      cj: {
+        bg: '#061209', surface: '#0c1f12', surface2: '#132d1b', accent: '#16a34a',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(22,163,74,0.22), transparent 58%), linear-gradient(165deg, #102817 0%, #061209 100%)',
+        heroBorder: 'rgba(34,197,94,0.45)', qbtnBg: '#0e2415', qbtnBorder: 'rgba(34,197,94,0.35)', qbtnText: '#86efac', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #16a34a, #14532d)', fabShadow: 'rgba(22,163,74,0.45)', fabLabel: '+ Grove Street 💵',
+        navBg: 'rgba(6,18,9,0.94)', edgeGlow: 'rgba(22,163,74,0.2)', quickTitle: 'صرف الحارة 🕶️',
+        quickIcons: ['💵', '🕶️', '🚲', '🍔', '⭐'], edgeProps: ['💵', '🕶️', '🌴', '⭐'], fxType: 'money'
+      },
+      batman: {
+        bg: '#05070c', surface: '#0b0f19', surface2: '#121827', accent: '#facc15',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(250,204,21,0.14), transparent 55%), linear-gradient(165deg, #111625 0%, #05070c 100%)',
+        heroBorder: 'rgba(250,204,21,0.38)', qbtnBg: '#0c101b', qbtnBorder: 'rgba(250,204,21,0.3)', qbtnText: '#fde047', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #1e293b, #0f172a)', fabShadow: 'rgba(250,204,21,0.25)', fabLabel: '+ مهمة جوثام 🦇',
+        navBg: 'rgba(5,7,12,0.96)', edgeGlow: 'rgba(250,204,21,0.12)', quickTitle: 'مصاريف جوثام 🦇',
+        quickIcons: ['🦇', '🌙', '⚡', '🔦', '🖤'], edgeProps: ['🦇', '🌙', '🏙️', '🔦'], fxType: 'bats'
+      },
+      bully: {
+        bg: '#09070f', surface: '#130f1e', surface2: '#1d172d', accent: '#a855f7',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(168,85,247,0.2), transparent 58%), linear-gradient(165deg, #191328 0%, #09070f 100%)',
+        heroBorder: 'rgba(168,85,247,0.45)', qbtnBg: '#161124', qbtnBorder: 'rgba(168,85,247,0.35)', qbtnText: '#d8b4fe', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #6b21a8, #3b0764)', fabShadow: 'rgba(107,33,168,0.5)', fabLabel: '+ إيجار الشقة 🕷️',
+        navBg: 'rgba(9,7,15,0.95)', edgeGlow: 'rgba(168,85,247,0.18)', quickTitle: 'خصم العنكبوت 🕷️',
+        quickIcons: ['🕷️', '🕸️', '🕺', '😎', '🖤'], edgeProps: ['🕸️', '🕷️', '🕺', '🖤'], fxType: 'webs'
+      },
+      omniman: {
+        bg: '#150709', surface: '#230d10', surface2: '#311216', accent: '#ef4444',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(239,68,68,0.22), transparent 58%), linear-gradient(165deg, #2a0f13 0%, #150709 100%)',
+        heroBorder: 'rgba(239,68,68,0.48)', qbtnBg: '#250e11', qbtnBorder: 'rgba(239,68,68,0.35)', qbtnText: '#fca5a5', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #dc2626, #991b1b)', fabShadow: 'rgba(220,38,38,0.48)', fabLabel: '+ فكّر يا مارك 🦸',
+        navBg: 'rgba(21,7,9,0.95)', edgeGlow: 'rgba(239,68,68,0.2)', quickTitle: 'ضبط فيلتروم 🦸',
+        quickIcons: ['🦸', '💥', '⚡', '🔴', '👊'], edgeProps: ['🦸', '💥', '🔴', '⚡'], fxType: 'embers'
+      },
+      homelander: {
+        bg: '#080c19', surface: '#101830', surface2: '#172344', accent: '#ef4444',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(239,68,68,0.22), rgba(59,130,246,0.14) 50%, transparent 65%), linear-gradient(165deg, #151e3b 0%, #080c19 100%)',
+        heroBorder: 'rgba(239,68,68,0.5)', qbtnBg: '#131d38', qbtnBorder: 'rgba(250,204,21,0.35)', qbtnText: '#fde047', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #1d4ed8, #dc2626)', fabShadow: 'rgba(220,38,38,0.45)', fabLabel: '+ ليزر مصاريف ⚡',
+        navBg: 'rgba(8,12,25,0.95)', edgeGlow: 'rgba(239,68,68,0.18)', quickTitle: 'صرف السوبر ⚡',
+        quickIcons: ['⚡', '⭐', '🔴', '🥛', '🦅'], edgeProps: ['⭐', '⚡', '🔴', '🦅'], fxType: 'lasers'
+      },
+      thanos: {
+        bg: '#10071a', surface: '#1b0d2c', surface2: '#26133d', accent: '#c084fc',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(192,132,252,0.24), transparent 58%), linear-gradient(165deg, #231138 0%, #10071a 100%)',
+        heroBorder: 'rgba(192,132,252,0.5)', qbtnBg: '#1f0f32', qbtnBorder: 'rgba(250,204,21,0.38)', qbtnText: '#e9d5ff', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #9333ea, #ca8a04)', fabShadow: 'rgba(147,51,234,0.48)', fabLabel: '+ فرقعة التوازن 🧤',
+        navBg: 'rgba(16,7,26,0.95)', edgeGlow: 'rgba(168,85,247,0.22)', quickTitle: 'توازن الكون 🧤',
+        quickIcons: ['🧤', '💎', '🟣', '🟡', '🔴'], edgeProps: ['🧤', '💎', '🟣', '🟡'], fxType: 'stones'
+      },
+      jotaro: {
+        bg: '#0c0818', surface: '#16102c', surface2: '#20183e', accent: '#a78bfa',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(167,139,250,0.22), transparent 58%), linear-gradient(165deg, #1b1336 0%, #0c0818 100%)',
+        heroBorder: 'rgba(250,204,21,0.44)', qbtnBg: '#181230', qbtnBorder: 'rgba(167,139,250,0.38)', qbtnText: '#ddd6fe', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #7c3aed, #4c1d95)', fabShadow: 'rgba(124,58,237,0.48)', fabLabel: '+ أورا أورا ⭐',
+        navBg: 'rgba(12,8,24,0.95)', edgeGlow: 'rgba(167,139,250,0.2)', quickTitle: 'ضربات ستار بلاتينوم ⭐',
+        quickIcons: ['⭐', '👊', '💜', '⛓️', '⚡'], edgeProps: ['⭐', '👊', '💜', '⛓️'], fxType: 'menacing'
+      },
+      saitama: {
+        bg: '#141106', surface: '#211c0a', surface2: '#2e2710', accent: '#facc15',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(250,204,21,0.2), transparent 58%), linear-gradient(165deg, #29220c 0%, #141106 100%)',
+        heroBorder: 'rgba(250,204,21,0.48)', qbtnBg: '#231d0b', qbtnBorder: 'rgba(239,68,68,0.38)', qbtnText: '#fde047', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #dc2626, #eab308)', fabShadow: 'rgba(234,179,8,0.42)', fabLabel: '+ لكمة واحدة 🥊',
+        navBg: 'rgba(20,17,6,0.95)', edgeGlow: 'rgba(250,204,21,0.16)', quickTitle: 'تخفيض السوبرماركت 🥊',
+        quickIcons: ['🥊', '🛒', '💥', '⚡', '🏷️'], edgeProps: ['🥊', '💥', '🏷️', '✨'], fxType: 'sparks_gold'
+      },
+      goku: {
+        bg: '#140c04', surface: '#221508', surface2: '#301e0c', accent: '#f97316',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(250,204,21,0.25), rgba(249,115,22,0.14) 52%, transparent 65%), linear-gradient(165deg, #2b1a09 0%, #140c04 100%)',
+        heroBorder: 'rgba(250,204,21,0.52)', qbtnBg: '#26180a', qbtnBorder: 'rgba(249,115,22,0.42)', qbtnText: '#fde047', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #f97316, #eab308)', fabShadow: 'rgba(249,115,22,0.5)', fabLabel: '+ كاميهاميها 🔥',
+        navBg: 'rgba(20,12,4,0.95)', edgeGlow: 'rgba(250,204,21,0.22)', quickTitle: 'طاقة الكي 🔥',
+        quickIcons: ['🔥', '⚡', '🟠', '💥', '⭐'], edgeProps: ['🔥', '⚡', '🟠', '⭐'], fxType: 'ki'
+      },
+      mario: {
+        bg: '#150708', surface: '#240c0e', surface2: '#331215', accent: '#ef4444',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(239,68,68,0.22), rgba(37,99,235,0.14) 55%, transparent 68%), linear-gradient(165deg, #290f12 0%, #150708 100%)',
+        heroBorder: 'rgba(250,204,21,0.48)', qbtnBg: '#241013', qbtnBorder: 'rgba(250,204,21,0.36)', qbtnText: '#fde047', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #dc2626, #2563eb)', fabShadow: 'rgba(220,38,38,0.45)', fabLabel: '+ قفزة عملات 🍄',
+        navBg: 'rgba(21,7,8,0.95)', edgeGlow: 'rgba(250,204,21,0.18)', quickTitle: 'صرف المملكة 🍄',
+        quickIcons: ['🍄', '🪙', '⭐', '🧱', '🔥'], edgeProps: ['🍄', '🪙', '⭐', '🧱'], fxType: 'coins'
+      },
+      geralt: {
+        bg: '#090b10', surface: '#121620', surface2: '#1a202e', accent: '#94a3b8',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(148,163,184,0.18), transparent 58%), linear-gradient(165deg, #171c28 0%, #090b10 100%)',
+        heroBorder: 'rgba(148,163,184,0.42)', qbtnBg: '#141924', qbtnBorder: 'rgba(148,163,184,0.32)', qbtnText: '#e2e8f0', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #475569, #1e293b)', fabShadow: 'rgba(100,116,139,0.45)', fabLabel: '+ عقد ويتشر 🐺',
+        navBg: 'rgba(9,11,16,0.95)', edgeGlow: 'rgba(148,163,184,0.15)', quickTitle: 'عملات الويتشر 🐺',
+        quickIcons: ['🐺', '⚔️', '🧪', '🪙', '❄️'], edgeProps: ['🐺', '⚔️', '❄️', '🧪'], fxType: 'snow'
+      },
+      saul: {
+        bg: '#130e06', surface: '#21180a', surface2: '#2f220f', accent: '#f59e0b',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(245,158,11,0.22), transparent 58%), linear-gradient(165deg, #281d0d 0%, #130e06 100%)',
+        heroBorder: 'rgba(245,158,11,0.48)', qbtnBg: '#241a0c', qbtnBorder: 'rgba(245,158,11,0.36)', qbtnText: '#fcd34d', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #d97706, #dc2626)', fabShadow: 'rgba(217,119,6,0.45)', fabLabel: '+ قضية جديدة ⚖️',
+        navBg: 'rgba(19,14,6,0.95)', edgeGlow: 'rgba(245,158,11,0.18)', quickTitle: 'أتعاب قانونية ⚖️',
+        quickIcons: ['⚖️', '💼', '💵', '📞', '👔'], edgeProps: ['⚖️', '💼', '💵', '📞'], fxType: 'money'
+      },
+      bateman: {
+        bg: '#08090c', surface: '#111319', surface2: '#191c25', accent: '#e2e8f0',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(226,232,240,0.14), transparent 55%), linear-gradient(165deg, #161922 0%, #08090c 100%)',
+        heroBorder: 'rgba(226,232,240,0.36)', qbtnBg: '#12151c', qbtnBorder: 'rgba(226,232,240,0.28)', qbtnText: '#f1f5f9', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #334155, #0f172a)', fabShadow: 'rgba(148,163,184,0.3)', fabLabel: '+ بطاقة بول آلن 💳',
+        navBg: 'rgba(8,9,12,0.96)', edgeGlow: 'rgba(226,232,240,0.12)', quickTitle: 'مصاريف النخبة 🎧',
+        quickIcons: ['🎧', '💳', '📼', '👔', '🥂'], edgeProps: ['🎧', '💳', '📼', '🥂'], fxType: 'snow'
+      },
+      gigachad: {
+        bg: '#0a0b0d', surface: '#14161a', surface2: '#1e2127', accent: '#cbd5e1',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(203,213,225,0.16), transparent 58%), linear-gradient(165deg, #1a1d22 0%, #0a0b0d 100%)',
+        heroBorder: 'rgba(203,213,225,0.4)', qbtnBg: '#16191e', qbtnBorder: 'rgba(203,213,225,0.3)', qbtnText: '#e2e8f0', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #475569, #1f2937)', fabShadow: 'rgba(148,163,184,0.35)', fabLabel: '+ قرار حازم 🗿',
+        navBg: 'rgba(10,11,13,0.96)', edgeGlow: 'rgba(203,213,225,0.12)', quickTitle: 'صرف الأساطير 🗿',
+        quickIcons: ['🗿', '💪', '⚡', '🏋️', '👑'], edgeProps: ['🗿', '💪', '🏋️', '⚡'], fxType: 'monochrome'
+      },
+      vader: {
+        bg: '#080406', surface: '#14080b', surface2: '#200c11', accent: '#ef4444',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(239,68,68,0.24), transparent 58%), linear-gradient(165deg, #1d090e 0%, #080406 100%)',
+        heroBorder: 'rgba(239,68,68,0.52)', qbtnBg: '#190a0d', qbtnBorder: 'rgba(239,68,68,0.4)', qbtnText: '#fca5a5', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #dc2626, #450a0a)', fabShadow: 'rgba(239,68,68,0.5)', fabLabel: '+ الجانب المظلم 🔴',
+        navBg: 'rgba(8,4,6,0.96)', edgeGlow: 'rgba(239,68,68,0.2)', quickTitle: 'سيف الظلام 🔴',
+        quickIcons: ['🔴', '⚔️', '🌑', '⚡', '🖤'], edgeProps: ['🔴', '🌑', '⚔️', '✨'], fxType: 'embers'
+      },
+      loki: {
+        bg: '#05120b', surface: '#0a2014', surface2: '#102e1d', accent: '#10b981',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(16,185,129,0.22), rgba(250,204,21,0.12) 55%, transparent 68%), linear-gradient(165deg, #0d2618 0%, #05120b 100%)',
+        heroBorder: 'rgba(250,204,21,0.46)', qbtnBg: '#0c2316', qbtnBorder: 'rgba(16,185,129,0.4)', qbtnText: '#6ee7b7', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #059669, #ca8a04)', fabShadow: 'rgba(16,185,129,0.45)', fabLabel: '+ خدعة لوكي 🦌',
+        navBg: 'rgba(5,18,11,0.95)', edgeGlow: 'rgba(16,185,129,0.2)', quickTitle: 'سحر أسغارد 🦌',
+        quickIcons: ['🦌', '💚', '✨', '🗡️', '👑'], edgeProps: ['🦌', '💚', '✨', '🗡️'], fxType: 'magic_green'
+      },
+      deadpool: {
+        bg: '#160608', surface: '#240a0e', surface2: '#331015', accent: '#ef4444',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(239,68,68,0.25), transparent 58%), linear-gradient(165deg, #2b0c11 0%, #160608 100%)',
+        heroBorder: 'rgba(239,68,68,0.52)', qbtnBg: '#260b10', qbtnBorder: 'rgba(239,68,68,0.42)', qbtnText: '#fca5a5', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #ef4444, #18181b)', fabShadow: 'rgba(239,68,68,0.5)', fabLabel: '+ تشيميتشانجا 🌮',
+        navBg: 'rgba(22,6,8,0.95)', edgeGlow: 'rgba(239,68,68,0.22)', quickTitle: 'أقصى مجهود ⚔️',
+        quickIcons: ['🌮', '⚔️', '💥', '❤️', '🤪'], edgeProps: ['🌮', '⚔️', '💥', '❤️'], fxType: 'confetti_red'
+      },
+      aizen: {
+        bg: '#0c0714', surface: '#170e26', surface2: '#221538', accent: '#a855f7',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(168,85,247,0.22), transparent 58%), linear-gradient(165deg, #1d1230 0%, #0c0714 100%)',
+        heroBorder: 'rgba(168,85,247,0.48)', qbtnBg: '#19102a', qbtnBorder: 'rgba(168,85,247,0.38)', qbtnText: '#d8b4fe', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #7e22ce, #4c1d95)', fabShadow: 'rgba(126,34,206,0.48)', fabLabel: '+ ضمن الخطة 👓',
+        navBg: 'rgba(12,7,20,0.95)', edgeGlow: 'rgba(168,85,247,0.2)', quickTitle: 'كيوكا سويغيتسو 👓',
+        quickIcons: ['👓', '🌸', '🟣', '⚔️', '✨'], edgeProps: ['👓', '🌸', '🟣', '✨'], fxType: 'petals'
+      },
+      levi: {
+        bg: '#080e0c', surface: '#111c18', surface2: '#192924', accent: '#34d399',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(52,211,153,0.18), transparent 58%), linear-gradient(165deg, #15231e 0%, #080e0c 100%)',
+        heroBorder: 'rgba(52,211,153,0.4)', qbtnBg: '#13201c', qbtnBorder: 'rgba(52,211,153,0.3)', qbtnText: '#a7f3d0', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #059669, #1f2937)', fabShadow: 'rgba(5,150,105,0.42)', fabLabel: '+ تنظيف المصاريف 🧣',
+        navBg: 'rgba(8,14,12,0.95)', edgeGlow: 'rgba(52,211,153,0.15)', quickTitle: 'فيلق الاستطلاع 🧣',
+        quickIcons: ['🧣', '⚔️', '🧹', '🍵', '✨'], edgeProps: ['🧣', '⚔️', '🍵', '✨'], fxType: 'slashes_green'
+      },
+      chief: {
+        bg: '#080f09', surface: '#111e13', surface2: '#192c1c', accent: '#f59e0b',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(245,158,11,0.18), rgba(74,222,128,0.12) 55%, transparent 68%), linear-gradient(165deg, #162618 0%, #080f09 100%)',
+        heroBorder: 'rgba(245,158,11,0.45)', qbtnBg: '#142317', qbtnBorder: 'rgba(245,158,11,0.35)', qbtnText: '#fde68a', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #4d7c0f, #b45309)', fabShadow: 'rgba(180,83,9,0.42)', fabLabel: '+ مهمة سبارتان 🪖',
+        navBg: 'rgba(8,15,9,0.95)', edgeGlow: 'rgba(74,222,128,0.16)', quickTitle: 'درع الميزانية 🪖',
+        quickIcons: ['🪖', '🛡️', '⚡', '🎯', '🔋'], edgeProps: ['🪖', '🛡️', '🎯', '⚡'], fxType: 'hud'
+      },
+      dante: {
+        bg: '#16070a', surface: '#250c11', surface2: '#341118', accent: '#f43f5e',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(244,63,94,0.24), transparent 58%), linear-gradient(165deg, #2d0e15 0%, #16070a 100%)',
+        heroBorder: 'rgba(244,63,94,0.5)', qbtnBg: '#270d13', qbtnBorder: 'rgba(244,63,94,0.4)', qbtnText: '#fda4af', qbtnStyle: 'solid',
+        fabBg: 'linear-gradient(135deg, #e11d48, #881337)', fabShadow: 'rgba(225,29,72,0.5)', fabLabel: '+ جاكبوت SSS 🎸',
+        navBg: 'rgba(22,7,10,0.95)', edgeGlow: 'rgba(244,63,94,0.22)', quickTitle: 'ستايل SSS 🎸',
+        quickIcons: ['🎸', '🍕', '🔫', '🔥', '⚔️'], edgeProps: ['🎸', '🍕', '🔥', '⚔️'], fxType: 'embers'
+      },
+      shrek: {
+        bg: '#0a1205', surface: '#14220a', surface2: '#1d3110', accent: '#84cc16',
+        heroBg: 'radial-gradient(circle at 14% 18%, rgba(132,204,22,0.22), transparent 58%), linear-gradient(165deg, #1a2c0e 0%, #0a1205 100%)',
+        heroBorder: 'rgba(132,204,22,0.48)', qbtnBg: '#17270c', qbtnBorder: 'rgba(132,204,22,0.38)', qbtnText: '#bef264', qbtnStyle: 'dashed',
+        fabBg: 'linear-gradient(135deg, #65a30d, #3f6212)', fabShadow: 'rgba(101,163,13,0.48)', fabLabel: '+ صرف المستنقع 🧅',
+        navBg: 'rgba(10,18,5,0.95)', edgeGlow: 'rgba(132,204,22,0.2)', quickTitle: 'طبقات البصل 🧅',
+        quickIcons: ['🧅', '🐸', '🪵', '💚', '🫧'], edgeProps: ['🧅', '🐸', '🫧', '🪵'], fxType: 'bubbles'
+      }
+    };
+
+    let activeThemeKey = 'default';
+    let activeThemeFxType = 'none';
+
+    function resolveThemeKey(activeMood) {
+      if (mascot.cameo && THEME_CONFIGS[mascot.cameo]) return mascot.cameo;
+      if (mascot.outfit === 'beggar' || activeMood === 'beggar' || activeMood === 'over' || activeMood === 'broke') return 'beggar';
+      if (mascot.outfit === 'king' || activeMood === 'king') return 'king';
+      if (activeMood === 'petting') return 'petting';
+      if (activeMood === 'celebrate') return 'celebrate';
+      return 'default';
+    }
+
+    function applyCharacterTheme(themeKey) {
+      const key = THEME_CONFIGS[themeKey] ? themeKey : 'default';
+      if (key === activeThemeKey) return;
+      activeThemeKey = key;
+      const cfg = THEME_CONFIGS[key];
+      activeThemeFxType = cfg.fxType || 'none';
+      if (typeof ambientParticles !== 'undefined') ambientParticles.length = 0;
+
+      const root = document.documentElement;
+      root.style.setProperty('--bg', cfg.bg);
+      root.style.setProperty('--surface', cfg.surface);
+      root.style.setProperty('--surface-2', cfg.surface2);
+      root.style.setProperty('--accent', cfg.accent);
+      root.style.setProperty('--hero-bg', cfg.heroBg);
+      root.style.setProperty('--hero-border', cfg.heroBorder);
+      root.style.setProperty('--qbtn-bg', cfg.qbtnBg);
+      root.style.setProperty('--qbtn-border', cfg.qbtnBorder);
+      root.style.setProperty('--qbtn-text', cfg.qbtnText);
+      root.style.setProperty('--qbtn-border-style', cfg.qbtnStyle || 'solid');
+      root.style.setProperty('--fab-bg', cfg.fabBg);
+      root.style.setProperty('--fab-shadow', cfg.fabShadow);
+      root.style.setProperty('--nav-bg', cfg.navBg);
+      root.style.setProperty('--edge-glow', cfg.edgeGlow || 'transparent');
+
+      document.body.dataset.theme = key;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', cfg.bg);
+
+      const qt = document.getElementById('quick-sec-title');
+      if (qt) qt.textContent = cfg.quickTitle || 'خصم سريع ⚡';
+
+      const fab = document.getElementById('fab-btn');
+      if (fab) fab.textContent = cfg.fabLabel || '+ عملية جديدة';
+
+      const edgeLayer = document.getElementById('theme-edge-layer');
+      if (edgeLayer) {
+        const slots = ['p-bl', 'p-br', 'p-ml', 'p-mr', 'p-tl', 'p-tr'];
+        const props = cfg.edgeProps || [];
+        edgeLayer.innerHTML = props.slice(0, slots.length).map((em, idx) =>
+          `<span class="edge-prop ${slots[idx]}">${em}</span>`
+        ).join('');
+      }
+
+      if (typeof renderQuickButtons === 'function') renderQuickButtons();
     }
 
     /* ==================== 4. 30 ICONIC CHARACTERS + PURE ENGLISH QUOTES ==================== */
@@ -3007,7 +3676,7 @@
       }
     }
 
-    function triggerMascotTalk(text = '') {
+    function triggerMascotTalk(text = '', durationSecOverride = null) {
       const clean = String(text || '').replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, '').trim();
       const words = clean ? clean.split(/\s+/) : ['hey'];
       const timeline = [];
@@ -3019,15 +3688,17 @@
           const isRound = (wIdx + s) % 3 === 1;
           timeline.push({
             start: cursor, end: cursor + dur,
-            open: 0.32 + Math.random() * 0.45,
+            open: 0.34 + Math.random() * 0.44,
             width: isRound ? (0.65 + Math.random() * 0.18) : (0.9 + Math.random() * 0.22)
           });
           cursor += dur + 0.03;
         }
         cursor += 0.065;
       });
-      const totalDur = Math.max(1.0, Math.min(2.4, cursor));
-      const scale = cursor > totalDur ? (totalDur / cursor) : 1;
+      const totalDur = (durationSecOverride && isFinite(durationSecOverride) && durationSecOverride > 0.3)
+        ? Math.min(9.0, durationSecOverride)
+        : Math.max(1.0, Math.min(2.4, cursor));
+      const scale = cursor > 0 ? (totalDur / cursor) : 1;
       mascot.talkTimeline = timeline.map(seg => ({
         start: seg.start * scale, end: seg.end * scale, open: seg.open, width: seg.width
       }));
@@ -3402,37 +4073,150 @@
       ctx.restore();
     }
 
+    function drawChibiBaseBody(ctx, skinRGB, outfitPrimary, outfitAccent, t, isDefaultHair, hairPrimary, hairHighlight) {
+      const sr = skinRGB.r | 0, sg = skinRGB.g | 0, sb = skinRGB.b | 0;
+      const skinLit = `rgb(${Math.min(255, sr + 18)},${Math.min(255, sg + 14)},${Math.min(255, sb + 12)})`;
+      const skinMid = `rgb(${sr},${sg},${sb})`;
+      const skinShd = `rgb(${Math.max(0, sr - 26)},${Math.max(0, sg - 28)},${Math.max(0, sb - 24)})`;
+
+      // 1. Back anime hair silhouette (behind head & shoulders)
+      if (isDefaultHair) {
+        ctx.save();
+        ctx.fillStyle = hairPrimary;
+        ctx.beginPath();
+        ctx.moveTo(-23, -10);
+        ctx.quadraticCurveTo(-28, 6, -24, 18);
+        ctx.lineTo(-15, 16);
+        ctx.lineTo(15, 16);
+        ctx.lineTo(24, 18);
+        ctx.quadraticCurveTo(28, 6, 23, -10);
+        ctx.quadraticCurveTo(20, -28, 0, -28);
+        ctx.quadraticCurveTo(-20, -28, -23, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. Chibi Torso, Shoulders & Outfit (proper anime chibi body — NOT an egg!)
+      ctx.save();
+      ctx.fillStyle = outfitPrimary;
+      ctx.beginPath();
+      ctx.moveTo(-14, 15);
+      ctx.quadraticCurveTo(-21, 18, -20, 32);
+      ctx.quadraticCurveTo(0, 36, 20, 32);
+      ctx.quadraticCurveTo(21, 18, 14, 15);
+      ctx.closePath();
+      ctx.fill();
+
+      // Outfit collar / hoodie V-trim
+      ctx.fillStyle = outfitAccent;
+      ctx.beginPath();
+      ctx.moveTo(-10, 15);
+      ctx.lineTo(0, 23);
+      ctx.lineTo(10, 15);
+      ctx.lineTo(7, 14);
+      ctx.lineTo(0, 19);
+      ctx.lineTo(-7, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle center jacket line
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, 22);
+      ctx.lineTo(0, 33);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Cute Chibi Neck + Chin Shadow
+      ctx.save();
+      ctx.fillStyle = skinShd;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(-4.2, 11.5, 8.4, 6.2, 3) : ctx.rect(-4.2, 11.5, 8.4, 6.2);
+      ctx.fill();
+      ctx.restore();
+
+      // 4. Anime Side Ears
+      ctx.save();
+      ctx.fillStyle = skinMid;
+      ctx.strokeStyle = skinShd;
+      ctx.lineWidth = 1.0;
+      [-21.5, 21.5].forEach((ex, i) => {
+        ctx.beginPath();
+        ctx.ellipse(ex, 0.5, 3.6, 5.2, i === 0 ? -0.18 : 0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // 5. Proper Tapered Anime Head (rounded forehead + soft anime cheeks + gentle chin)
+      ctx.save();
+      const headG = ctx.createRadialGradient(-7, -11, 4, 0, 0, 27);
+      headG.addColorStop(0, skinLit);
+      headG.addColorStop(0.75, skinMid);
+      headG.addColorStop(1, skinShd);
+      ctx.fillStyle = headG;
+      ctx.beginPath();
+      ctx.moveTo(0, -24.5);
+      ctx.bezierCurveTo(16, -24.5, 22.5, -14, 22.2, -1);
+      ctx.bezierCurveTo(22.0, 9.5, 13.5, 15.5, 0, 16.5);
+      ctx.bezierCurveTo(-13.5, 15.5, -22.0, 9.5, -22.2, -1);
+      ctx.bezierCurveTo(-22.5, -14, -16, -24.5, 0, -24.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawOnboardingMascot(now) {
       const ctx = obCtx;
       ctx.clearRect(0, 0, 88, 88);
       const t = now * 0.001;
-      const floatY = Math.sin(t * 3) * 2.5;
+      const floatY = Math.sin(t * 3) * 2.2;
       ctx.save();
-      ctx.translate(44, 48 + floatY);
-      const bodyG = ctx.createRadialGradient(-7, -11, 5, 0, 4, 31);
-      bodyG.addColorStop(0, '#6ee7b7');
-      bodyG.addColorStop(0.7, '#10b981');
-      bodyG.addColorStop(1, '#047857');
-      ctx.fillStyle = bodyG;
-      ctx.beginPath();
-      ctx.moveTo(0, -26);
-      ctx.bezierCurveTo(20, -26, 27, -9, 26, 6);
-      ctx.bezierCurveTo(25, 23, 14, 27, 0, 27);
-      ctx.bezierCurveTo(-14, 27, -25, 23, -26, 6);
-      ctx.bezierCurveTo(-27, -9, -20, -26, 0, -26);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,105,145,0.35)';
-      ctx.beginPath(); ctx.ellipse(-13.5, 5, 4.4, 2.3, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(13.5, 5, 4.4, 2.3, 0, 0, Math.PI * 2); ctx.fill();
-      [-9.5, 9.5].forEach(ex => {
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.ellipse(ex, -2, 3.9, 5.0, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(44, 46 + floatY);
+      ctx.scale(0.86, 0.86);
+
+      drawChibiBaseBody(ctx, { r: 255, g: 226, b: 204 }, '#0f766e', '#5eead4', t, true, '#112a36', '#2dd4bf');
+
+      // Blush
+      ctx.fillStyle = 'rgba(255,105,145,0.38)';
+      ctx.beginPath(); ctx.ellipse(-12.5, 4.8, 4.0, 2.0, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(12.5, 4.8, 4.0, 2.0, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Glossy anime eyes
+      [-9.2, 9.2].forEach(ex => {
+        const g = ctx.createLinearGradient(0, -7, 0, 3);
+        g.addColorStop(0, '#0f172a');
+        g.addColorStop(1, '#2dd4bf');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.ellipse(ex, -2, 4.0, 5.2, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(ex - 1.2, -3.5, 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ex - 1.3, -3.7, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ex + 1.2, 0.2, 0.8, 0, Math.PI * 2); ctx.fill();
       });
+
       const talkAmt = Math.abs(Math.sin(t * 7)) * 0.5;
       drawNaturalAnimeMouth(ctx, now, MOOD_PRESETS.welcome, talkAmt);
+
+      // Front anime bangs + bouncing ahoge
+      ctx.fillStyle = '#112a36';
+      ctx.beginPath();
+      ctx.moveTo(-23, -10);
+      ctx.quadraticCurveTo(-18, -27, 0, -27);
+      ctx.quadraticCurveTo(18, -27, 23, -10);
+      ctx.lineTo(18, -6); ctx.lineTo(15, -15);
+      ctx.lineTo(9, -8); ctx.lineTo(4, -16);
+      ctx.lineTo(-1, -9); ctx.lineTo(-7, -16);
+      ctx.lineTo(-14, -8); ctx.lineTo(-18, -14);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#112a36'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, -26); ctx.bezierCurveTo(-4, -36, 7, -39, 10, -32); ctx.stroke();
       ctx.restore();
     }
 
@@ -3559,92 +4343,51 @@
         ctx.restore();
       }
 
-      const bodyG = ctx.createRadialGradient(-9, -13, 5, 0, 4, 33);
-      bodyG.addColorStop(0, `rgb(${Math.min(255, (rig.r+50)|0)},${Math.min(255, (rig.g+50)|0)},${Math.min(255, (rig.b+50)|0)})`);
-      bodyG.addColorStop(0.7, `rgb(${rig.r|0},${rig.g|0},${rig.b|0})`);
-      bodyG.addColorStop(1, `rgb(${Math.max(0, (rig.r-42)|0)},${Math.max(0, (rig.g-42)|0)},${Math.max(0, (rig.b-42)|0)})`);
-      ctx.fillStyle = bodyG;
-      ctx.beginPath();
-      ctx.moveTo(0, -28);
-      ctx.bezierCurveTo(22, -28, 30, -10, 29, 7);
-      ctx.bezierCurveTo(28, 25, 16, 31, 0, 31);
-      ctx.bezierCurveTo(-16, 31, -28, 25, -29, 7);
-      ctx.bezierCurveTo(-30, -10, -22, -28, 0, -28);
-      ctx.closePath();
-      ctx.fill();
+      const skinRGB = cameoCfg
+        ? cameoCfg.body
+        : (isBeggar ? { r: 232, g: 210, b: 192 } : { r: 255, g: 226, b: 204 });
+      const outfitPrimary = cameoCfg
+        ? `rgb(${Math.max(18, (rig.r * 0.35) | 0)},${Math.max(22, (rig.g * 0.35) | 0)},${Math.max(32, (rig.b * 0.42) | 0)})`
+        : (isKing ? '#b91c1c'
+        : (isBeggar ? '#57534e'
+        : `rgb(${Math.max(14, (rig.r * 0.45) | 0)},${Math.max(22, (rig.g * 0.45) | 0)},${Math.max(34, (rig.b * 0.52) | 0)})`));
+      const outfitAccent = isKing ? '#facc15' : (isBeggar ? '#78716c' : `rgb(${rig.r|0},${rig.g|0},${rig.b|0})`);
+      const hairPrimary = isKing ? '#291d12' : (isBeggar ? '#44403c' : `rgb(${Math.max(12, (rig.r * 0.25) | 0)},${Math.max(18, (rig.g * 0.28) | 0)},${Math.max(30, (rig.b * 0.38) | 0)})`);
+      const hairHighlight = `rgba(${Math.min(255, (rig.r + 70) | 0)},${Math.min(255, (rig.g + 70) | 0)},${Math.min(255, (rig.b + 70) | 0)},0.45)`;
 
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      ctx.beginPath(); ctx.ellipse(-9, -17, 8, 3.8, -0.4, 0, Math.PI * 2); ctx.fill();
+      drawChibiBaseBody(ctx, skinRGB, outfitPrimary, outfitAccent, t, !mascot.cameo, hairPrimary, hairHighlight);
 
-      // Anime Hair Bangs & Bouncing Ahoge (when not in cameo)
+      // Expressive Chibi Anime Hands near the torso sleeves (when not in cameo)
       if (!mascot.cameo) {
-        const hairDark = `rgb(${Math.max(10, (rig.r - 68) | 0)},${Math.max(14, (rig.g - 68) | 0)},${Math.max(24, (rig.b - 58) | 0)})`;
-        const hairMid = `rgb(${Math.max(20, (rig.r - 36) | 0)},${Math.max(26, (rig.g - 36) | 0)},${Math.max(38, (rig.b - 28) | 0)})`;
-        ctx.save();
-        // Bouncing ahoge (anime hair antenna) when no hat/crown
-        if (!isKing && !isBeggar) {
-          const ahRot = mascot.ahoge + Math.sin(t * 3.2) * 0.09 + (isPetting ? Math.sin(t * 14) * 0.16 : 0);
-          ctx.save();
-          ctx.translate(0, -27);
-          ctx.rotate(ahRot);
-          ctx.strokeStyle = hairDark;
-          ctx.lineWidth = 3.2;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(0, 1);
-          ctx.bezierCurveTo(-5, -10, 6, -15, 10, -8);
-          ctx.stroke();
-          ctx.restore();
-        }
-        // Soft anime forehead bangs + side locks
-        ctx.fillStyle = hairMid;
-        ctx.beginPath();
-        ctx.moveTo(-25, -12);
-        ctx.quadraticCurveTo(-18, -28, 0, -28.5);
-        ctx.quadraticCurveTo(18, -28, 25, -12);
-        ctx.lineTo(18, -16);
-        ctx.lineTo(12, -10);
-        ctx.lineTo(5, -17);
-        ctx.lineTo(0, -11);
-        ctx.lineTo(-7, -17);
-        ctx.lineTo(-14, -10);
-        ctx.lineTo(-19, -16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Expressive Floating Chibi Anime Hands (when not in cameo)
-      if (!mascot.cameo) {
-        const handFill = `rgb(${Math.min(255, (rig.r + 28) | 0)},${Math.min(255, (rig.g + 28) | 0)},${Math.min(255, (rig.b + 28) | 0)})`;
-        const handStroke = `rgb(${Math.max(15, (rig.r - 55) | 0)},${Math.max(15, (rig.g - 55) | 0)},${Math.max(20, (rig.b - 55) | 0)})`;
+        const handFill = `rgb(${skinRGB.r|0},${skinRGB.g|0},${skinRGB.b|0})`;
+        const handStroke = `rgb(${Math.max(0, (skinRGB.r - 36) | 0)},${Math.max(0, (skinRGB.g - 36) | 0)},${Math.max(0, (skinRGB.b - 32) | 0)})`;
         ctx.save();
         ctx.fillStyle = handFill;
         ctx.strokeStyle = handStroke;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.1;
         if (isPetting) {
-          const w = Math.sin(t * 9) * 1.6;
-          [[-21, 9 + w, -0.4], [21, 9 - w, 0.4]].forEach(([hx, hy, hr]) => {
+          const w = Math.sin(t * 9) * 1.4;
+          [[-16, 15 + w, -0.4], [16, 15 - w, 0.4]].forEach(([hx, hy, hr]) => {
             ctx.save(); ctx.translate(hx, hy); ctx.rotate(hr);
-            ctx.beginPath(); ctx.ellipse(0, 0, 5.2, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(0, 0, 4.4, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.restore();
           });
         } else if (isKing || mascot.mood === 'celebrate' || mascot.mood === 'welcome') {
-          const cheer = Math.sin(t * 7.5) * 4.5;
-          [[-29, 2 - cheer, -0.5], [29, 2 + cheer * 0.6, 0.5]].forEach(([hx, hy, hr]) => {
+          const cheer = Math.sin(t * 7.5) * 4.2;
+          [[-23, 14 - cheer, -0.5], [23, 14 + cheer * 0.6, 0.5]].forEach(([hx, hy, hr]) => {
             ctx.save(); ctx.translate(hx, hy); ctx.rotate(hr);
-            ctx.beginPath(); ctx.ellipse(0, 0, 5.0, 4.0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(0, 0, 4.3, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.restore();
           });
         } else if (mascot.mood === 'pokeAngry' || mascot.mood === 'over') {
-          const shake = Math.sin(t * 22) * 2.2;
-          [[-27, 8 + shake], [27, 8 - shake]].forEach(([hx, hy]) => {
-            ctx.beginPath(); ctx.arc(hx, hy, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          const shake = Math.sin(t * 22) * 2.0;
+          [[-22, 18 + shake], [22, 18 - shake]].forEach(([hx, hy]) => {
+            ctx.beginPath(); ctx.arc(hx, hy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           });
         } else {
-          const idle = Math.sin(t * 2.4 + 0.8) * 2.2;
-          [[-28, 12 + idle], [28, 12 - idle]].forEach(([hx, hy]) => {
-            ctx.beginPath(); ctx.ellipse(hx, hy, 4.6, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          const idle = Math.sin(t * 2.4 + 0.8) * 1.8;
+          [[-22, 22 + idle], [22, 22 - idle]].forEach(([hx, hy]) => {
+            ctx.beginPath(); ctx.ellipse(hx, hy, 4.0, 3.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           });
         }
         ctx.restore();
@@ -3761,6 +4504,59 @@
       }
 
       drawNaturalAnimeMouth(ctx, now, target);
+
+      // Front Layered Anime Hair Bangs + Side Locks + Sheen + Ahoge (drawn OVER face for true anime depth!)
+      if (!mascot.cameo) {
+        ctx.save();
+        // Bouncing ahoge (anime hair antenna) when no hat/crown
+        if (!isKing && !isBeggar) {
+          const ahRot = mascot.ahoge + Math.sin(t * 3.2) * 0.09 + (isPetting ? Math.sin(t * 14) * 0.16 : 0);
+          ctx.save();
+          ctx.translate(0, -25);
+          ctx.rotate(ahRot);
+          ctx.strokeStyle = hairPrimary;
+          ctx.lineWidth = 3.0;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 1);
+          ctx.bezierCurveTo(-5, -10, 6, -14, 10, -7);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Layered bangs + cheek-framing side locks
+        ctx.fillStyle = hairPrimary;
+        ctx.beginPath();
+        ctx.moveTo(-23, -10);
+        ctx.quadraticCurveTo(-22, -26, 0, -26.5);
+        ctx.quadraticCurveTo(22, -26, 23, -10);
+        // Right side lock
+        ctx.lineTo(23, 8);
+        ctx.lineTo(18.5, 4);
+        ctx.lineTo(18, -12);
+        // Forehead bangs teeth
+        ctx.lineTo(13, -7.5);
+        ctx.lineTo(8, -15);
+        ctx.lineTo(3, -8);
+        ctx.lineTo(-2, -15.5);
+        ctx.lineTo(-8, -7.5);
+        ctx.lineTo(-14, -14.5);
+        ctx.lineTo(-18, -12);
+        // Left side lock
+        ctx.lineTo(-18.5, 4);
+        ctx.lineTo(-23, 8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Anime cel-shaded hair sheen halo
+        ctx.strokeStyle = hairHighlight;
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, -13, 14, Math.PI * 1.18, Math.PI * 1.82);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       if (mascot.cameo) drawCameoFront(ctx, mascot.cameo, t);
 
       if (!mascot.cameo) {
@@ -3857,11 +4653,13 @@
       }
     }
 
-    /* ==================== 6. ARCADE PIXEL DEDUCTION OVERLAY ==================== */
+    /* ==================== 6. ARCADE PIXEL DEDUCTION + PER-CHARACTER AMBIENT FX ==================== */
     const fxCanvas = document.getElementById('fx-canvas');
     const fxCtx = fxCanvas.getContext('2d');
     const pixelParticles = [];
     const pixelTexts = [];
+    const ambientParticles = [];
+    let ambientSpawnAcc = 0;
 
     function resizeFxCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3871,6 +4669,140 @@
     }
     window.addEventListener('resize', resizeFxCanvas);
     resizeFxCanvas();
+
+    function spawnAmbientParticle(type) {
+      const w = window.innerWidth, h = window.innerHeight;
+      const edgeSide = Math.random() < 0.5 ? (Math.random() * 56) : (w - Math.random() * 56);
+      if (type === 'flies') {
+        ambientParticles.push({
+          type, x: Math.random() < 0.7 ? edgeSide : (Math.random() * w),
+          y: h - 30 - Math.random() * 140,
+          vx: (Math.random() - 0.5) * 35, vy: -8 - Math.random() * 18,
+          phase: Math.random() * 6.28, size: 2.2 + Math.random() * 1.4, life: 4 + Math.random() * 3
+        });
+      } else if (type === 'coins' || type === 'money' || type === 'sparks_gold' || type === 'hearts') {
+        ambientParticles.push({
+          type, x: Math.random() < 0.65 ? edgeSide : (Math.random() * w),
+          y: h + 10,
+          vx: (Math.random() - 0.5) * 18, vy: -32 - Math.random() * 36,
+          phase: Math.random() * 6.28, size: 8 + Math.random() * 5, life: 4.5 + Math.random() * 2.5
+        });
+      } else if (type === 'slashes_blue' || type === 'slashes_green' || type === 'slashes_red' || type === 'lasers') {
+        ambientParticles.push({
+          type, x: Math.random() * w, y: Math.random() * h,
+          vx: 0, vy: 0, angle: (Math.random() - 0.5) * 1.4,
+          size: 46 + Math.random() * 75, life: 0.38 + Math.random() * 0.25, maxLife: 0.6
+        });
+      } else if (type === 'ki' || type === 'embers' || type === 'bubbles' || type === 'magic_green') {
+        ambientParticles.push({
+          type, x: Math.random() < 0.7 ? edgeSide : (Math.random() * w),
+          y: h - 10,
+          vx: (Math.random() - 0.5) * 22, vy: -45 - Math.random() * 55,
+          phase: Math.random() * 6.28, size: 3 + Math.random() * 4.5, life: 2.8 + Math.random() * 2
+        });
+      } else if (type === 'bats') {
+        const fromL = Math.random() < 0.5;
+        ambientParticles.push({
+          type, x: fromL ? -14 : w + 14, y: 70 + Math.random() * (h * 0.65),
+          vx: (fromL ? 1 : -1) * (42 + Math.random() * 38), vy: (Math.random() - 0.5) * 18,
+          phase: Math.random() * 6.28, size: 6 + Math.random() * 4, life: 6
+        });
+      } else if (type === 'menacing') {
+        ambientParticles.push({
+          type, x: edgeSide, y: h * (0.25 + Math.random() * 0.55),
+          vx: (Math.random() - 0.5) * 6, vy: -14 - Math.random() * 14,
+          phase: Math.random() * 6.28, size: 16 + Math.random() * 8, life: 3.2 + Math.random() * 1.5
+        });
+      } else {
+        // crystals, infinity, dust, webs, stones, snow, monochrome, confetti_red, petals, hud
+        ambientParticles.push({
+          type, x: Math.random() < 0.65 ? edgeSide : (Math.random() * w),
+          y: (type === 'snow' || type === 'petals' || type === 'confetti_red') ? -10 : (Math.random() * h),
+          vx: (Math.random() - 0.5) * 24,
+          vy: (type === 'snow' || type === 'petals' || type === 'confetti_red') ? (26 + Math.random() * 30) : (-16 - Math.random() * 18),
+          phase: Math.random() * 6.28, size: 3.5 + Math.random() * 4, life: 4 + Math.random() * 3,
+          colorIdx: Math.floor(Math.random() * 6)
+        });
+      }
+    }
+
+    function drawAmbientFX(dt, now) {
+      const fxType = activeThemeFxType || 'none';
+      if (fxType !== 'none') {
+        const rate = (fxType.startsWith('slashes_') || fxType === 'lasers') ? 2.4 : 4.2;
+        ambientSpawnAcc += dt * rate;
+        while (ambientSpawnAcc >= 1) {
+          ambientSpawnAcc -= 1;
+          if (ambientParticles.length < 22) spawnAmbientParticle(fxType);
+        }
+      }
+      const stoneCols = ['#ef4444', '#3b82f6', '#a855f7', '#f59e0b', '#10b981', '#facc15'];
+      for (let i = ambientParticles.length - 1; i >= 0; i--) {
+        const p = ambientParticles[i];
+        p.life -= dt;
+        if (p.life <= 0) { ambientParticles.splice(i, 1); continue; }
+        const alpha = Math.min(0.82, p.life * 0.7);
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, alpha);
+
+        if (p.type === 'flies') {
+          p.x += (p.vx + Math.sin(now * 0.014 + p.phase) * 48) * dt;
+          p.y += (p.vy + Math.cos(now * 0.018 + p.phase) * 32) * dt;
+          fxCtx.fillStyle = '#1c1917';
+          fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); fxCtx.fill();
+          const wing = Math.abs(Math.sin(now * 0.06 + p.phase)) * 3.5;
+          fxCtx.fillStyle = 'rgba(231, 229, 228, 0.75)';
+          fxCtx.beginPath(); fxCtx.ellipse(p.x - 2.2, p.y - 1.5, 2.2, wing, -0.4, 0, Math.PI * 2); fxCtx.fill();
+          fxCtx.beginPath(); fxCtx.ellipse(p.x + 2.2, p.y - 1.5, 2.2, wing, 0.4, 0, Math.PI * 2); fxCtx.fill();
+        } else if (p.type === 'slashes_blue' || p.type === 'slashes_green' || p.type === 'slashes_red' || p.type === 'lasers') {
+          const col = p.type === 'slashes_blue' ? '#60a5fa' : (p.type === 'slashes_green' ? '#4ade80' : '#ef4444');
+          fxCtx.translate(p.x, p.y); fxCtx.rotate(p.angle);
+          fxCtx.strokeStyle = col; fxCtx.lineWidth = p.type === 'lasers' ? 2.4 : 1.8;
+          fxCtx.shadowColor = col; fxCtx.shadowBlur = 10;
+          fxCtx.beginPath(); fxCtx.moveTo(-p.size * 0.5, 0); fxCtx.lineTo(p.size * 0.5, 0); fxCtx.stroke();
+        } else if (p.type === 'menacing') {
+          p.x += Math.sin(now * 0.012 + p.phase) * 0.7; p.y += p.vy * dt;
+          fxCtx.font = `900 ${Math.round(p.size)}px sans-serif`;
+          fxCtx.fillStyle = '#c084fc'; fxCtx.shadowColor = '#7c3aed'; fxCtx.shadowBlur = 8;
+          fxCtx.fillText('ゴ', p.x, p.y);
+        } else if (p.type === 'bats') {
+          p.x += p.vx * dt; p.y += (p.vy + Math.sin(now * 0.01 + p.phase) * 20) * dt;
+          const fl = Math.sin(now * 0.025 + p.phase) * 3.2;
+          fxCtx.strokeStyle = '#facc15'; fxCtx.lineWidth = 1.6;
+          fxCtx.beginPath();
+          fxCtx.moveTo(p.x - p.size, p.y - fl); fxCtx.quadraticCurveTo(p.x - p.size * 0.4, p.y - 3, p.x, p.y);
+          fxCtx.quadraticCurveTo(p.x + p.size * 0.4, p.y - 3, p.x + p.size, p.y - fl); fxCtx.stroke();
+        } else if (p.type === 'coins') {
+          p.x += (p.vx + Math.sin(now * 0.004 + p.phase) * 14) * dt; p.y += p.vy * dt;
+          const spin = Math.max(0.25, Math.abs(Math.cos(now * 0.007 + p.phase)));
+          fxCtx.fillStyle = '#facc15'; fxCtx.strokeStyle = '#b45309'; fxCtx.lineWidth = 1.1;
+          fxCtx.beginPath(); fxCtx.ellipse(p.x, p.y, 4.5 * spin, 4.5, 0, 0, Math.PI * 2); fxCtx.fill(); fxCtx.stroke();
+        } else if (p.type === 'hearts') {
+          p.x += (p.vx + Math.sin(now * 0.004 + p.phase) * 14) * dt; p.y += p.vy * dt;
+          fxCtx.font = `${Math.round(p.size + 4)}px sans-serif`;
+          fxCtx.fillText(p.phase > 3.14 ? '💖' : '✨', p.x, p.y);
+        } else if (p.type === 'bubbles') {
+          p.x += Math.sin(now * 0.004 + p.phase) * 14 * dt; p.y += p.vy * dt;
+          fxCtx.strokeStyle = '#84cc16'; fxCtx.lineWidth = 1.3;
+          fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); fxCtx.stroke();
+        } else {
+          p.x += (p.vx + Math.sin(now * 0.004 + p.phase) * 12) * dt; p.y += p.vy * dt;
+          const col = p.type === 'crystals' ? '#38bdf8'
+            : p.type === 'infinity' ? (p.phase > 3.14 ? '#38bdf8' : '#a855f7')
+            : p.type === 'ki' ? '#fde047'
+            : p.type === 'embers' || p.type === 'confetti_red' ? '#ef4444'
+            : p.type === 'money' || p.type === 'magic_green' ? '#34d399'
+            : p.type === 'petals' ? '#d8b4fe'
+            : p.type === 'stones' ? stoneCols[p.colorIdx % 6]
+            : p.type === 'hud' ? '#f59e0b'
+            : p.type === 'dust' || p.type === 'sparks_gold' ? '#fbbf24'
+            : '#cbd5e1';
+          fxCtx.fillStyle = col;
+          fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2); fxCtx.fill();
+        }
+        fxCtx.restore();
+      }
+    }
 
     function spawnArcadeDeductFX(amount) {
       const heroCard = document.getElementById('hero-card');
@@ -3904,9 +4836,10 @@
       }
     }
 
-    function drawArcadeFX(dt) {
-      if (pixelTexts.length === 0 && pixelParticles.length === 0) return;
+    function drawArcadeFX(dt, now) {
+      if (pixelTexts.length === 0 && pixelParticles.length === 0 && ambientParticles.length === 0 && activeThemeFxType === 'none') return;
       fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      drawAmbientFX(dt, now);
 
       for (let i = pixelTexts.length - 1; i >= 0; i--) {
         const pt = pixelTexts[i];
@@ -3940,7 +4873,7 @@
       if (document.getElementById('onboard-overlay').classList.contains('open')) {
         drawOnboardingMascot(now);
       }
-      drawArcadeFX(dt);
+      drawArcadeFX(dt, now);
       requestAnimationFrame(animLoop);
     }
 
@@ -4172,6 +5105,7 @@
       overrideMood = 'welcome'; overrideTone = 'good';
       overrideText = nextPhrase('welcome', getVars(computeMetrics()));
       triggerMascotTalk(overrideText);
+      VoiceEngine.speak(overrideText, 'welcome');
       render(true);
     }
 
@@ -4242,6 +5176,7 @@
         ? nextPhrase('pokeSpamTransform', getVars(m, { char: cfg.name }))
         : nextCameoPhrase(picked, getVars(m));
       triggerMascotTalk(overrideText);
+      VoiceEngine.speak(overrideText, picked);
       updateCameoUI();
       renderCompanion(m, true);
 
@@ -4311,6 +5246,7 @@
       overrideTone = 'violet';
       overrideText = nextPhrase('petting', getVars(m));
       triggerMascotTalk(overrideText);
+      VoiceEngine.speak(overrideText, mascot.cameo || 'petting');
       renderCompanion(m, true);
       clearTimeout(overrideTimer);
       overrideTimer = setTimeout(() => {
@@ -4360,13 +5296,13 @@
       }
       const btn = document.getElementById('speech-ai-btn');
       const m = computeMetrics();
-      const persona = (mascot.cameo && CAMEOS[mascot.cameo]) ? CAMEOS[mascot.cameo].name : 'رفيق أنمي ساخر ولطيف';
+      const persona = (mascot.cameo && CAMEOS[mascot.cameo]) ? CAMEOS[mascot.cameo].name : 'witty anime budget companion';
       mascotAiBusy = true;
       if (btn) btn.classList.add('busy');
       const txtEl = document.getElementById('speech-text');
       if (txtEl) txtEl.textContent = '...';
       try {
-        const prompt = `أنت شخصية (${persona}) داخل تطبيق مصاريف. اكتب تعليق واحد قصير جداً (أقل من 16 كلمة، بلهجة سعودية خفيفة أو إنجليزية لو الشخصية أجنبية) عن وضع المستخدم اليوم: صرفت اليوم ${fmt(m.spentToday)} من حد ${fmt(m.todayLimit)}، الباقي اليوم ${fmt(m.todayLeft)}، باقي الشهر ${fmt(m.remainingMonth)} على ${m.daysLeftIncl} يوم، الحصالة ${fmt(m.piggyBalance)}. بدون أي تنسيق أو مقدمات.`;
+        const prompt = `You are (${persona}) inside a personal expense tracker app. Write ONE super short, natural, in-character spoken English line (under 15 words, expressive and witty, no emojis, no quotes) reacting to the user's budget today: spent ${fmt(m.spentToday)} of ${fmt(m.todayLimit)}, ${fmt(m.todayLeft)} left today, ${fmt(m.remainingMonth)} left for ${m.daysLeftIncl} days, vault ${fmt(m.piggyBalance)}.`;
         const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
         let reply = '';
         for (const model of models) {
@@ -4388,6 +5324,7 @@
           overrideText = reply;
           triggerMascotSpring(-1.8, 2.0, -50, 0);
           triggerMascotTalk(reply);
+          VoiceEngine.speak(reply, mascot.cameo || mascot.outfit || mascot.mood || 'default');
           renderCompanion(m, true);
         } else {
           showToast('تعذر جلب رد من Gemini حالياً');
@@ -4427,6 +5364,7 @@
         burstEmojis([cfg.emoji, '✨']);
         overrideText = nextCameoPhrase(mascot.cameo, vars);
         triggerMascotTalk(overrideText);
+        VoiceEngine.speak(overrideText, mascot.cameo);
         renderCompanion(m, true);
       } else {
         SoundEngine.playPoke(pokeCount, mascot.outfit);
@@ -4436,12 +5374,14 @@
           burstEmojis(['😏', '✨']);
           overrideMood = null; overrideTone = null;
           overrideText = nextPhrase('pokeMild', vars);
+          VoiceEngine.speak(overrideText, mascot.outfit || mascot.mood || 'default');
         } else {
           mascot.shiver = 1.0;
           triggerMascotSpring(3.2, -3.2, -16, -2.2);
           burstEmojis(['💢', '😤']);
           overrideMood = 'pokeAngry'; overrideTone = 'danger';
           overrideText = nextPhrase('pokeAngry', vars);
+          VoiceEngine.speak(overrideText, 'pokeAngry');
         }
         triggerMascotTalk(overrideText);
         renderCompanion(m, true);
@@ -4458,7 +5398,7 @@
 
     function cycleSpeech() {
       SoundEngine.playTap();
-      refreshSpeechAndRender(true);
+      refreshSpeechAndRender(true, null, true);
     }
 
     function getBaseMood(m) {
@@ -4474,18 +5414,22 @@
     }
 
     // Always regenerates fresh dynamic speech text so no stale number is ever stuck!
-    function refreshSpeechAndRender(pop = true, explicitPool = null) {
+    function refreshSpeechAndRender(pop = true, explicitPool = null, shouldSpeak = false) {
       const m = computeMetrics();
       const vars = getVars(m);
+      let persona = 'default';
       if (mascot.cameo && CAMEOS[mascot.cameo]) {
         overrideText = nextCameoPhrase(mascot.cameo, vars);
+        persona = mascot.cameo;
       } else {
         const base = getBaseMood(m);
         overrideMood = null;
         overrideTone = base.tone;
         overrideText = nextPhrase(explicitPool || base.cat, vars);
+        persona = base.outfit !== 'none' ? base.outfit : base.mood;
       }
       triggerMascotTalk(overrideText);
+      if (shouldSpeak) VoiceEngine.speak(overrideText, persona);
       render(pop);
     }
 
@@ -4495,6 +5439,7 @@
       const activeTone = mascot.cameo ? CAMEOS[mascot.cameo].tone : (overrideTone || base.tone);
       const forcedOutfit = overrideMood === 'pokeAngry' ? base.outfit : null;
       setMascotMood(activeMood, forcedOutfit);
+      applyCharacterTheme(resolveThemeKey(activeMood));
 
       const heroCard = document.getElementById('hero-card');
       if (heroCard) {
@@ -4712,6 +5657,7 @@
         mascot.shiver = 0.7;
         triggerMascotSpring(2.2, -2.2, 16, -1.2);
         triggerMascotTalk(overrideText);
+        VoiceEngine.speak(overrideText, mascot.cameo);
         render(true);
         return;
       }
@@ -4726,11 +5672,14 @@
         burstEmojis(['🥣', '💨', '😭']);
         triggerMascotSpring(2.8, -2.8, 22, -1.8);
         setTimeout(() => SoundEngine.playBeggar(), 240);
+        VoiceEngine.speak(overrideText, 'beggar');
       } else {
+        const base = getBaseMood(m);
         overrideMood = null; overrideTone = null;
-        overrideText = nextPhrase(getBaseMood(m).cat, getVars(m));
+        overrideText = nextPhrase(base.cat, getVars(m));
         mascot.shiver = 0.7;
         triggerMascotSpring(2.4, -2.4, 18, -1.4);
+        VoiceEngine.speak(overrideText, base.outfit !== 'none' ? base.outfit : base.mood);
       }
       triggerMascotTalk(overrideText);
       render(true);
@@ -4784,6 +5733,7 @@
         burstEmojis(['👑', '🪙', '💰', '✨']);
         triggerMascotSpring(-2.2, 2.6, -130, 0);
         triggerMascotTalk(overrideText);
+        VoiceEngine.speak(overrideText, 'king');
         showToast(`تم إضافة +${fmt(amt)} 👑`, id);
         render(true);
       } else {
@@ -4795,6 +5745,7 @@
         burstEmojis(['🔒', '🐷', '✨']);
         triggerMascotSpring(-2, 2.4, -110, 0);
         triggerMascotTalk(overrideText);
+        VoiceEngine.speak(overrideText, 'celebrate');
         showToast(`تم إيداع ${fmt(amt)} بالحصالة 🔒`, id);
         render(true);
       }
@@ -4817,7 +5768,7 @@
       persistState();
       if (type === 'save') SoundEngine.playSave(); else SoundEngine.playTap();
       showToast(type === 'save' ? `تم إيداع ${fmt(amt)} بالحصالة 🔒` : type === 'unsave' ? `تم استعادة ${fmt(amt)} للميزانية ↩` : `تم صرف ${fmt(amt)} من الحصالة`, id);
-      refreshSpeechAndRender(true, type === 'save' ? 'afterSave' : null);
+      refreshSpeechAndRender(true, type === 'save' ? 'afterSave' : null, true);
     }
 
     function deleteTx(id) {
@@ -5059,8 +6010,13 @@
       const grid = document.getElementById('quick-deduct-grid');
       if (!grid) return;
       const amts = parseQuickAmounts(state.quickAmounts);
+      const tCfg = THEME_CONFIGS[activeThemeKey] || THEME_CONFIGS.default;
+      const icons = tCfg.quickIcons || [];
       grid.style.gridTemplateColumns = `repeat(${amts.length}, 1fr)`;
-      grid.innerHTML = amts.map(a => `<button type="button" class="q-btn" onclick="quickDeduct(${a})">-${fmt(a)}</button>`).join('');
+      grid.innerHTML = amts.map((a, i) => {
+        const ico = icons.length ? `<span class="q-ico">${icons[i % icons.length]}</span>` : '';
+        return `<button type="button" class="q-btn" onclick="quickDeduct(${a})">${ico}<span>-${fmt(a)}</span></button>`;
+      }).join('');
     }
 
     function renderPiggyGoal(m) {
@@ -5321,7 +6277,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `masarif-v30-${getTodayISO()}.json`;
+      a.download = `masarif-v31-${getTodayISO()}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       showToast('تم تصدير النسخة 📤');
@@ -5336,7 +6292,7 @@
           const norm = normalizePayload(ev.target.result);
           if (!norm) { showToast('صيغة النسخة غير صالحة'); return; }
           state = norm;
-          persistState(); syncSoundUI(); syncBudgetInputs();
+          persistState(); syncSoundUI(); syncVoiceUI(); syncBudgetInputs();
           showToast(`تم استيراد ${state.transactions.length} عملية بنجاح 📥`);
           refreshSpeechAndRender(true);
         } catch (err) { showToast('تعذر قراءة ملف النسخة'); }
@@ -5382,7 +6338,7 @@
       } catch (e) {}
       setTimeout(() => {
         const clean = window.location.href.split('?')[0].split('#')[0];
-        window.location.replace(`${clean}?v=30&t=${Date.now()}`);
+        window.location.replace(`${clean}?v=31&t=${Date.now()}`);
       }, 400);
     }
 
@@ -5646,6 +6602,7 @@
       } catch (e) {}
       checkSamsungRoutineURL();
       syncSoundUI();
+      syncVoiceUI();
       syncBudgetInputs();
       const m = computeMetrics();
       overrideMood = 'welcome';
