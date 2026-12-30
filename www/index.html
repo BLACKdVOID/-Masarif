@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
-  <title>مصاريف v31</title>
+  <title>مصاريف v32</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,10 +39,14 @@
       --purple-soft: rgba(167, 139, 250, 0.14);
       --hero-bg: linear-gradient(165deg, #111828 0%, #0b0f19 100%);
       --hero-border: rgba(255, 255, 255, 0.13);
+      --card-radius: 16px;
+      --hero-radius: 22px;
+      --card-shadow: none;
       --qbtn-bg: #0f1420;
       --qbtn-border: rgba(255, 255, 255, 0.08);
       --qbtn-text: #fca5a5;
       --qbtn-border-style: solid;
+      --qbtn-radius: 13px;
       --fab-bg: linear-gradient(135deg, #3b82f6, #2563eb);
       --fab-shadow: rgba(37, 99, 235, 0.45);
       --nav-bg: rgba(8, 11, 18, 0.94);
@@ -93,55 +97,135 @@
       z-index: 999;
     }
 
-    /* Full-Screen Dynamic Character Edge & Bottom Props Overlay */
+    /* Full-Screen Illustrated SVG World Backdrop (180-degree Theme Engine) */
+    #theme-world-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+      transition: opacity 0.4s ease;
+    }
+
+    #theme-world-bg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Full-Screen Dynamic Character Edge Overlay */
     #theme-edge-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 35;
       overflow: hidden;
-      transition: opacity 0.35s ease;
     }
 
-    .edge-prop {
-      position: absolute;
-      font-size: 24px;
-      opacity: 0.78;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
-      user-select: none;
-      animation: edgeBob 3.6s ease-in-out infinite;
+    /* === 180-DEGREE WORLD ARCHITECTURES === */
+    body[data-world="alley"] .hero,
+    body[data-world="alley"] .stat-tile,
+    body[data-world="alley"] .tx-item {
+      border-style: dashed !important;
+      border-width: 1.5px !important;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65), 0 6px 14px rgba(0, 0, 0, 0.5);
+    }
+    body[data-world="alley"] .q-btn {
+      border-style: dashed !important;
+      border-width: 1.5px !important;
+      background: repeating-linear-gradient(-45deg, #1f1c17 0 6px, #171410 6px 12px) !important;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.55);
     }
 
-    .edge-prop.p-bl { bottom: calc(var(--safe-bottom) + 54px); left: 4px; font-size: 28px; animation-delay: 0s; }
-    .edge-prop.p-br { bottom: calc(var(--safe-bottom) + 54px); right: 4px; font-size: 28px; animation-delay: 0.8s; }
-    .edge-prop.p-ml { top: 44%; left: -4px; font-size: 21px; opacity: 0.58; animation-delay: 1.4s; }
-    .edge-prop.p-mr { top: 44%; right: -4px; font-size: 21px; opacity: 0.58; animation-delay: 2.1s; }
-    .edge-prop.p-tl { top: calc(var(--safe-top) + 46px); left: 2px; font-size: 18px; opacity: 0.5; animation-delay: 0.5s; }
-    .edge-prop.p-tr { top: calc(var(--safe-top) + 46px); right: 2px; font-size: 18px; opacity: 0.5; animation-delay: 1.7s; }
-
-    @keyframes edgeBob {
-      0%, 100% { transform: translateY(0px) rotate(-4deg); }
-      50% { transform: translateY(-6px) rotate(4deg); }
+    body[data-world="royal"] .hero {
+      border: 2px solid rgba(250, 204, 21, 0.65) !important;
+      box-shadow: inset 0 0 0 3px rgba(180, 83, 9, 0.3), 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 24px rgba(250, 204, 21, 0.14);
+    }
+    body[data-world="royal"] .stat-tile,
+    body[data-world="royal"] .q-btn {
+      border: 1.5px solid rgba(250, 204, 21, 0.48) !important;
+      box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), 0 4px 12px rgba(0, 0, 0, 0.5);
     }
 
-    body[data-theme="beggar"] .edge-prop {
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85)) saturate(0.85);
+    body[data-world="pixel"] .hero,
+    body[data-world="pixel"] .stat-tile,
+    body[data-world="pixel"] .tx-item,
+    body[data-world="pixel"] .fab {
+      border-radius: 4px !important;
+      border: 3px solid #000 !important;
+      box-shadow: 4px 4px 0 #000 !important;
+    }
+    body[data-world="pixel"] .q-btn {
+      border-radius: 4px !important;
+      background: linear-gradient(180deg, #facc15 0%, #d97706 100%) !important;
+      border: 3px solid #000 !important;
+      color: #1c1917 !important;
+      box-shadow: inset 3px 3px 0 #fef08a, inset -3px -3px 0 #92400e, 3px 3px 0 #000 !important;
+      font-weight: 900 !important;
     }
 
-    body[data-theme="beggar"] #theme-edge-layer::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: calc(var(--safe-bottom) + 48px);
-      height: 26px;
-      background: repeating-linear-gradient(-45deg, rgba(120, 113, 108, 0.16) 0 10px, rgba(41, 37, 36, 0.24) 10px 20px);
-      border-top: 1px dashed rgba(168, 162, 158, 0.25);
+    body[data-world="manga"] .hero,
+    body[data-world="manga"] .stat-tile,
+    body[data-world="manga"] .tx-item,
+    body[data-world="manga"] .q-btn,
+    body[data-world="manga"] .fab {
+      border-radius: 8px !important;
+      border: 2.5px solid #000 !important;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.92) !important;
     }
 
-    .speech-bubble.speaking {
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
-      border-color: rgba(56, 189, 248, 0.65) !important;
+    body[data-world="gotham"] .hero,
+    body[data-world="gotham"] .stat-tile,
+    body[data-world="gotham"] .tx-item,
+    body[data-world="gotham"] .q-btn {
+      border-radius: 6px !important;
+      border-color: rgba(250, 204, 21, 0.34) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78);
+    }
+
+    body[data-world="void"] .hero,
+    body[data-world="void"] .stat-tile,
+    body[data-world="void"] .tx-item,
+    body[data-world="void"] .q-btn {
+      background: rgba(12, 14, 34, 0.68) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(125, 211, 252, 0.42) !important;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.14);
+    }
+
+    body[data-world="shrine"] .hero,
+    body[data-world="shrine"] .stat-tile,
+    body[data-world="shrine"] .tx-item,
+    body[data-world="shrine"] .q-btn {
+      border-radius: 4px !important;
+      border: 1.5px solid rgba(239, 68, 68, 0.55) !important;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.18);
+    }
+
+    body[data-world="imperial"] .hero,
+    body[data-world="imperial"] .stat-tile,
+    body[data-world="imperial"] .tx-item,
+    body[data-world="imperial"] .q-btn,
+    body[data-world="hud"] .hero,
+    body[data-world="hud"] .stat-tile,
+    body[data-world="hud"] .tx-item,
+    body[data-world="hud"] .q-btn,
+    body[data-world="lab"] .hero,
+    body[data-world="lab"] .stat-tile,
+    body[data-world="lab"] .q-btn {
+      border-radius: 5px !important;
+      letter-spacing: 0.2px;
+    }
+
+    body[data-world="swamp"] .hero,
+    body[data-world="swamp"] .stat-tile,
+    body[data-world="swamp"] .q-btn {
+      border-radius: 14px !important;
+      border: 2px solid rgba(132, 204, 22, 0.42) !important;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.45);
     }
 
     /* Sleek Bottom Toast Pill (Never covers header!) */
@@ -434,16 +518,16 @@
 
     .mascot-wrap {
       position: relative;
-      width: 104px;
-      height: 104px;
+      width: 116px;
+      height: 116px;
       cursor: pointer;
       user-select: none;
       touch-action: none;
     }
 
     #mascot-canvas {
-      width: 104px;
-      height: 104px;
+      width: 116px;
+      height: 116px;
       display: block;
     }
 
@@ -506,8 +590,8 @@
       cursor: pointer;
       margin-bottom: 11px;
       transition: border-color 0.2s ease;
-      direction: ltr;
-      text-align: left;
+      direction: auto;
+      text-align: start;
       unicode-bidi: plaintext;
       display: flex;
       align-items: center;
@@ -1649,6 +1733,7 @@
   </style>
 </head>
 <body>
+  <div id="theme-world-bg" aria-hidden="true"></div>
   <canvas id="fx-canvas"></canvas>
   <div id="theme-edge-layer" aria-hidden="true"></div>
 
@@ -1716,12 +1801,11 @@
           </svg>
         </div>
         <h1>مصاريف</h1>
-        <span class="ver-pill">v31</span>
+        <span class="ver-pill">v32</span>
       </div>
       <div class="top-right">
         <button type="button" id="roster-btn" class="hdr-icon-btn" onclick="openRoster()" title="قائمة الشخصيات (30)">🎭</button>
         <button type="button" id="cameo-dice-btn" class="hdr-icon-btn" onclick="triggerRandomCameo(true)" title="شطحة عشوائية">🎲</button>
-        <button type="button" id="voice-toggle-btn" class="hdr-icon-btn" onclick="toggleVoice()" title="صوت الشخصية (إنجليزي)">🗣️</button>
         <button type="button" id="sound-toggle-btn" class="hdr-icon-btn" onclick="toggleSound()" title="المؤثرات الصوتية">🔊</button>
       </div>
     </header>
@@ -1753,7 +1837,7 @@
 
           <div class="mascot-col">
             <div class="mascot-wrap" id="mascot-wrap" onclick="pokeMascot()">
-              <canvas id="mascot-canvas" width="104" height="104"></canvas>
+              <canvas id="mascot-canvas" width="116" height="116"></canvas>
             </div>
             <button type="button" id="cameo-pill" class="cameo-pill" onclick="openRoster()">
               <span id="cameo-pill-label">🎭 Heisenberg</span>
@@ -1762,8 +1846,8 @@
           </div>
         </div>
 
-        <div id="speech-bubble" class="speech-bubble good" dir="ltr" onclick="cycleSpeech()">
-          <span id="speech-text">Locked in. Let's check today's budget.</span>
+        <div id="speech-bubble" class="speech-bubble good" dir="auto" onclick="cycleSpeech()">
+          <span id="speech-text">باقي لك اليوم 100.</span>
           <button type="button" id="speech-ai-btn" class="speech-ai-btn" onclick="askMascotAI(event)" title="تعليق ذكي من Gemini" aria-label="تعليق ذكي">✨</button>
         </div>
 
@@ -2391,10 +2475,9 @@
       const fixedDaily = keepFixedDaily || Math.max(1, Math.floor(keepBudget / days));
       const budget = round1(keepBudget > 0 ? keepBudget : fixedDaily * days);
       return {
-        version: '31',
+        version: '32',
         onboarded: keepOnboard,
         soundEnabled: keepSound !== false,
-        voiceEnabled: true,
         budgetMode: mode,
         budget: budget,
         fixedDailyLimit: fixedDaily,
@@ -2469,10 +2552,9 @@
       if (rolloverAnchorDate < startDate) rolloverAnchorDate = startDate;
 
       return {
-        version: '31',
+        version: '32',
         onboarded: Boolean(obj.onboarded || obj.onboardingDone || transactions.length > 0),
         soundEnabled: obj.soundEnabled !== false,
-        voiceEnabled: obj.voiceEnabled !== false,
         budgetMode,
         budget,
         fixedDailyLimit,
@@ -2574,7 +2656,6 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         persistState();
         syncSoundUI();
-        syncVoiceUI();
         syncBudgetInputs();
         refreshSpeechAndRender(false);
       }
@@ -2600,250 +2681,7 @@
       showToast(state.soundEnabled ? 'تم تشغيل المؤثرات الصوتية 🔊' : 'تم كتم المؤثرات الصوتية 🔇');
     }
 
-    function syncVoiceUI() {
-      const btn = document.getElementById('voice-toggle-btn');
-      if (!btn) return;
-      const on = state.voiceEnabled !== false;
-      btn.textContent = on ? '🗣️' : '🤐';
-      btn.classList.toggle('muted', !on);
-    }
-
-    function toggleVoice() {
-      state.voiceEnabled = !(state.voiceEnabled !== false);
-      syncVoiceUI();
-      persistState();
-      if (!state.voiceEnabled) {
-        VoiceEngine.stop();
-        showToast('تم كتم صوت الشخصية 🤐');
-      } else {
-        SoundEngine.playTap();
-        const curTxt = (document.getElementById('speech-text') || {}).textContent || '';
-        const persona = mascot.cameo || mascot.outfit || mascot.mood || 'default';
-        if (curTxt) VoiceEngine.speak(curTxt, persona);
-        showToast('تم تشغيل صوت الشخصية بالإنجليزي 🗣️');
-      }
-    }
-
-    /* ==================== 3b. LIVE NATURAL ENGLISH VOICE ENGINE (GEMINI 3.8 TTS + FALLBACK) ==================== */
-    const VOICE_PROFILES = {
-      default:    { voice: 'Puck',       style: 'natural warm witty young anime companion, casual expressive everyday English, never robotic', pitch: 1.08, rate: 1.02 },
-      welcome:    { voice: 'Puck',       style: 'upbeat friendly anime partner greeting a friend, bright natural energy', pitch: 1.12, rate: 1.03 },
-      clean:      { voice: 'Puck',       style: 'impressed cheerful anime buddy giving genuine praise, warm smile in voice', pitch: 1.1, rate: 1.0 },
-      chill:      { voice: 'Zephyr',     style: 'relaxed cool supportive friend, natural conversational cadence', pitch: 1.04, rate: 1.0 },
-      mid:        { voice: 'Zephyr',     style: 'casual cautionary friend giving a playful nudge, conversational English', pitch: 1.0, rate: 1.0 },
-      low:        { voice: 'Puck',       style: 'nervous worried buddy warning about running low, slightly hurried and expressive', pitch: 1.12, rate: 1.08 },
-      king:       { voice: 'Orus',       style: 'pompous regal royal monarch speaking with proud aristocratic swagger and amusement', pitch: 0.9, rate: 0.95 },
-      beggar:     { voice: 'Enceladus',  style: 'dramatic pitiful broke friend whining in comedic despair, trembling sigh', pitch: 0.92, rate: 0.92 },
-      over:       { voice: 'Fenrir',     style: 'exasperated dramatic buddy panicking over broken budget, comedic disbelief', pitch: 0.96, rate: 1.06 },
-      broke:      { voice: 'Enceladus',  style: 'hollow defeated comedic despair, dramatic whisper of total emptiness', pitch: 0.85, rate: 0.88 },
-      celebrate:  { voice: 'Aoede',      style: 'excited joyful anime celebration, beaming pride and sparkle in voice', pitch: 1.16, rate: 1.05 },
-      petting:    { voice: 'Kore',       style: 'flustered tsundere anime character blushing happily while getting headpats, warm and shy', pitch: 1.2, rate: 1.02 },
-      pokeAngry:  { voice: 'Fenrir',     style: 'annoyed snappy anime buddy telling you to stop poking, fiery comedic irritation', pitch: 1.02, rate: 1.1 },
-
-      // 30 Iconic Cameo Voice Impersonations
-      heisenberg: { voice: 'Charon',     style: 'gritty intense raspy middle-aged chemistry mastermind, measured cold menace and dry authority', pitch: 0.82, rate: 0.92 },
-      vergil:     { voice: 'Orus',       style: 'ice-cold composed aristocratic swordsman, crisp aloof disdain and quiet power', pitch: 0.88, rate: 0.95 },
-      luffy:      { voice: 'Puck',       style: 'wildly enthusiastic carefree pirate boy, loud grinning energy and childlike excitement', pitch: 1.18, rate: 1.1 },
-      zoro:       { voice: 'Algenib',    style: 'gruff gravelly stoic swordsman, deadpan low growl and lazy confidence', pitch: 0.82, rate: 0.94 },
-      gojo:       { voice: 'Zephyr',     style: 'cocky playful effortlessly cool anime mentor, smooth teasing smirk in voice', pitch: 1.05, rate: 1.04 },
-      sukuna:     { voice: 'Charon',     style: 'deep sinister amused demon king, dark mocking arrogance and booming menace', pitch: 0.75, rate: 0.9 },
-      kratos:     { voice: 'Charon',     style: 'ultra-deep rumbling Spartan warrior bass, stern gravelly sparse delivery', pitch: 0.68, rate: 0.86 },
-      arthur:     { voice: 'Algenib',    style: 'weathered warm Southern cowboy outlaw drawl, gravelly sincere frontier grit', pitch: 0.84, rate: 0.91 },
-      cj:         { voice: 'Fenrir',     style: 'laid-back streetwise 90s Los Angeles guy, exasperated comedic disbelief', pitch: 0.96, rate: 1.03 },
-      batman:     { voice: 'Charon',     style: 'deep gravelly nocturnal vigilante whisper, brooding dark dead-serious grit', pitch: 0.72, rate: 0.9 },
-      bully:      { voice: 'Puck',       style: 'smug petty sarcastic cocky jerk, taunting dry smirk and casual disrespect', pitch: 1.04, rate: 1.02 },
-      omniman:    { voice: 'Orus',       style: 'commanding stern booming fatherly superhero lecturing with scary intensity', pitch: 0.78, rate: 0.95 },
-      homelander: { voice: 'Orus',       style: 'unnaturally polite unhinged narcissistic superhero, tense forced smile barely hiding rage', pitch: 0.95, rate: 0.97 },
-      thanos:     { voice: 'Charon',     style: 'calm philosophical booming titan, heavy resonant inevitability and solemn weight', pitch: 0.7, rate: 0.86 },
-      jotaro:     { voice: 'Algenib',    style: 'ultra-cool stoic delinquent teen, low bored monotone with quiet badass edge', pitch: 0.82, rate: 0.94 },
-      saitama:    { voice: 'Enceladus',  style: 'completely flat deadpan unbothered bored guy, casual minimal effort', pitch: 0.98, rate: 0.96 },
-      goku:       { voice: 'Puck',       style: 'cheerful bright energetic martial arts hero, friendly enthusiastic shonen spirit', pitch: 1.16, rate: 1.08 },
-      mario:      { voice: 'Puck',       style: 'bouncy cheerful theatrical Italian plumber accent, joyful upbeat exclamation', pitch: 1.24, rate: 1.08 },
-      geralt:     { voice: 'Algenib',    style: 'dry raspy low monster-hunter growl, weary sarcastic medieval deadpan', pitch: 0.76, rate: 0.9 },
-      saul:       { voice: 'Sadaltager', style: 'fast-talking slick charismatic shady lawyer, energetic sales pitch charm', pitch: 1.04, rate: 1.12 },
-      bateman:    { voice: 'Orus',       style: 'polished obsessively articulate 80s Wall Street yuppie, eerily calm perfectionist', pitch: 0.96, rate: 0.98 },
-      gigachad:   { voice: 'Charon',     style: 'ultra-deep stoic effortlessly calm alpha baritone, minimal composed chad energy', pitch: 0.7, rate: 0.88 },
-      vader:      { voice: 'Charon',     style: 'slow booming resonant dark lord bass, ominous heavy theatrical command', pitch: 0.65, rate: 0.82 },
-      loki:       { voice: 'Orus',       style: 'theatrical posh mischievous British trickster, witty dramatic flair', pitch: 0.98, rate: 1.0 },
-      deadpool:   { voice: 'Sadaltager', style: 'snarky fast-talking fourth-wall-breaking wiseass mercenary, playful chaotic wit', pitch: 1.06, rate: 1.12 },
-      aizen:      { voice: 'Orus',       style: 'silky calm intellectual mastermind, polite chilling superiority', pitch: 0.86, rate: 0.92 },
-      levi:       { voice: 'Algenib',    style: 'cold blunt clipped clean-freak captain, dry tired irritation', pitch: 0.84, rate: 0.98 },
-      chief:      { voice: 'Charon',     style: 'calm gravel-voiced stoic sci-fi super-soldier, brief mission-focused grit', pitch: 0.74, rate: 0.9 },
-      dante:      { voice: 'Fenrir',     style: 'cocky stylish rock-and-roll demon hunter, swaggering playful coolness', pitch: 0.96, rate: 1.04 },
-      shrek:      { voice: 'Algenib',    style: 'booming gruff Scottish ogre, grumpy comedic roar with warm undertone', pitch: 0.78, rate: 0.92 }
-    };
-
-    function buildTtsPayload(text, profile, model) {
-      const p = profile || VOICE_PROFILES.default;
-      return {
-        model: model || 'gemini-3.8-flash-lite-tts',
-        input: [{
-          type: 'user_input',
-          content: [{
-            type: 'text',
-            text: String(text || '').trim(),
-            annotations: [{
-              type: 'speech_metadata',
-              style: p.style
-            }]
-          }]
-        }],
-        response_format: { type: 'audio' },
-        generation_config: {
-          speech_config: [{ voice: p.voice }]
-        }
-      };
-    }
-
-    function extractTtsAudioBase64(data) {
-      if (!data || !Array.isArray(data.steps)) return '';
-      for (let i = data.steps.length - 1; i >= 0; i--) {
-        const st = data.steps[i];
-        if (st && st.type === 'model_output' && Array.isArray(st.content)) {
-          const aud = st.content.find(c => c && c.type === 'audio' && c.data);
-          if (aud) return aud.data;
-        }
-      }
-      return '';
-    }
-
-    const VoiceEngine = (() => {
-      const cache = new Map();
-      const MAX_CACHE = 40;
-      let currentAudio = null;
-      let seq = 0;
-
-      function setSpeakingUI(active) {
-        const b = document.getElementById('speech-bubble');
-        if (b) b.classList.toggle('speaking', !!active);
-      }
-
-      function stop() {
-        seq++;
-        if (currentAudio) {
-          try { currentAudio.pause(); currentAudio.src = ''; } catch (e) {}
-          currentAudio = null;
-        }
-        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
-        setSpeakingUI(false);
-      }
-
-      function cleanForSpeech(raw) {
-        return String(raw || '')
-          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
-          .replace(/\|/g, ', ')
-          .replace(/\s+/g, ' ')
-          .trim();
-      }
-
-      function pickBrowserVoice() {
-        try {
-          if (!window.speechSynthesis) return null;
-          const voices = window.speechSynthesis.getVoices() || [];
-          if (!voices.length) return null;
-          return voices.find(v => /^en[-_](US|GB)/i.test(v.lang) && /natural|neural|google|samantha|daniel|alex/i.test(v.name))
-            || voices.find(v => /^en[-_]/i.test(v.lang))
-            || voices[0];
-        } catch (e) { return null; }
-      }
-
-      function speakBrowserFallback(text, profile, mySeq) {
-        try {
-          if (!window.speechSynthesis || mySeq !== seq) return;
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'en-US';
-          u.pitch = Math.max(0.5, Math.min(1.6, profile.pitch || 1.0));
-          u.rate = Math.max(0.75, Math.min(1.3, profile.rate || 1.0));
-          const v = pickBrowserVoice();
-          if (v) u.voice = v;
-          u.onstart = () => { if (mySeq === seq) { setSpeakingUI(true); triggerMascotTalk(text, Math.max(1.2, text.length * 0.065)); } };
-          u.onend = () => { if (mySeq === seq) setSpeakingUI(false); };
-          u.onerror = () => { if (mySeq === seq) setSpeakingUI(false); };
-          window.speechSynthesis.speak(u);
-        } catch (e) { setSpeakingUI(false); }
-      }
-
-      function playBase64Wav(b64, text, mySeq) {
-        if (mySeq !== seq || !b64) return;
-        const audio = new Audio('data:audio/wav;base64,' + b64);
-        currentAudio = audio;
-        audio.onplay = () => {
-          if (mySeq !== seq) { try { audio.pause(); } catch (e) {} return; }
-          setSpeakingUI(true);
-          const dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : Math.max(1.4, text.length * 0.065);
-          triggerMascotTalk(text, dur);
-        };
-        audio.onloadedmetadata = () => {
-          if (mySeq === seq && audio.duration && isFinite(audio.duration) && !audio.paused) {
-            triggerMascotTalk(text, audio.duration);
-          }
-        };
-        audio.onended = () => { if (mySeq === seq) { currentAudio = null; setSpeakingUI(false); } };
-        audio.onerror = () => { if (mySeq === seq) { currentAudio = null; setSpeakingUI(false); } };
-        audio.play().catch(() => { if (mySeq === seq) setSpeakingUI(false); });
-      }
-
-      async function speak(rawText, personaKey) {
-        if (!state || state.voiceEnabled === false) return;
-        const text = cleanForSpeech(rawText);
-        if (!text || text.length < 2) return;
-        // Skip Arabic-only strings if any sneak in
-        if (!/[A-Za-z]/.test(text)) return;
-
-        stop();
-        const mySeq = seq;
-        const key = VOICE_PROFILES[personaKey] ? personaKey : 'default';
-        const profile = VOICE_PROFILES[key];
-        const cacheKey = `${key}|${text}`;
-
-        if (cache.has(cacheKey)) {
-          playBase64Wav(cache.get(cacheKey), text, mySeq);
-          return;
-        }
-
-        const apiKey = (localStorage.getItem('masarif_gemini_api_key') || '').trim();
-        if (!apiKey) {
-          speakBrowserFallback(text, profile, mySeq);
-          return;
-        }
-
-        try {
-          const models = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
-          let b64 = '';
-          for (const model of models) {
-            if (mySeq !== seq) return;
-            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-              body: JSON.stringify(buildTtsPayload(text, profile, model))
-            });
-            if (res.ok) {
-              const data = await res.json();
-              b64 = extractTtsAudioBase64(data);
-              if (b64) break;
-            }
-          }
-          if (mySeq !== seq) return;
-          if (b64) {
-            if (cache.size >= MAX_CACHE) {
-              const oldest = cache.keys().next().value;
-              cache.delete(oldest);
-            }
-            cache.set(cacheKey, b64);
-            playBase64Wav(b64, text, mySeq);
-          } else {
-            speakBrowserFallback(text, profile, mySeq);
-          }
-        } catch (e) {
-          if (mySeq === seq) speakBrowserFallback(text, profile, mySeq);
-        }
-      }
-
-      return { speak, stop };
-    })();
-
-    /* ==================== 3c. FULL-SCREEN DYNAMIC CHARACTER THEMES & EDGE PROPS ==================== */
+    /* ==================== 3c. FULL-SCREEN 180-DEGREE CHARACTER WORLD THEMES ==================== */
     const THEME_CONFIGS = {
       default: {
         bg: '#080b12', surface: '#0f1420', surface2: '#151c2c', accent: '#3b82f6',
@@ -3128,6 +2966,276 @@
       }
     };
 
+    const WORLD_BY_THEME = {
+      default: 'default', beggar: 'alley', king: 'royal', celebrate: 'default', petting: 'default',
+      heisenberg: 'lab', vergil: 'storm', luffy: 'manga', zoro: 'shrine', gojo: 'void',
+      sukuna: 'shrine', kratos: 'nordic', arthur: 'western', cj: 'street', batman: 'gotham',
+      bully: 'street', omniman: 'manga', homelander: 'gotham', thanos: 'void', jotaro: 'manga',
+      saitama: 'manga', goku: 'manga', mario: 'pixel', geralt: 'nordic', saul: 'western',
+      bateman: 'gotham', gigachad: 'nordic', vader: 'imperial', loki: 'royal', deadpool: 'manga',
+      aizen: 'void', levi: 'nordic', chief: 'hud', dante: 'shrine', shrek: 'swamp'
+    };
+
+    const SCENE_FX_BY_THEME = {
+      beggar: 'flies', batman: 'rain', vergil: 'slashes_blue', sukuna: 'slashes_red',
+      goku: 'ki', kratos: 'snow', geralt: 'snow'
+    };
+
+    function renderWorldSceneSVG(world, key, accent) {
+      if (world === 'alley') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <pattern id="brick" width="44" height="22" patternUnits="userSpaceOnUse">
+              <rect width="44" height="22" fill="#12100d"/>
+              <path d="M0 11 H44 M22 0 V11 M0 11 V22 M44 11 V22" stroke="#1e1a15" stroke-width="1.4"/>
+            </pattern>
+            <linearGradient id="alleyFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#090807" stop-opacity="0.88"/>
+              <stop offset="65%" stop-color="#0d0b09" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#0a0907" stop-opacity="0.92"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="800" fill="url(#brick)"/>
+          <rect width="360" height="800" fill="url(#alleyFade)"/>
+          <!-- Cracked asphalt ground -->
+          <rect x="0" y="695" width="360" height="105" fill="#171512"/>
+          <path d="M0 695 H360 M40 715 L95 725 L120 740 M240 708 L280 728 L265 752" stroke="#2c2823" stroke-width="2" fill="none"/>
+          <!-- Rusted Green Dumpster on Bottom-Left -->
+          <g transform="translate(-8, 610)">
+            <rect x="6" y="18" width="118" height="78" rx="3" fill="#233126" stroke="#121a14" stroke-width="2.5"/>
+            <path d="M26 24 V90 M52 24 V90 M78 24 V90 M104 24 V90" stroke="#1a251c" stroke-width="3"/>
+            <polygon points="0,18 128,18 120,6 8,6" fill="#1c271f" stroke="#0f1510" stroke-width="2"/>
+            <!-- Overflowing black trash bags -->
+            <ellipse cx="38" cy="10" rx="22" ry="14" fill="#18181b"/>
+            <ellipse cx="78" cy="12" rx="24" ry="15" fill="#111113"/>
+            <ellipse cx="116" cy="84" rx="20" ry="14" fill="#18181b"/>
+            <!-- Stink lines -->
+            <path d="M35 -8 Q29 -22 36 -34 M68 -10 Q75 -24 67 -38 M96 -6 Q90 -20 97 -32" stroke="#84a98c" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- Crushed cans & cardboard box on Bottom-Right -->
+          <g transform="translate(248, 646)">
+            <polygon points="10,48 92,48 84,12 18,16" fill="#3f3122" stroke="#1f170f" stroke-width="2"/>
+            <line x1="50" y1="14" x2="52" y2="48" stroke="#291f15" stroke-width="1.8"/>
+            <ellipse cx="18" cy="54" rx="11" ry="6" fill="#78716c" transform="rotate(-12 18 54)"/>
+            <rect x="64" y="50" width="16" height="9" rx="2" fill="#a8a29e" transform="rotate(15 72 54)"/>
+          </g>
+        </svg>`;
+      }
+      if (world === 'royal') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMin slice">
+          <defs>
+            <radialGradient id="sunGold" cx="50%" cy="14%" r="65%">
+              <stop offset="0%" stop-color="#facc15" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#0e0b05" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="curtL" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#7f1d1d" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#450a0a" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="curtR" x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0%" stop-color="#7f1d1d" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#450a0a" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="800" fill="url(#sunGold)"/>
+          <!-- Sunburst Throne Rays -->
+          <g stroke="#facc15" stroke-opacity="0.09" stroke-width="22">
+            <line x1="180" y1="90" x2="0" y2="0"/><line x1="180" y1="90" x2="360" y2="0"/>
+            <line x1="180" y1="90" x2="0" y2="380"/><line x1="180" y1="90" x2="360" y2="380"/>
+            <line x1="180" y1="90" x2="90" y2="760"/><line x1="180" y1="90" x2="270" y2="760"/>
+          </g>
+          <!-- Draped Royal Velvet Curtains -->
+          <path d="M0 0 H74 Q36 220 52 520 Q30 680 0 800 Z" fill="url(#curtL)"/>
+          <path d="M360 0 H286 Q324 220 308 520 Q330 680 360 800 Z" fill="url(#curtR)"/>
+          <!-- Gilded Corner Filigree -->
+          <path d="M12 12 H76 M12 12 V76 M348 12 H284 M348 12 V76" stroke="#facc15" stroke-opacity="0.35" stroke-width="2" fill="none"/>
+        </svg>`;
+      }
+      if (world === 'gotham') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="beam" x1="0.8" y1="1" x2="0.2" y2="0">
+              <stop offset="0%" stop-color="#facc15" stop-opacity="0.26"/>
+              <stop offset="100%" stop-color="#facc15" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <!-- Batsignal Spotlight Beam -->
+          <polygon points="270,690 310,690 165,45 35,120" fill="url(#beam)"/>
+          <ellipse cx="102" cy="86" rx="46" ry="30" fill="#facc15" fill-opacity="0.16" transform="rotate(-14 102 86)"/>
+          <!-- Bat Silhouette inside signal -->
+          <path d="M102 74 L106 81 L118 76 Q114 86 124 89 Q110 90 102 97 Q94 90 80 89 Q90 86 86 76 L98 81 Z" fill="#05070c" fill-opacity="0.72" transform="rotate(-14 102 86)"/>
+          <!-- Gotham Gothic Skyline -->
+          <path d="M0 800 V615 H36 V560 L54 530 L72 560 V640 H108 V585 H148 V660 H195 V595 L214 555 L233 595 V650 H272 V575 H318 V625 H360 V800 Z" fill="#020308"/>
+          <g fill="#facc15" fill-opacity="0.16">
+            <rect x="46" y="580" width="5" height="9"/><rect x="57" y="580" width="5" height="9"/>
+            <rect x="118" y="605" width="6" height="8"/><rect x="130" y="620" width="6" height="8"/>
+            <rect x="284" y="595" width="6" height="10"/><rect x="298" y="612" width="6" height="10"/>
+          </g>
+        </svg>`;
+      }
+      if (world === 'void') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="voidCore" cx="50%" cy="32%" r="48%">
+              <stop offset="0%" stop-color="#02040a"/>
+              <stop offset="38%" stop-color="#02040a"/>
+              <stop offset="46%" stop-color="${accent}" stop-opacity="0.45"/>
+              <stop offset="56%" stop-color="#a855f7" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#050410" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="360" height="800" fill="url(#voidCore)"/>
+          <circle cx="180" cy="256" r="118" fill="none" stroke="${accent}" stroke-opacity="0.28" stroke-width="1.6"/>
+          <circle cx="180" cy="256" r="154" fill="none" stroke="#a855f7" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="10 8"/>
+          <ellipse cx="180" cy="256" rx="220" ry="52" fill="none" stroke="#7dd3fc" stroke-opacity="0.22" stroke-width="2" transform="rotate(-18 180 256)"/>
+        </svg>`;
+      }
+      if (world === 'shrine') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMax slice">
+          <!-- Blood Moon -->
+          <circle cx="180" cy="175" r="95" fill="#dc2626" fill-opacity="0.16"/>
+          <circle cx="180" cy="175" r="72" fill="#ef4444" fill-opacity="0.18"/>
+          <!-- Torii Shrine Gate Silhouette -->
+          <g fill="#1c0508" stroke="#dc2626" stroke-opacity="0.28" stroke-width="1.5">
+            <path d="M22 510 Q180 538 338 510 L328 532 Q180 554 32 532 Z"/>
+            <rect x="46" y="556" width="268" height="16"/>
+            <rect x="74" y="534" width="24" height="266"/>
+            <rect x="262" y="534" width="24" height="266"/>
+          </g>
+          <!-- Diagonal Slash Scars -->
+          <path d="M-10 260 L370 110 M-10 490 L370 370" stroke="#ef4444" stroke-opacity="0.22" stroke-width="2.2"/>
+        </svg>`;
+      }
+      if (world === 'lab') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <pattern id="labGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M32 0 H0 V32" fill="none" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="360" height="800" fill="url(#labGrid)"/>
+          <!-- Breaking Bad Periodic Table Tiles [Br] [Ba] -->
+          <g transform="translate(18, 520)" opacity="0.26">
+            <rect width="62" height="62" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+            <text x="54" y="16" fill="#bbf7d0" font-size="11" font-weight="800" text-anchor="end">35</text>
+            <text x="31" y="46" fill="#ffffff" font-size="30" font-weight="900" text-anchor="middle">Br</text>
+          </g>
+          <g transform="translate(278, 560)" opacity="0.26">
+            <rect width="62" height="62" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+            <text x="54" y="16" fill="#bbf7d0" font-size="11" font-weight="800" text-anchor="end">56</text>
+            <text x="31" y="46" fill="#ffffff" font-size="30" font-weight="900" text-anchor="middle">Ba</text>
+          </g>
+          <!-- New Mexico Desert Mesa Horizon -->
+          <path d="M0 800 V710 L55 685 H135 L165 710 H240 L278 680 H330 L360 706 V800 Z" fill="#040b0d"/>
+        </svg>`;
+      }
+      if (world === 'pixel') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <pattern id="marioBrick" width="36" height="24" patternUnits="userSpaceOnUse">
+              <rect width="36" height="24" fill="#9a3412" stroke="#1c1917" stroke-width="2.5"/>
+              <line x1="18" y1="0" x2="18" y2="12" stroke="#1c1917" stroke-width="2.5"/>
+              <line x1="0" y1="12" x2="36" y2="12" stroke="#1c1917" stroke-width="2.5"/>
+            </pattern>
+          </defs>
+          <!-- Retro Mario Green Warp Pipes -->
+          <g transform="translate(6, 595)">
+            <rect x="0" y="0" width="66" height="24" fill="#16a34a" stroke="#000" stroke-width="3"/>
+            <rect x="8" y="3" width="12" height="18" fill="#4ade80" fill-opacity="0.5"/>
+            <rect x="6" y="24" width="54" height="120" fill="#15803d" stroke="#000" stroke-width="3"/>
+            <rect x="13" y="26" width="10" height="110" fill="#4ade80" fill-opacity="0.4"/>
+          </g>
+          <g transform="translate(288, 625)">
+            <rect x="0" y="0" width="66" height="24" fill="#16a34a" stroke="#000" stroke-width="3"/>
+            <rect x="8" y="3" width="12" height="18" fill="#4ade80" fill-opacity="0.5"/>
+            <rect x="6" y="24" width="54" height="100" fill="#15803d" stroke="#000" stroke-width="3"/>
+          </g>
+          <!-- Iconic Brick Ground Floor -->
+          <rect x="0" y="728" width="360" height="72" fill="url(#marioBrick)"/>
+        </svg>`;
+      }
+      if (world === 'storm') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMid slice">
+          <!-- Yamato Dimensional Rift Cracks -->
+          <path d="M290 0 L240 165 L270 210 L175 410 L215 445 L110 800" stroke="#60a5fa" stroke-opacity="0.32" stroke-width="3" fill="none"/>
+          <path d="M290 0 L240 165 L270 210 L175 410 L215 445 L110 800" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1" fill="none"/>
+          <path d="M40 120 L125 260 L95 310 L180 490" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="2" fill="none"/>
+        </svg>`;
+      }
+      if (world === 'manga') {
+        const extra = key === 'jotaro'
+          ? `<text x="16" y="130" fill="#c084fc" fill-opacity="0.22" font-size="48" font-weight="900">ゴ</text><text x="295" y="660" fill="#c084fc" fill-opacity="0.22" font-size="52" font-weight="900">ゴ</text>`
+          : '';
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <pattern id="halftone" width="14" height="14" patternUnits="userSpaceOnUse">
+              <circle cx="7" cy="7" r="1.8" fill="${accent}" fill-opacity="0.12"/>
+            </pattern>
+          </defs>
+          <rect width="360" height="800" fill="url(#halftone)"/>
+          <!-- Manga Radial Action Lines -->
+          <g stroke="${accent}" stroke-opacity="0.12" stroke-width="2">
+            <line x1="180" y1="320" x2="0" y2="0"/><line x1="180" y1="320" x2="360" y2="0"/>
+            <line x1="180" y1="320" x2="0" y2="200"/><line x1="180" y1="320" x2="360" y2="200"/>
+            <line x1="180" y1="320" x2="0" y2="620"/><line x1="180" y1="320" x2="360" y2="620"/>
+            <line x1="180" y1="320" x2="0" y2="800"/><line x1="180" y1="320" x2="360" y2="800"/>
+          </g>
+          ${extra}
+        </svg>`;
+      }
+      if (world === 'imperial') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMid slice">
+          <!-- Death Star Corridor Light Panels -->
+          <g fill="#ffffff" fill-opacity="0.06">
+            <rect x="10" y="90" width="14" height="58" rx="7"/><rect x="10" y="170" width="14" height="58" rx="7"/>
+            <rect x="10" y="250" width="14" height="58" rx="7"/><rect x="336" y="90" width="14" height="58" rx="7"/>
+            <rect x="336" y="170" width="14" height="58" rx="7"/><rect x="336" y="250" width="14" height="58" rx="7"/>
+          </g>
+          <!-- Glowing Red Lightsaber Edge Bar -->
+          <rect x="0" y="120" width="4" height="520" fill="#ef4444" fill-opacity="0.75"/>
+          <rect x="356" y="120" width="4" height="520" fill="#ef4444" fill-opacity="0.75"/>
+        </svg>`;
+      }
+      if (world === 'hud') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMid slice">
+          <!-- UNSC Spartan Visor HUD Brackets -->
+          <path d="M14 54 V20 H54 M346 54 V20 H306 M14 700 V734 H54 M346 700 V734 H306" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="2.5" fill="none"/>
+          <line x1="0" y1="74" x2="360" y2="74" stroke="#4ade80" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="6 6"/>
+        </svg>`;
+      }
+      if (world === 'swamp') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMax slice">
+          <circle cx="290" cy="110" r="46" fill="#fef08a" fill-opacity="0.14"/>
+          <path d="M0 0 Q60 40 20 120 Q0 80 0 0 Z M360 0 Q300 45 340 130 Q360 80 360 0 Z" fill="#1a2e05" fill-opacity="0.75"/>
+          <path d="M0 715 Q90 695 180 715 T360 715 V800 H0 Z" fill="#1a2e05" fill-opacity="0.65"/>
+        </svg>`;
+      }
+      if (world === 'western') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMax slice">
+          <circle cx="180" cy="590" r="110" fill="#f59e0b" fill-opacity="0.14"/>
+          <path d="M0 800 V680 L48 645 H110 L145 690 H230 L275 640 H322 L360 680 V800 Z" fill="#120b05"/>
+        </svg>`;
+      }
+      if (world === 'street') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMax slice">
+          <!-- Los Santos Palm Tree Silhouettes -->
+          <g fill="#030a05" fill-opacity="0.85">
+            <path d="M22 800 Q34 650 48 535 L58 535 Q44 650 38 800 Z"/>
+            <path d="M52 538 Q12 515 -6 545 Q24 532 52 544 M52 538 Q22 490 2 500 Q32 508 52 540 M52 538 Q88 505 112 530 Q78 526 52 544"/>
+            <path d="M338 800 Q326 670 314 575 L304 575 Q316 670 322 800 Z"/>
+            <path d="M308 578 Q348 555 366 585 Q336 572 308 584 M308 578 Q272 545 248 570 Q282 566 308 584"/>
+          </g>
+        </svg>`;
+      }
+      if (world === 'nordic') {
+        return `<svg viewBox="0 0 360 800" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 800 L72 620 L148 725 L230 590 L315 710 L360 650 V800 Z" fill="#090c12" fill-opacity="0.85"/>
+          <circle cx="180" cy="240" r="95" fill="none" stroke="${accent}" stroke-opacity="0.14" stroke-width="4" stroke-dasharray="18 8"/>
+        </svg>`;
+      }
+      return '';
+    }
+
     let activeThemeKey = 'default';
     let activeThemeFxType = 'none';
 
@@ -3145,7 +3253,8 @@
       if (key === activeThemeKey) return;
       activeThemeKey = key;
       const cfg = THEME_CONFIGS[key];
-      activeThemeFxType = cfg.fxType || 'none';
+      const world = WORLD_BY_THEME[key] || 'default';
+      activeThemeFxType = SCENE_FX_BY_THEME[key] || 'none';
       if (typeof ambientParticles !== 'undefined') ambientParticles.length = 0;
 
       const root = document.documentElement;
@@ -3165,6 +3274,7 @@
       root.style.setProperty('--edge-glow', cfg.edgeGlow || 'transparent');
 
       document.body.dataset.theme = key;
+      document.body.dataset.world = world;
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', cfg.bg);
 
@@ -3174,14 +3284,11 @@
       const fab = document.getElementById('fab-btn');
       if (fab) fab.textContent = cfg.fabLabel || '+ عملية جديدة';
 
+      const worldEl = document.getElementById('theme-world-bg');
+      if (worldEl) worldEl.innerHTML = renderWorldSceneSVG(world, key, cfg.accent);
+
       const edgeLayer = document.getElementById('theme-edge-layer');
-      if (edgeLayer) {
-        const slots = ['p-bl', 'p-br', 'p-ml', 'p-mr', 'p-tl', 'p-tr'];
-        const props = cfg.edgeProps || [];
-        edgeLayer.innerHTML = props.slice(0, slots.length).map((em, idx) =>
-          `<span class="edge-prop ${slots[idx]}">${em}</span>`
-        ).join('');
-      }
+      if (edgeLayer) edgeLayer.innerHTML = '';
 
       if (typeof renderQuickButtons === 'function') renderQuickButtons();
     }
@@ -3466,117 +3573,83 @@
 
     const PHRASES = {
       welcome: [
-        "Back again. {rem} left today, {monthRem} for the month.",
-        "Lock in. Daily limit is {limit}.",
-        "{days} days left in the cycle. Stay sharp.",
-        "Balance: {monthRem} | Vault: {piggy}. Ready.",
-        "New day, zero impulse orders. Let's go."
+        "باقي لك اليوم {rem}، وللشهر {monthRem}.",
+        "حدك اليوم {limit} — باقي {days} يوم في الفترة.",
+        "الرصيد المتبقي {monthRem} | الحصالة {piggy}."
       ],
       clean: [
-        "Zero spent today. Respect +",
-        "Clean sheet. Daily limit locked at {limit}.",
-        "Stonks. Not a single cent left the wallet.",
-        "0 spent. Pure discipline.",
-        "Wallet breathing easy today. {rem} intact."
+        "صفر صرف اليوم. حدك كامل ({limit}).",
+        "يوم نظيف بدون صرف حتى الآن.",
+        "ما صرفت شي اليوم — باقي لك {rem}."
       ],
       chill: [
-        "Spent {spent}, still {rem} left. Smooth sailing.",
-        "Balanced burn rate. {monthRem} remaining.",
-        "Under control. Daily limit: {limit}.",
-        "Clean pacing today. Keep cooking.",
-        "Solid discipline. Still in the green."
+        "صرفت {spent} وباقي لك {rem} اليوم.",
+        "الصرف متوازن. المتبقي للشهر {monthRem}.",
+        "الوضع تحت السيطرة ضمن حد {limit}."
       ],
       mid: [
-        "Halfway through today's limit ({spent}). Spend the rest wisely.",
-        "{rem} left. Watch out for 'just a quick coffee'.",
-        "Past the 50% mark. Ease off the gas.",
-        "Reminder: {rem} left for the rest of the day.",
-        "Close the delivery apps before you get hungry."
+        "وصلت نص حد اليوم ({spent}). باقي {rem}.",
+        "باقي {rem} لباقي اليوم — احسبها صح.",
+        "تعديت 50% من حد اليوم."
       ],
       low: [
-        "Only {rem} left. Thin ice.",
-        "Hit the brakes. {spent} spent out of {limit}.",
-        "Approaching the red line. Hold the line till midnight.",
-        "One more impulse buy and we go Beggar Mode.",
-        "Warning zone. Guard that last {rem}."
+        "باقي {rem} بس لليوم.",
+        "قربت تخلص حد اليوم ({spent} من {limit}).",
+        "الباقي قليل ({rem}) — انتبه للصرف."
       ],
       over: [
-        "We're cooked. Spent {spent} over a {limit} limit.",
-        "Not stonks. Wallet retreating for the day.",
-        "Limit broken. Close the wallet until tomorrow.",
-        "Skill issue. Check the recovery plan in History.",
-        "This is fine. (It's not. Stop spending.)"
+        "تجاوزت حد اليوم ({spent} من {limit}).",
+        "حد اليوم انتهى. راجع خطة التعويض في السجل.",
+        "وقّف صرف لباقي اليوم."
       ],
       runwayShort: [
-        "Runway alert: {monthRem} won't cover {days} days at {limit}/day.",
-        "Math doesn't lie: adjust daily limit to {safe} to survive the month.",
-        "Tap the adjust button below to lock in {safe}/day.",
-        "Burn rate too high. Safe daily limit is {safe}."
+        "رصيد {monthRem} ما يكفي {days} يوم بحد {limit}.",
+        "الحد الآمن لباقي الشهر هو {safe} يومياً.",
+        "عدّل الحد اليومي إلى {safe} عشان يكفيك لآخر الفترة."
       ],
       surplus: [
-        "Stonks. Surplus detected — you can boost daily limit to {safe}.",
-        "Ahead of schedule. {monthRem} easily covers {days} days.",
-        "Elite saving. Room to bump limit to {safe}.",
-        "King-tier pacing. Suggested limit: {safe}."
+        "عندك فائض — تقدر ترفع حدك إلى {safe}.",
+        "رصيد {monthRem} يغطي {days} يوم بزيادة."
       ],
       rebalanced: [
-        "Rebalanced! New daily limit is {limit}. {rem} left today.",
-        "Locked in at {limit}/day. Total month stays {monthRem}.",
-        "Clean recalibration. {limit} per day for the next {days} days."
+        "تم ضبط الحد اليومي على {limit}. باقي اليوم {rem}.",
+        "الحد الجديد {limit} يومياً لـ {days} يوم."
       ],
       broke: [
-        "Balance zero. Official cooked status.",
-        "Dust and echoes left. {days} days to go.",
-        "Legendary austerity arc unlocked.",
-        "Home cooking mandatory until next income."
+        "رصيد الفترة وصل صفر.",
+        "انتهت الميزانية وباقي {days} يوم."
       ],
       afterSave: [
-        "Stonks. Vault just hit {piggy}.",
-        "Smart move. Deducted from month & locked in vault ({piggy}).",
-        "Future you says thanks. Vault: {piggy}.",
-        "Locked away safely. Vault balance: {piggy}."
+        "تم الإيداع — رصيد الحصالة الآن {piggy}.",
+        "الحصالة وصلت {piggy}."
       ],
       afterIncome: [
-        "Income dropped. Crown equipped. Balance: {monthRem}.",
-        "Big W. Treasury replenished to {monthRem}.",
-        "Royal status restored. Spend wisely.",
-        "Treasury updated: {monthRem}. Enjoy responsibly."
+        "تمت الإضافة — رصيد الشهر الآن {monthRem}.",
+        "الرصيد ارتفع إلى {monthRem}."
       ],
       king: [
-        "Royal pacing. {rem} today, {monthRem} total.",
-        "The crown fits when the budget is under control.",
-        "Treasury secure at {monthRem}. Keep ruling.",
-        "Heavy is the head that wears the savings crown."
+        "تحكم ممتاز — باقي {rem} اليوم و{monthRem} للشهر.",
+        "الميزانية تحت السيطرة بالكامل."
       ],
       beggar: [
-        "Spare a coin? The bowl is empty.",
-        "Sold the crown to cover today's spending.",
-        "From King yesterday to Beggar today.",
-        "Moths flying out of the wallet. Please stop."
+        "الرصيد على الحديدة. وقّف صرف.",
+        "صرفك اليوم عالي — الحساب فاضي لباقي اليوم."
       ],
       pokeMild: [
-        "Yeah? What do you want?",
-        "I'm not an ATM, chill.",
-        "Bored? Go check your expenses.",
-        "Poking me won't spawn free money.",
-        "Easy there."
+        "تبي شي؟",
+        "الضغط هنا ما يزيد الرصيد.",
+        "ركّز في مصاريفك."
       ],
       pokeAngry: [
-        "Alright, that's enough!",
-        "One more tap and I'm deducting 500.",
-        "Seriously, stop poking me!",
-        "You're testing my patience!"
+        "خلاص، وقّف.",
+        "كفاية ضغط."
       ],
       pokeSpamTransform: [
-        "POOF! {char} has entered the chat.",
-        "5 taps? Summoning {char}!",
-        "Instant transformation: {char}!"
+        "{char}."
       ],
       petting: [
-        "H-hey! Headpats don't increase your budget... (okay maybe a little 💖)",
-        "Purr... Keep saving like this and we're unstoppable ✨",
-        "Alright, alright, you're doing great today! 🌸",
-        "B-baka! Fine, I'll guard your wallet extra hard today 💖"
+        "كمل على هالالتزام.",
+        "وضعك ممتاز اليوم."
       ]
     };
 
@@ -3643,8 +3716,8 @@
 
     function setupCanvases() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      mascotCanvas.width = 104 * dpr;
-      mascotCanvas.height = 104 * dpr;
+      mascotCanvas.width = 116 * dpr;
+      mascotCanvas.height = 116 * dpr;
       mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       obCanvas.width = 88 * dpr;
@@ -4171,6 +4244,315 @@
       ctx.restore();
     }
 
+    function drawCameoPortrait(ctx, id, now, t, target) {
+      const c = CAMEOS[id];
+      if (!c) return;
+      const sr = c.body.r, sg = c.body.g, sb = c.body.b;
+      const skinLit = `rgb(${Math.min(255, sr + 20)},${Math.min(255, sg + 16)},${Math.min(255, sb + 14)})`;
+      const skinMid = `rgb(${sr},${sg},${sb})`;
+      const skinShd = `rgb(${Math.max(0, sr - 30)},${Math.max(0, sg - 32)},${Math.max(0, sb - 28)})`;
+
+      // Back weapons / capes / aura
+      drawCameoBack(ctx, id, t);
+
+      // Shoulders & character torso silhouette
+      const suitMap = {
+        heisenberg: ['#14532d', '#18181b'], vergil: ['#1e3a8a', '#93c5fd'], luffy: ['#dc2626', '#facc15'],
+        zoro: ['#14532d', '#15803d'], gojo: ['#0f172a', '#1e293b'], sukuna: ['#1c1917', '#dc2626'],
+        kratos: ['#78350f', '#cbd5e1'], arthur: ['#78350f', '#dc2626'], cj: ['#f8fafc', '#cbd5e1'],
+        batman: ['#0f172a', '#facc15'], bully: ['#090d16', '#f8fafc'], omniman: ['#f8fafc', '#dc2626'],
+        homelander: ['#1d4ed8', '#facc15'], thanos: ['#92400e', '#facc15'], jotaro: ['#0f172a', '#facc15'],
+        saitama: ['#eab308', '#dc2626'], goku: ['#ea580c', '#1d4ed8'], mario: ['#2563eb', '#dc2626'],
+        geralt: ['#1e293b', '#94a3b8'], saul: ['#1e293b', '#eab308'], bateman: ['#0f172a', '#dc2626'],
+        gigachad: ['#1f2937', '#4b5563'], vader: ['#090d16', '#ef4444'], loki: ['#065f46', '#facc15'],
+        deadpool: ['#b91c1c', '#090d16'], aizen: ['#f8fafc', '#0f172a'], levi: ['#14532d', '#f8fafc'],
+        chief: ['#3f5337', '#f59e0b'], dante: ['#991b1b', '#e2e8f0'], shrek: ['#78350f', '#d6d3d1']
+      };
+      const [sMain, sAcc] = suitMap[id] || ['#1e293b', '#64748b'];
+
+      ctx.save();
+      // Broad heroic shoulders for bust portrait
+      ctx.fillStyle = sMain;
+      ctx.beginPath();
+      ctx.moveTo(-18, 17);
+      ctx.quadraticCurveTo(-28, 20, -27, 36);
+      ctx.lineTo(27, 36);
+      ctx.quadraticCurveTo(28, 20, 18, 17);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Collar / V-neck / Armor accent
+      ctx.fillStyle = sAcc;
+      ctx.beginPath();
+      ctx.moveTo(-11, 17); ctx.lineTo(0, 27); ctx.lineTo(11, 17);
+      ctx.lineTo(7, 17); ctx.lineTo(0, 23); ctx.lineTo(-7, 17);
+      ctx.closePath();
+      ctx.fill();
+
+      // Neck
+      if (!['vader', 'chief', 'deadpool', 'batman'].includes(id)) {
+        ctx.fillStyle = skinShd;
+        ctx.fillRect(-5.5, 11, 11, 8);
+      }
+      ctx.restore();
+
+      // === FULL HELMET / MASK CHARACTERS ===
+      if (id === 'vader') {
+        ctx.save();
+        // Flared iconic Darth Vader helmet dome
+        const hG = ctx.createLinearGradient(-22, -26, 22, 16);
+        hG.addColorStop(0, '#334155'); hG.addColorStop(0.35, '#0f172a'); hG.addColorStop(1, '#020617');
+        ctx.fillStyle = hG;
+        ctx.beginPath();
+        ctx.moveTo(0, -29);
+        ctx.bezierCurveTo(18, -29, 25, -16, 24, -2);
+        ctx.lineTo(31, 18); ctx.lineTo(16, 20); ctx.lineTo(10, 15);
+        ctx.lineTo(-10, 15); ctx.lineTo(-16, 20); ctx.lineTo(-31, 18);
+        ctx.lineTo(-24, -2);
+        ctx.bezierCurveTo(-25, -16, -18, -29, 0, -29);
+        ctx.closePath(); ctx.fill();
+        // Center helmet ridge
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(0, -6); ctx.stroke();
+        // Dark eye lenses
+        ctx.fillStyle = '#020617'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.ellipse(-9, -3, 6.2, 4.2, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(9, -3, 6.2, 4.2, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Triangular respirator grille
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.moveTo(0, 1); ctx.lineTo(10, 14); ctx.lineTo(-10, 14); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+        [-4, 0, 4].forEach(gx => { ctx.beginPath(); ctx.moveTo(gx, 6); ctx.lineTo(gx, 13); ctx.stroke(); });
+        // Chest control box
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(-9, 23, 18, 10);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(-6, 25, 4, 3);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(2, 25, 4, 3);
+        // Glowing crimson lightsaber
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.2; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.moveTo(28, 28); ctx.lineTo(28, -26); ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      if (id === 'chief') {
+        ctx.save();
+        // MJOLNIR Mark VI Spartan Helmet
+        ctx.fillStyle = '#3f5337'; ctx.strokeStyle = '#1e291b'; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -27); ctx.lineTo(18, -21); ctx.lineTo(24, -4); ctx.lineTo(21, 14);
+        ctx.lineTo(10, 19); ctx.lineTo(-10, 19); ctx.lineTo(-21, 14); ctx.lineTo(-24, -4);
+        ctx.lineTo(-18, -21); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Sun visor brow ridge
+        ctx.fillStyle = '#2d3b27';
+        ctx.beginPath(); ctx.moveTo(-20, -13); ctx.lineTo(20, -13); ctx.lineTo(16, -8); ctx.lineTo(-16, -8); ctx.closePath(); ctx.fill();
+        // Reflective metallic gold visor
+        const vG = ctx.createLinearGradient(-16, -8, 16, 7);
+        vG.addColorStop(0, '#fde047'); vG.addColorStop(0.5, '#d97706'); vG.addColorStop(1, '#92400e');
+        ctx.fillStyle = vG;
+        ctx.beginPath();
+        ctx.moveTo(-17, -8); ctx.lineTo(17, -8); ctx.lineTo(14, 5); ctx.lineTo(5, 8); ctx.lineTo(-5, 8); ctx.lineTo(-14, 5);
+        ctx.closePath(); ctx.fill();
+        // Chin vents
+        ctx.fillStyle = '#111810';
+        ctx.fillRect(-7, 12, 14, 4);
+        ctx.restore();
+        return;
+      }
+
+      if (id === 'deadpool') {
+        ctx.save();
+        // Full crimson tactical mask
+        const dG = ctx.createRadialGradient(-6, -10, 4, 0, 0, 26);
+        dG.addColorStop(0, '#ef4444'); dG.addColorStop(0.75, '#dc2626'); dG.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = dG;
+        ctx.beginPath(); ctx.ellipse(0, -3, 21, 24, 0, 0, Math.PI * 2); ctx.fill();
+        // Mask seam lines
+        ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, -27); ctx.lineTo(0, 21); ctx.stroke();
+        // Iconic oversized black eye patches + expressive white comic eyes
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath(); ctx.ellipse(-9.5, -3, 7.6, 9.2, -0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(9.5, -3, 7.6, 9.2, 0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(-9.5, -3.5, 4.4, 2.3, -0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(9.5, -2.5, 4.4, 3.0, 0.12, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      if (id === 'batman') {
+        ctx.save();
+        // Tall pointed Bat-ears + Cowl
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-18, -14); ctx.lineTo(-19, -40); ctx.lineTo(-9, -22);
+        ctx.quadraticCurveTo(0, -26, 9, -22);
+        ctx.lineTo(19, -40); ctx.lineTo(18, -14);
+        ctx.lineTo(22, 6); ctx.lineTo(14, 18); ctx.lineTo(-14, 18); ctx.lineTo(-22, 6);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Chiseled exposed lower jaw (flesh tone)
+        ctx.fillStyle = '#e7c2a3';
+        ctx.beginPath();
+        ctx.moveTo(-13, 3); ctx.lineTo(13, 3); ctx.lineTo(11, 16); ctx.lineTo(0, 19); ctx.lineTo(-11, 16);
+        ctx.closePath(); ctx.fill();
+        // Stern Batman frown
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.0; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-5.5, 11.5); ctx.quadraticCurveTo(0, 9.2, 5.5, 11.5); ctx.stroke();
+        // Sharp glowing white triangular eyes
+        ctx.fillStyle = '#f8fafc'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 5;
+        ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(-4, -1); ctx.lineTo(-12, 1); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(14, -4); ctx.lineTo(4, -1); ctx.lineTo(12, 1); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+        // Yellow Bat-Emblem on chest
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.ellipse(0, 27, 8.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath(); ctx.moveTo(0, 24.5); ctx.lineTo(2, 26.5); ctx.lineTo(6, 25); ctx.lineTo(4, 28.5); ctx.lineTo(0, 29.5); ctx.lineTo(-4, 28.5); ctx.lineTo(-6, 25); ctx.lineTo(-2, 26.5); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      // === BESPOKE HUMAN / ANIME / OGRE HEAD SHAPES ===
+      const isSquare = ['gigachad', 'omniman', 'kratos', 'thanos', 'arthur', 'homelander', 'cj', 'bateman', 'saul', 'geralt'].includes(id);
+      const isOgre = id === 'shrek';
+      const isBald = ['heisenberg', 'saitama', 'kratos', 'thanos', 'shrek'].includes(id);
+
+      // Ears
+      ctx.save();
+      ctx.fillStyle = skinMid; ctx.strokeStyle = skinShd; ctx.lineWidth = 1;
+      if (isOgre) {
+        // Iconic Shrek trumpet ears
+        ctx.beginPath(); ctx.moveTo(-20, -4); ctx.lineTo(-35, -16); ctx.lineTo(-30, -22); ctx.lineTo(-17, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(20, -4); ctx.lineTo(35, -16); ctx.lineTo(30, -22); ctx.lineTo(17, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        [-20.5, 20.5].forEach(ex => {
+          ctx.beginPath(); ctx.ellipse(ex, 0, 3.3, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+        // Zoro's iconic 3 gold drop earrings on left ear
+        if (id === 'zoro') {
+          ctx.fillStyle = '#facc15';
+          [2.5, 5.2, 7.9].forEach(ey => { ctx.beginPath(); ctx.ellipse(-21, ey, 1.2, 2.2, 0, 0, Math.PI * 2); ctx.fill(); });
+        }
+      }
+      ctx.restore();
+
+      // Head silhouette
+      ctx.save();
+      const headG = ctx.createRadialGradient(-6, -10, 4, 0, 0, 27);
+      headG.addColorStop(0, skinLit); headG.addColorStop(0.76, skinMid); headG.addColorStop(1, skinShd);
+      ctx.fillStyle = headG;
+      ctx.beginPath();
+      if (isSquare) {
+        // Chiseled square masculine jawline
+        ctx.moveTo(0, -25);
+        ctx.bezierCurveTo(16, -25, 21, -15, 20.5, 2);
+        ctx.lineTo(17.5, 13);
+        ctx.lineTo(8, 18.5); ctx.lineTo(-8, 18.5);
+        ctx.lineTo(-17.5, 13);
+        ctx.lineTo(-20.5, 2);
+        ctx.bezierCurveTo(-21, -15, -16, -25, 0, -25);
+      } else if (isOgre) {
+        ctx.ellipse(0, -2, 23, 21.5, 0, 0, Math.PI * 2);
+      } else {
+        // Sharp anime V-jawline
+        ctx.moveTo(0, -25);
+        ctx.bezierCurveTo(16, -25, 21.5, -14, 20.5, 0);
+        ctx.quadraticCurveTo(18, 11, 0, 18);
+        ctx.quadraticCurveTo(-18, 11, -20.5, 0);
+        ctx.bezierCurveTo(-21.5, -14, -16, -25, 0, -25);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 1.1; ctx.stroke();
+
+      // Subtle nose bridge / nose
+      if (id === 'mario') {
+        ctx.fillStyle = skinLit; ctx.strokeStyle = skinShd; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(0, 4, 6.2, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (id === 'shrek') {
+        ctx.fillStyle = skinShd;
+        ctx.beginPath(); ctx.ellipse(0, 3.5, 6.5, 4.0, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.strokeStyle = skinShd; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(-1.2, 4.5); ctx.lineTo(1.2, 5.2); ctx.stroke();
+      }
+
+      // Bald specular highlight
+      if (isBald && id !== 'heisenberg') {
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath(); ctx.ellipse(-7, -17, 6.5, 3, -0.45, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // === CHARACTER-ACCURATE EYES & BROWS ===
+      const hideEyes = ['gojo', 'heisenberg', 'cj'].includes(id);
+      if (!hideEyes) {
+        const effOpen = Math.max(0.15, 1 - mascot.blinkVal);
+        [-9.2, 9.2].forEach((ex, idx) => {
+          ctx.save(); ctx.translate(ex, -2.5);
+          if (id === 'saitama') {
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, 0, 2.0, 0, Math.PI * 2); ctx.fill();
+          } else if (id === 'homelander') {
+            ctx.fillStyle = '#ef4444'; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, 1.5, 0, Math.PI * 2); ctx.fill();
+          } else if (id === 'zoro' && idx === 1) {
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.0;
+            ctx.beginPath(); ctx.moveTo(-4.5, 0); ctx.lineTo(4.5, 0); ctx.stroke();
+          } else {
+            // Crisp sclera + character iris
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.ellipse(0, 0, 4.6, 3.4 * effOpen, 0, 0, Math.PI * 2); ctx.fill();
+            const irisCol = id === 'goku' ? '#0d9488'
+              : (id === 'sukuna' ? '#dc2626'
+              : (id === 'geralt' ? '#f59e0b'
+              : (id === 'vergil' || id === 'mario' || id === 'dante' ? '#2563eb'
+              : (id === 'thanos' ? '#38bdf8' : '#1e293b'))));
+            ctx.fillStyle = irisCol;
+            ctx.beginPath(); ctx.arc(mascot.lookX * 0.4, mascot.lookY * 0.3, 2.3, 0, Math.PI * 2); ctx.fill();
+            if (id === 'geralt') {
+              ctx.fillStyle = '#000'; ctx.fillRect(-0.6 + mascot.lookX * 0.4, -2.2, 1.2, 4.4);
+            } else {
+              ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(mascot.lookX * 0.4, mascot.lookY * 0.3, 1.1, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(-5, -2.2 * effOpen); ctx.quadraticCurveTo(0, -4.4 * effOpen, 5, -2.2 * effOpen); ctx.stroke();
+          }
+          // Character eyebrow
+          if (id !== 'saitama') {
+            ctx.strokeStyle = id === 'goku' ? '#ca8a04' : (id === 'gojo' || id === 'vergil' || id === 'dante' || id === 'geralt' ? '#94a3b8' : '#18181b');
+            ctx.lineWidth = isSquare ? 2.4 : 1.9; ctx.lineCap = 'round';
+            const ang = ['goku', 'sukuna', 'kratos', 'vergil', 'jotaro', 'omniman', 'levi', 'thanos'].includes(id) ? (idx === 0 ? 0.25 : -0.25) : 0;
+            ctx.save(); ctx.translate(0, -6.5); ctx.rotate(ang);
+            ctx.beginPath(); ctx.moveTo(-4.8, 0); ctx.lineTo(4.8, 0); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+        });
+      }
+
+      // Sukuna's iconic LOWER second pair of crimson eyes + face markings!
+      if (id === 'sukuna') {
+        ctx.save();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.ellipse(-9, 3.2, 3.2, 1.3, 0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(9, 3.2, 3.2, 1.3, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(-12, -13); ctx.lineTo(12, -13); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-7, 2); ctx.lineTo(7, 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-17, 6); ctx.lineTo(-10, 6); ctx.moveTo(10, 6); ctx.lineTo(17, 6); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Lip-synced mouth
+      drawNaturalAnimeMouth(ctx, now, target);
+
+      // Character hair, hats, beards, scars, glasses (existing crisp details layered on top!)
+      drawCameoFront(ctx, id, t);
+    }
     function drawOnboardingMascot(now) {
       const ctx = obCtx;
       ctx.clearRect(0, 0, 88, 88);
@@ -4222,7 +4604,7 @@
 
     function drawMascot(now, dt) {
       const ctx = mCtx;
-      ctx.clearRect(0, 0, 104, 104);
+      ctx.clearRect(0, 0, 116, 116);
       const t = now * 0.001;
       const isPetting = now < mascot.petUntil;
 
@@ -4310,15 +4692,15 @@
       const hFac = Math.max(0.6, 1 - (-(floatY + mascot.oy)) * 0.02);
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath(); ctx.ellipse(52, 95, 22 * hFac, 4.4 * hFac, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(58, 105, 25 * hFac, 4.6 * hFac, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
       ctx.save();
-      ctx.translate(52 + shiverX, 55 + floatY + mascot.oy);
+      ctx.translate(58 + shiverX, 60 + floatY + mascot.oy);
       ctx.rotate(mascot.rot);
-      ctx.scale(mascot.sx * breatheX * 1.04, mascot.sy * breatheY * 1.04);
+      ctx.scale(mascot.sx * breatheX * 1.12, mascot.sy * breatheY * 1.12);
 
-      const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 41);
+      const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 44);
       if (isKing || mascot.cameo === 'goku') {
         glow.addColorStop(0, 'rgba(250, 204, 21, 0.36)'); glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
       } else if (mascot.cameo === 'gojo' || mascot.cameo === 'vergil') {
@@ -4328,9 +4710,22 @@
         glow.addColorStop(1, `rgba(${rig.r|0},${rig.g|0},${rig.b|0},0)`);
       }
       ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(0, 0, 41, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill();
 
-      if (mascot.cameo) drawCameoBack(ctx, mascot.cameo, t);
+      // When a Cameo character is active, render their bespoke high-accuracy bust portrait!
+      if (mascot.cameo && CAMEOS[mascot.cameo]) {
+        drawCameoPortrait(ctx, mascot.cameo, now, t, target);
+        ctx.restore();
+        for (let i = mascot.poofs.length - 1; i >= 0; i--) {
+          const pf = mascot.poofs[i];
+          pf.x += pf.vx * dt; pf.y += pf.vy * dt; pf.vx *= 0.92; pf.vy *= 0.92;
+          pf.r += dt * 13; pf.a -= dt * 1.45;
+          if (pf.a <= 0) { mascot.poofs.splice(i, 1); continue; }
+          ctx.fillStyle = `rgba(241, 245, 249, ${pf.a.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2); ctx.fill();
+        }
+        return;
+      }
 
       if (isKing) {
         ctx.save();
@@ -4672,56 +5067,38 @@
 
     function spawnAmbientParticle(type) {
       const w = window.innerWidth, h = window.innerHeight;
-      const edgeSide = Math.random() < 0.5 ? (Math.random() * 56) : (w - Math.random() * 56);
       if (type === 'flies') {
+        // Only around the bottom-left dumpster pile!
         ambientParticles.push({
-          type, x: Math.random() < 0.7 ? edgeSide : (Math.random() * w),
-          y: h - 30 - Math.random() * 140,
-          vx: (Math.random() - 0.5) * 35, vy: -8 - Math.random() * 18,
-          phase: Math.random() * 6.28, size: 2.2 + Math.random() * 1.4, life: 4 + Math.random() * 3
+          type, x: 12 + Math.random() * 105,
+          y: h - 55 - Math.random() * 95,
+          vx: (Math.random() - 0.5) * 26, vy: (Math.random() - 0.5) * 18,
+          phase: Math.random() * 6.28, size: 1.9, life: 3.5 + Math.random() * 2
         });
-      } else if (type === 'coins' || type === 'money' || type === 'sparks_gold' || type === 'hearts') {
+      } else if (type === 'rain') {
         ambientParticles.push({
-          type, x: Math.random() < 0.65 ? edgeSide : (Math.random() * w),
-          y: h + 10,
-          vx: (Math.random() - 0.5) * 18, vy: -32 - Math.random() * 36,
-          phase: Math.random() * 6.28, size: 8 + Math.random() * 5, life: 4.5 + Math.random() * 2.5
+          type, x: Math.random() * (w + 80), y: -20,
+          vx: -95, vy: 560 + Math.random() * 180,
+          size: 16 + Math.random() * 14, life: 1.5
         });
-      } else if (type === 'slashes_blue' || type === 'slashes_green' || type === 'slashes_red' || type === 'lasers') {
+      } else if (type === 'slashes_blue' || type === 'slashes_red') {
         ambientParticles.push({
-          type, x: Math.random() * w, y: Math.random() * h,
-          vx: 0, vy: 0, angle: (Math.random() - 0.5) * 1.4,
-          size: 46 + Math.random() * 75, life: 0.38 + Math.random() * 0.25, maxLife: 0.6
+          type, x: 30 + Math.random() * (w - 60), y: 90 + Math.random() * (h - 180),
+          vx: 0, vy: 0, angle: -0.75 + Math.random() * 1.5,
+          size: 90 + Math.random() * 110, life: 0.28
         });
-      } else if (type === 'ki' || type === 'embers' || type === 'bubbles' || type === 'magic_green') {
+      } else if (type === 'ki') {
+        const edgeX = Math.random() < 0.5 ? (4 + Math.random() * 26) : (w - 4 - Math.random() * 26);
         ambientParticles.push({
-          type, x: Math.random() < 0.7 ? edgeSide : (Math.random() * w),
-          y: h - 10,
-          vx: (Math.random() - 0.5) * 22, vy: -45 - Math.random() * 55,
-          phase: Math.random() * 6.28, size: 3 + Math.random() * 4.5, life: 2.8 + Math.random() * 2
+          type, x: edgeX, y: h + 10,
+          vx: 0, vy: -220 - Math.random() * 140,
+          size: 28 + Math.random() * 34, life: 1.4
         });
-      } else if (type === 'bats') {
-        const fromL = Math.random() < 0.5;
+      } else if (type === 'snow') {
         ambientParticles.push({
-          type, x: fromL ? -14 : w + 14, y: 70 + Math.random() * (h * 0.65),
-          vx: (fromL ? 1 : -1) * (42 + Math.random() * 38), vy: (Math.random() - 0.5) * 18,
-          phase: Math.random() * 6.28, size: 6 + Math.random() * 4, life: 6
-        });
-      } else if (type === 'menacing') {
-        ambientParticles.push({
-          type, x: edgeSide, y: h * (0.25 + Math.random() * 0.55),
-          vx: (Math.random() - 0.5) * 6, vy: -14 - Math.random() * 14,
-          phase: Math.random() * 6.28, size: 16 + Math.random() * 8, life: 3.2 + Math.random() * 1.5
-        });
-      } else {
-        // crystals, infinity, dust, webs, stones, snow, monochrome, confetti_red, petals, hud
-        ambientParticles.push({
-          type, x: Math.random() < 0.65 ? edgeSide : (Math.random() * w),
-          y: (type === 'snow' || type === 'petals' || type === 'confetti_red') ? -10 : (Math.random() * h),
-          vx: (Math.random() - 0.5) * 24,
-          vy: (type === 'snow' || type === 'petals' || type === 'confetti_red') ? (26 + Math.random() * 30) : (-16 - Math.random() * 18),
-          phase: Math.random() * 6.28, size: 3.5 + Math.random() * 4, life: 4 + Math.random() * 3,
-          colorIdx: Math.floor(Math.random() * 6)
+          type, x: Math.random() * w, y: -10,
+          vx: -14 + Math.random() * 28, vy: 36 + Math.random() * 30,
+          phase: Math.random() * 6.28, size: 2.0 + Math.random() * 1.6, life: 5.5
         });
       }
     }
@@ -4729,76 +5106,52 @@
     function drawAmbientFX(dt, now) {
       const fxType = activeThemeFxType || 'none';
       if (fxType !== 'none') {
-        const rate = (fxType.startsWith('slashes_') || fxType === 'lasers') ? 2.4 : 4.2;
+        const rate = fxType === 'rain' ? 28 : (fxType.startsWith('slashes_') ? 1.3 : (fxType === 'flies' ? 2.2 : 5));
+        const maxCount = fxType === 'rain' ? 40 : (fxType === 'flies' ? 7 : 14);
         ambientSpawnAcc += dt * rate;
         while (ambientSpawnAcc >= 1) {
           ambientSpawnAcc -= 1;
-          if (ambientParticles.length < 22) spawnAmbientParticle(fxType);
+          if (ambientParticles.length < maxCount) spawnAmbientParticle(fxType);
         }
       }
-      const stoneCols = ['#ef4444', '#3b82f6', '#a855f7', '#f59e0b', '#10b981', '#facc15'];
       for (let i = ambientParticles.length - 1; i >= 0; i--) {
         const p = ambientParticles[i];
         p.life -= dt;
         if (p.life <= 0) { ambientParticles.splice(i, 1); continue; }
-        const alpha = Math.min(0.82, p.life * 0.7);
         fxCtx.save();
-        fxCtx.globalAlpha = Math.max(0, alpha);
-
         if (p.type === 'flies') {
-          p.x += (p.vx + Math.sin(now * 0.014 + p.phase) * 48) * dt;
-          p.y += (p.vy + Math.cos(now * 0.018 + p.phase) * 32) * dt;
-          fxCtx.fillStyle = '#1c1917';
+          p.x += (p.vx + Math.sin(now * 0.018 + p.phase) * 32) * dt;
+          p.y += (p.vy + Math.cos(now * 0.022 + p.phase) * 24) * dt;
+          fxCtx.globalAlpha = Math.min(0.8, p.life * 0.6);
+          fxCtx.fillStyle = '#0c0a09';
           fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); fxCtx.fill();
-          const wing = Math.abs(Math.sin(now * 0.06 + p.phase)) * 3.5;
-          fxCtx.fillStyle = 'rgba(231, 229, 228, 0.75)';
-          fxCtx.beginPath(); fxCtx.ellipse(p.x - 2.2, p.y - 1.5, 2.2, wing, -0.4, 0, Math.PI * 2); fxCtx.fill();
-          fxCtx.beginPath(); fxCtx.ellipse(p.x + 2.2, p.y - 1.5, 2.2, wing, 0.4, 0, Math.PI * 2); fxCtx.fill();
-        } else if (p.type === 'slashes_blue' || p.type === 'slashes_green' || p.type === 'slashes_red' || p.type === 'lasers') {
-          const col = p.type === 'slashes_blue' ? '#60a5fa' : (p.type === 'slashes_green' ? '#4ade80' : '#ef4444');
+          const wing = Math.abs(Math.sin(now * 0.07 + p.phase)) * 2.8;
+          fxCtx.fillStyle = 'rgba(214,211,209,0.7)';
+          fxCtx.beginPath(); fxCtx.ellipse(p.x - 2, p.y - 1.2, 2, wing, -0.4, 0, Math.PI * 2); fxCtx.fill();
+          fxCtx.beginPath(); fxCtx.ellipse(p.x + 2, p.y - 1.2, 2, wing, 0.4, 0, Math.PI * 2); fxCtx.fill();
+        } else if (p.type === 'rain') {
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          fxCtx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+          fxCtx.lineWidth = 1.1;
+          fxCtx.beginPath(); fxCtx.moveTo(p.x, p.y); fxCtx.lineTo(p.x - 3, p.y + p.size); fxCtx.stroke();
+        } else if (p.type === 'slashes_blue' || p.type === 'slashes_red') {
+          const col = p.type === 'slashes_blue' ? '#60a5fa' : '#ef4444';
+          fxCtx.globalAlpha = Math.min(1, p.life * 4.5);
           fxCtx.translate(p.x, p.y); fxCtx.rotate(p.angle);
-          fxCtx.strokeStyle = col; fxCtx.lineWidth = p.type === 'lasers' ? 2.4 : 1.8;
-          fxCtx.shadowColor = col; fxCtx.shadowBlur = 10;
+          fxCtx.strokeStyle = col; fxCtx.lineWidth = 2.2;
+          fxCtx.shadowColor = col; fxCtx.shadowBlur = 12;
           fxCtx.beginPath(); fxCtx.moveTo(-p.size * 0.5, 0); fxCtx.lineTo(p.size * 0.5, 0); fxCtx.stroke();
-        } else if (p.type === 'menacing') {
-          p.x += Math.sin(now * 0.012 + p.phase) * 0.7; p.y += p.vy * dt;
-          fxCtx.font = `900 ${Math.round(p.size)}px sans-serif`;
-          fxCtx.fillStyle = '#c084fc'; fxCtx.shadowColor = '#7c3aed'; fxCtx.shadowBlur = 8;
-          fxCtx.fillText('ゴ', p.x, p.y);
-        } else if (p.type === 'bats') {
-          p.x += p.vx * dt; p.y += (p.vy + Math.sin(now * 0.01 + p.phase) * 20) * dt;
-          const fl = Math.sin(now * 0.025 + p.phase) * 3.2;
-          fxCtx.strokeStyle = '#facc15'; fxCtx.lineWidth = 1.6;
-          fxCtx.beginPath();
-          fxCtx.moveTo(p.x - p.size, p.y - fl); fxCtx.quadraticCurveTo(p.x - p.size * 0.4, p.y - 3, p.x, p.y);
-          fxCtx.quadraticCurveTo(p.x + p.size * 0.4, p.y - 3, p.x + p.size, p.y - fl); fxCtx.stroke();
-        } else if (p.type === 'coins') {
-          p.x += (p.vx + Math.sin(now * 0.004 + p.phase) * 14) * dt; p.y += p.vy * dt;
-          const spin = Math.max(0.25, Math.abs(Math.cos(now * 0.007 + p.phase)));
-          fxCtx.fillStyle = '#facc15'; fxCtx.strokeStyle = '#b45309'; fxCtx.lineWidth = 1.1;
-          fxCtx.beginPath(); fxCtx.ellipse(p.x, p.y, 4.5 * spin, 4.5, 0, 0, Math.PI * 2); fxCtx.fill(); fxCtx.stroke();
-        } else if (p.type === 'hearts') {
-          p.x += (p.vx + Math.sin(now * 0.004 + p.phase) * 14) * dt; p.y += p.vy * dt;
-          fxCtx.font = `${Math.round(p.size + 4)}px sans-serif`;
-          fxCtx.fillText(p.phase > 3.14 ? '💖' : '✨', p.x, p.y);
-        } else if (p.type === 'bubbles') {
-          p.x += Math.sin(now * 0.004 + p.phase) * 14 * dt; p.y += p.vy * dt;
-          fxCtx.strokeStyle = '#84cc16'; fxCtx.lineWidth = 1.3;
-          fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); fxCtx.stroke();
-        } else {
-          p.x += (p.vx + Math.sin(now * 0.004 + p.phase) * 12) * dt; p.y += p.vy * dt;
-          const col = p.type === 'crystals' ? '#38bdf8'
-            : p.type === 'infinity' ? (p.phase > 3.14 ? '#38bdf8' : '#a855f7')
-            : p.type === 'ki' ? '#fde047'
-            : p.type === 'embers' || p.type === 'confetti_red' ? '#ef4444'
-            : p.type === 'money' || p.type === 'magic_green' ? '#34d399'
-            : p.type === 'petals' ? '#d8b4fe'
-            : p.type === 'stones' ? stoneCols[p.colorIdx % 6]
-            : p.type === 'hud' ? '#f59e0b'
-            : p.type === 'dust' || p.type === 'sparks_gold' ? '#fbbf24'
-            : '#cbd5e1';
-          fxCtx.fillStyle = col;
-          fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2); fxCtx.fill();
+        } else if (p.type === 'ki') {
+          p.y += p.vy * dt;
+          fxCtx.globalAlpha = Math.min(0.65, p.life * 0.8);
+          fxCtx.strokeStyle = '#fde047'; fxCtx.lineWidth = 2.2;
+          fxCtx.shadowColor = '#f59e0b'; fxCtx.shadowBlur = 8;
+          fxCtx.beginPath(); fxCtx.moveTo(p.x, p.y); fxCtx.lineTo(p.x, p.y + p.size); fxCtx.stroke();
+        } else if (p.type === 'snow') {
+          p.x += (p.vx + Math.sin(now * 0.003 + p.phase) * 14) * dt; p.y += p.vy * dt;
+          fxCtx.globalAlpha = Math.min(0.45, p.life * 0.3);
+          fxCtx.fillStyle = '#e2e8f0';
+          fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); fxCtx.fill();
         }
         fxCtx.restore();
       }
@@ -5105,7 +5458,6 @@
       overrideMood = 'welcome'; overrideTone = 'good';
       overrideText = nextPhrase('welcome', getVars(computeMetrics()));
       triggerMascotTalk(overrideText);
-      VoiceEngine.speak(overrideText, 'welcome');
       render(true);
     }
 
@@ -5176,7 +5528,6 @@
         ? nextPhrase('pokeSpamTransform', getVars(m, { char: cfg.name }))
         : nextCameoPhrase(picked, getVars(m));
       triggerMascotTalk(overrideText);
-      VoiceEngine.speak(overrideText, picked);
       updateCameoUI();
       renderCompanion(m, true);
 
@@ -5246,7 +5597,6 @@
       overrideTone = 'violet';
       overrideText = nextPhrase('petting', getVars(m));
       triggerMascotTalk(overrideText);
-      VoiceEngine.speak(overrideText, mascot.cameo || 'petting');
       renderCompanion(m, true);
       clearTimeout(overrideTimer);
       overrideTimer = setTimeout(() => {
@@ -5296,13 +5646,15 @@
       }
       const btn = document.getElementById('speech-ai-btn');
       const m = computeMetrics();
-      const persona = (mascot.cameo && CAMEOS[mascot.cameo]) ? CAMEOS[mascot.cameo].name : 'witty anime budget companion';
+      const persona = (mascot.cameo && CAMEOS[mascot.cameo]) ? CAMEOS[mascot.cameo].name : 'مستشار مالي مختصر وحاد';
       mascotAiBusy = true;
       if (btn) btn.classList.add('busy');
       const txtEl = document.getElementById('speech-text');
       if (txtEl) txtEl.textContent = '...';
       try {
-        const prompt = `You are (${persona}) inside a personal expense tracker app. Write ONE super short, natural, in-character spoken English line (under 15 words, expressive and witty, no emojis, no quotes) reacting to the user's budget today: spent ${fmt(m.spentToday)} of ${fmt(m.todayLimit)}, ${fmt(m.todayLeft)} left today, ${fmt(m.remainingMonth)} left for ${m.daysLeftIncl} days, vault ${fmt(m.piggyBalance)}.`;
+        const prompt = mascot.cameo
+          ? `You are ${persona}. Write ONE ultra-short, sharp, iconic, non-cringe line (max 12 words, no emojis) reacting to: spent ${fmt(m.spentToday)}/${fmt(m.todayLimit)} today, ${fmt(m.remainingMonth)} left for ${m.daysLeftIncl} days.`
+          : `اكتب جملة عربية واحدة قصيرة جداً ومباشرة (أقل من 12 كلمة، بدون سماجة أو كرنج أو إيموجي) تعلّق على وضع الميزانية: صرف اليوم ${fmt(m.spentToday)} من حد ${fmt(m.todayLimit)}، الباقي اليوم ${fmt(m.todayLeft)}، باقي الشهر ${fmt(m.remainingMonth)} على ${m.daysLeftIncl} يوم.`;
         const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
         let reply = '';
         for (const model of models) {
@@ -5311,7 +5663,7 @@
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify({
               contents: [{ role: 'user', parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.9, maxOutputTokens: 90 }
+              generationConfig: { temperature: 0.75, maxOutputTokens: 80 }
             })
           });
           if (res.ok) {
@@ -5324,7 +5676,6 @@
           overrideText = reply;
           triggerMascotSpring(-1.8, 2.0, -50, 0);
           triggerMascotTalk(reply);
-          VoiceEngine.speak(reply, mascot.cameo || mascot.outfit || mascot.mood || 'default');
           renderCompanion(m, true);
         } else {
           showToast('تعذر جلب رد من Gemini حالياً');
@@ -5364,24 +5715,21 @@
         burstEmojis([cfg.emoji, '✨']);
         overrideText = nextCameoPhrase(mascot.cameo, vars);
         triggerMascotTalk(overrideText);
-        VoiceEngine.speak(overrideText, mascot.cameo);
         renderCompanion(m, true);
       } else {
         SoundEngine.playPoke(pokeCount, mascot.outfit);
         haptic(14);
         if (pokeCount <= 3) {
           triggerMascotSpring(2.8, -2.8, 25, (Math.random() - 0.5) * 2);
-          burstEmojis(['😏', '✨']);
+          burstEmojis(['✨']);
           overrideMood = null; overrideTone = null;
           overrideText = nextPhrase('pokeMild', vars);
-          VoiceEngine.speak(overrideText, mascot.outfit || mascot.mood || 'default');
         } else {
           mascot.shiver = 1.0;
           triggerMascotSpring(3.2, -3.2, -16, -2.2);
-          burstEmojis(['💢', '😤']);
+          burstEmojis(['💢']);
           overrideMood = 'pokeAngry'; overrideTone = 'danger';
           overrideText = nextPhrase('pokeAngry', vars);
-          VoiceEngine.speak(overrideText, 'pokeAngry');
         }
         triggerMascotTalk(overrideText);
         renderCompanion(m, true);
@@ -5398,7 +5746,7 @@
 
     function cycleSpeech() {
       SoundEngine.playTap();
-      refreshSpeechAndRender(true, null, true);
+      refreshSpeechAndRender(true);
     }
 
     function getBaseMood(m) {
@@ -5414,22 +5762,18 @@
     }
 
     // Always regenerates fresh dynamic speech text so no stale number is ever stuck!
-    function refreshSpeechAndRender(pop = true, explicitPool = null, shouldSpeak = false) {
+    function refreshSpeechAndRender(pop = true, explicitPool = null) {
       const m = computeMetrics();
       const vars = getVars(m);
-      let persona = 'default';
       if (mascot.cameo && CAMEOS[mascot.cameo]) {
         overrideText = nextCameoPhrase(mascot.cameo, vars);
-        persona = mascot.cameo;
       } else {
         const base = getBaseMood(m);
         overrideMood = null;
         overrideTone = base.tone;
         overrideText = nextPhrase(explicitPool || base.cat, vars);
-        persona = base.outfit !== 'none' ? base.outfit : base.mood;
       }
       triggerMascotTalk(overrideText);
-      if (shouldSpeak) VoiceEngine.speak(overrideText, persona);
       render(pop);
     }
 
@@ -5657,7 +6001,6 @@
         mascot.shiver = 0.7;
         triggerMascotSpring(2.2, -2.2, 16, -1.2);
         triggerMascotTalk(overrideText);
-        VoiceEngine.speak(overrideText, mascot.cameo);
         render(true);
         return;
       }
@@ -5669,17 +6012,15 @@
         overrideText = nextPhrase('beggar', getVars(m));
         mascot.bowlShake = 1.0; mascot.shiver = 1.0;
         spawnBeggarDustAndMoths();
-        burstEmojis(['🥣', '💨', '😭']);
+        burstEmojis(['🥣', '💨']);
         triggerMascotSpring(2.8, -2.8, 22, -1.8);
         setTimeout(() => SoundEngine.playBeggar(), 240);
-        VoiceEngine.speak(overrideText, 'beggar');
       } else {
         const base = getBaseMood(m);
         overrideMood = null; overrideTone = null;
         overrideText = nextPhrase(base.cat, getVars(m));
         mascot.shiver = 0.7;
         triggerMascotSpring(2.4, -2.4, 18, -1.4);
-        VoiceEngine.speak(overrideText, base.outfit !== 'none' ? base.outfit : base.mood);
       }
       triggerMascotTalk(overrideText);
       render(true);
@@ -5733,7 +6074,6 @@
         burstEmojis(['👑', '🪙', '💰', '✨']);
         triggerMascotSpring(-2.2, 2.6, -130, 0);
         triggerMascotTalk(overrideText);
-        VoiceEngine.speak(overrideText, 'king');
         showToast(`تم إضافة +${fmt(amt)} 👑`, id);
         render(true);
       } else {
@@ -5742,10 +6082,9 @@
         const m = computeMetrics();
         overrideMood = 'celebrate'; overrideTone = 'violet';
         overrideText = nextPhrase('afterSave', getVars(m));
-        burstEmojis(['🔒', '🐷', '✨']);
+        burstEmojis(['🔒', '✨']);
         triggerMascotSpring(-2, 2.4, -110, 0);
         triggerMascotTalk(overrideText);
-        VoiceEngine.speak(overrideText, 'celebrate');
         showToast(`تم إيداع ${fmt(amt)} بالحصالة 🔒`, id);
         render(true);
       }
@@ -5768,7 +6107,7 @@
       persistState();
       if (type === 'save') SoundEngine.playSave(); else SoundEngine.playTap();
       showToast(type === 'save' ? `تم إيداع ${fmt(amt)} بالحصالة 🔒` : type === 'unsave' ? `تم استعادة ${fmt(amt)} للميزانية ↩` : `تم صرف ${fmt(amt)} من الحصالة`, id);
-      refreshSpeechAndRender(true, type === 'save' ? 'afterSave' : null, true);
+      refreshSpeechAndRender(true, type === 'save' ? 'afterSave' : null);
     }
 
     function deleteTx(id) {
@@ -6277,7 +6616,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `masarif-v31-${getTodayISO()}.json`;
+      a.download = `masarif-v32-${getTodayISO()}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       showToast('تم تصدير النسخة 📤');
@@ -6292,7 +6631,7 @@
           const norm = normalizePayload(ev.target.result);
           if (!norm) { showToast('صيغة النسخة غير صالحة'); return; }
           state = norm;
-          persistState(); syncSoundUI(); syncVoiceUI(); syncBudgetInputs();
+          persistState(); syncSoundUI(); syncBudgetInputs();
           showToast(`تم استيراد ${state.transactions.length} عملية بنجاح 📥`);
           refreshSpeechAndRender(true);
         } catch (err) { showToast('تعذر قراءة ملف النسخة'); }
@@ -6338,7 +6677,7 @@
       } catch (e) {}
       setTimeout(() => {
         const clean = window.location.href.split('?')[0].split('#')[0];
-        window.location.replace(`${clean}?v=31&t=${Date.now()}`);
+        window.location.replace(`${clean}?v=32&t=${Date.now()}`);
       }, 400);
     }
 
@@ -6602,7 +6941,6 @@
       } catch (e) {}
       checkSamsungRoutineURL();
       syncSoundUI();
-      syncVoiceUI();
       syncBudgetInputs();
       const m = computeMetrics();
       overrideMood = 'welcome';
