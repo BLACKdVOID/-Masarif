@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصاريف" />
-  <title>مصاريف v29</title>
+  <title>مصاريف v30</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -225,7 +225,70 @@
       margin-bottom: 10px;
       position: relative;
       overflow: hidden;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.35s ease;
+    }
+
+    .hero.mood-good {
+      background: radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.14), transparent 55%), linear-gradient(165deg, #111828 0%, #0b0f19 100%);
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+    .hero.mood-king {
+      background: radial-gradient(circle at 12% 18%, rgba(250, 204, 21, 0.17), transparent 58%), linear-gradient(165deg, #161822 0%, #0b0f19 100%);
+      border-color: rgba(250, 204, 21, 0.38);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.08);
+    }
+    .hero.mood-warn {
+      background: radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.15), transparent 55%), linear-gradient(165deg, #171620 0%, #0b0f19 100%);
+      border-color: rgba(245, 158, 11, 0.34);
+    }
+    .hero.mood-danger {
+      background: radial-gradient(circle at 12% 18%, rgba(239, 68, 68, 0.18), transparent 55%), linear-gradient(165deg, #1a121c 0%, #0b0f19 100%);
+      border-color: rgba(239, 68, 68, 0.42);
+    }
+    .hero.mood-violet {
+      background: radial-gradient(circle at 12% 18%, rgba(167, 139, 250, 0.18), transparent 58%), linear-gradient(165deg, #141326 0%, #0b0f19 100%);
+      border-color: rgba(167, 139, 250, 0.38);
+    }
+
+    .rpg-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      font-size: 0.69rem;
+      font-weight: 800;
+    }
+
+    .rpg-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .rpg-lv {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #fff;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-size: 0.66rem;
+      direction: ltr;
+      flex-shrink: 0;
+    }
+    .rpg-rank { color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rpg-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .rpg-streak { color: var(--amber-bright); white-space: nowrap; }
+    .rpg-xp-track {
+      width: 44px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .rpg-xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa);
+      border-radius: 99px;
+      transition: width 0.35s ease;
     }
 
     .hero.hit-flash {
@@ -306,15 +369,16 @@
 
     .mascot-wrap {
       position: relative;
-      width: 96px;
-      height: 96px;
+      width: 104px;
+      height: 104px;
       cursor: pointer;
       user-select: none;
+      touch-action: none;
     }
 
     #mascot-canvas {
-      width: 96px;
-      height: 96px;
+      width: 104px;
+      height: 104px;
       display: block;
     }
 
@@ -369,7 +433,7 @@
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
       border-radius: 15px;
-      padding: 9px 12px;
+      padding: 9px 10px 9px 12px;
       font-size: 0.79rem;
       font-weight: 700;
       color: var(--text);
@@ -380,7 +444,104 @@
       direction: ltr;
       text-align: left;
       unicode-bidi: plaintext;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
+
+    #speech-text { flex: 1; min-width: 0; unicode-bidi: plaintext; }
+
+    .speech-ai-btn {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(167, 139, 250, 0.26));
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      color: #e9d5ff;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .speech-ai-btn:active { transform: scale(0.9); }
+    .speech-ai-btn.busy { opacity: 0.5; pointer-events: none; }
+
+    /* 7-Day Spending Bar Chart */
+    .week-chart {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      height: 118px;
+      align-items: end;
+      padding-top: 18px;
+      margin-top: 6px;
+    }
+    .wc-limit-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed rgba(96, 165, 250, 0.45);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .wc-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .wc-amt {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-height: 12px;
+    }
+    .wc-bar-wrap {
+      width: 100%;
+      max-width: 26px;
+      flex: 1;
+      background: rgba(255, 255, 255, 0.045);
+      border-radius: 7px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .wc-bar {
+      width: 100%;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #34d399, #059669);
+      transition: height 0.35s ease;
+      min-height: 2px;
+    }
+    .wc-bar.over { background: linear-gradient(180deg, #f87171, #dc2626); }
+    .wc-bar.zero { background: transparent; min-height: 0; }
+    .wc-lbl { font-size: 0.65rem; font-weight: 800; color: var(--muted); }
+    .wc-col.today .wc-lbl { color: var(--green-bright); }
+
+    /* Piggy Savings Goal */
+    .goal-card {
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.08), rgba(167, 139, 250, 0.1), var(--surface));
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 11px;
+    }
+    .goal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .goal-name { font-size: 0.86rem; font-weight: 800; color: var(--text); }
+    .goal-pct { font-size: 0.82rem; font-weight: 900; color: var(--green-bright); font-variant-numeric: tabular-nums; }
+    .goal-bar-track { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+    .goal-bar-fill { height: 100%; background: linear-gradient(90deg, #a78bfa, #34d399); border-radius: 99px; transition: width 0.4s ease; }
+    .goal-meta { display: flex; justify-content: space-between; font-size: 0.71rem; color: var(--muted); font-weight: 700; }
 
     .speech-bubble::before {
       content: '';
@@ -1476,7 +1637,7 @@
           </svg>
         </div>
         <h1>مصاريف</h1>
-        <span class="ver-pill">v29</span>
+        <span class="ver-pill">v30</span>
       </div>
       <div class="top-right">
         <button type="button" id="roster-btn" class="hdr-icon-btn" onclick="openRoster()" title="قائمة الشخصيات (30)">🎭</button>
@@ -1487,7 +1648,19 @@
 
     <!-- ==================== TAB 1: الرئيسية ==================== -->
     <section id="view-home" class="view active">
-      <div id="hero-card" class="hero">
+      <div id="hero-card" class="hero mood-good">
+        <div id="rpg-bar" class="rpg-bar">
+          <div class="rpg-left">
+            <span id="rpg-lv" class="rpg-lv">Lv.1</span>
+            <span id="rpg-rank" class="rpg-rank">مبتدئ التوفير 🌱</span>
+          </div>
+          <div class="rpg-right">
+            <span id="rpg-streak" class="rpg-streak">🔥 0 يوم</span>
+            <div class="rpg-xp-track" title="تقدم المستوى">
+              <div id="rpg-xp-fill" class="rpg-xp-fill" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
         <div class="hero-top">
           <div class="hero-balance-col">
             <div class="hero-lbl"><span>باقي لك اليوم</span> <span id="hero-emoji">💵</span></div>
@@ -1500,7 +1673,7 @@
 
           <div class="mascot-col">
             <div class="mascot-wrap" id="mascot-wrap" onclick="pokeMascot()">
-              <canvas id="mascot-canvas" width="96" height="96"></canvas>
+              <canvas id="mascot-canvas" width="104" height="104"></canvas>
             </div>
             <button type="button" id="cameo-pill" class="cameo-pill" onclick="openRoster()">
               <span id="cameo-pill-label">🎭 Heisenberg</span>
@@ -1511,6 +1684,7 @@
 
         <div id="speech-bubble" class="speech-bubble good" dir="ltr" onclick="cycleSpeech()">
           <span id="speech-text">Locked in. Let's check today's budget.</span>
+          <button type="button" id="speech-ai-btn" class="speech-ai-btn" onclick="askMascotAI(event)" title="تعليق ذكي من Gemini" aria-label="تعليق ذكي">✨</button>
         </div>
 
         <div class="month-bar-wrap">
@@ -1554,11 +1728,11 @@
         </div>
       </div>
 
-      <!-- Quick Deduct 5 Buttons -->
+      <!-- Quick Deduct Buttons -->
       <div class="sec-head">
         <span class="sec-title">خصم سريع ⚡</span>
       </div>
-      <div class="quick-5">
+      <div id="quick-deduct-grid" class="quick-5">
         <button type="button" class="q-btn" onclick="quickDeduct(10)">-10</button>
         <button type="button" class="q-btn" onclick="quickDeduct(20)">-20</button>
         <button type="button" class="q-btn" onclick="quickDeduct(50)">-50</button>
@@ -1576,6 +1750,14 @@
 
     <!-- ==================== TAB 2: السجل ==================== -->
     <section id="view-history" class="view">
+      <div class="panel">
+        <div class="panel-title">
+          <span>صرف آخر 7 أيام 📊</span>
+          <span id="week-avg-lbl" style="font-size:0.73rem;color:var(--muted);"></span>
+        </div>
+        <div id="week-chart" class="week-chart"></div>
+      </div>
+
       <div class="panel">
         <div class="panel-title">
           <span>تقويم الشهر وخطة التعويض 📅</span>
@@ -1610,6 +1792,31 @@
         <div style="font-size:0.8rem;color:var(--muted);font-weight:700;">رصيد حصالة التوفير 🔒</div>
         <div id="piggy-big-val" class="piggy-big">0</div>
         <div style="font-size:0.73rem;color:var(--muted);">مخصوم مباشرة من إجمالي الشهر ومحفوظ على جنب</div>
+      </div>
+
+      <div id="piggy-goal-card" class="goal-card">
+        <div class="goal-head">
+          <span id="goal-title-lbl" class="goal-name">🎯 هدف التوفير</span>
+          <button type="button" class="sec-link" onclick="toggleGoalForm()">تعديل</button>
+        </div>
+        <div id="goal-progress-wrap" style="display:none;">
+          <div class="goal-bar-track"><div id="goal-bar-fill" class="goal-bar-fill" style="width:0%"></div></div>
+          <div class="goal-meta">
+            <span id="goal-rem-lbl"></span>
+            <span id="goal-pct-lbl" class="goal-pct">0%</span>
+          </div>
+        </div>
+        <div id="goal-empty-lbl" style="font-size:0.74rem;color:var(--muted);">حدد هدفاً للحصالة (مثلاً: جوال جديد أو سفرة) لمتابعة تقدمك.</div>
+        <div id="goal-edit-form" style="display:none;margin-top:10px;">
+          <div class="two-col" style="margin-bottom:8px;">
+            <input id="goal-name-in" type="text" class="field" placeholder="اسم الهدف (جوال، سفرة...)" style="margin-bottom:0;" />
+            <input id="goal-target-in" type="number" inputmode="decimal" class="field" placeholder="المبلغ المستهدف" style="margin-bottom:0;" />
+          </div>
+          <div class="two-col">
+            <button type="button" class="primary-btn" style="padding:9px;background:#7c3aed;" onclick="savePiggyGoal()">حفظ الهدف 🎯</button>
+            <button type="button" class="ghost-btn" style="padding:9px;color:var(--red-text);" onclick="clearPiggyGoal()">مسح الهدف</button>
+          </div>
+        </div>
       </div>
 
       <div class="panel">
@@ -1680,6 +1887,9 @@
 
         <label class="lbl">العملة (اختياري)</label>
         <input id="cfg-curr" type="text" class="field" placeholder="مثال: ر.س أو ج.م (اتركه فاضي للأرقام فقط)" />
+
+        <label class="lbl">أزرار الخصم السريع (مفصولة بفاصلة)</label>
+        <input id="cfg-quick" type="text" class="field" placeholder="10, 20, 50, 100, 200" style="direction:ltr;text-align:left;" />
 
         <button type="button" class="primary-btn" onclick="saveBudgetSettings()">حفظ إعدادات الميزانية</button>
       </div>
@@ -2073,6 +2283,25 @@
     const IDB_NAME = 'MasarifDB';
     const IDB_STORE = 'appState';
 
+    const DEFAULT_QUICK_AMOUNTS = [10, 20, 50, 100, 200];
+
+    function parseQuickAmounts(raw) {
+      if (Array.isArray(raw)) {
+        const clean = Array.from(new Set(raw.map(v => Math.round(Math.abs(parseNum(v)) * 10) / 10).filter(v => v > 0 && v <= 999999)));
+        return clean.length >= 2 ? clean.slice(0, 6) : DEFAULT_QUICK_AMOUNTS.slice();
+      }
+      const parts = String(raw || '').split(/[,،;\s]+/).map(v => Math.round(Math.abs(parseNum(v)) * 10) / 10).filter(v => v > 0 && v <= 999999);
+      const unique = Array.from(new Set(parts));
+      return unique.length >= 2 ? unique.slice(0, 6) : DEFAULT_QUICK_AMOUNTS.slice();
+    }
+
+    function normalizePiggyGoal(raw) {
+      if (!raw || typeof raw !== 'object') return { name: '', target: 0 };
+      const name = String(raw.name || '').trim().slice(0, 40);
+      const target = Math.max(0, round1(parseNum(raw.target)));
+      return { name, target: isFinite(target) ? target : 0 };
+    }
+
     function defaultState(keepMode = 'total', keepBudget = 3000, keepFixedDaily = null, keepSound = true, keepCurrency = '', keepOnboard = false) {
       const today = getTodayDate();
       const startISO = toLocalISO(today);
@@ -2082,7 +2311,7 @@
       const fixedDaily = keepFixedDaily || Math.max(1, Math.floor(keepBudget / days));
       const budget = round1(keepBudget > 0 ? keepBudget : fixedDaily * days);
       return {
-        version: '29',
+        version: '30',
         onboarded: keepOnboard,
         soundEnabled: keepSound !== false,
         budgetMode: mode,
@@ -2099,6 +2328,8 @@
         smsLog: [],
         smsSender: 'barq,برق',
         smsCurrency: 'SAR',
+        piggyGoal: { name: '', target: 0 },
+        quickAmounts: DEFAULT_QUICK_AMOUNTS.slice(),
         updatedAt: Date.now()
       };
     }
@@ -2157,7 +2388,7 @@
       if (rolloverAnchorDate < startDate) rolloverAnchorDate = startDate;
 
       return {
-        version: '29',
+        version: '30',
         onboarded: Boolean(obj.onboarded || obj.onboardingDone || transactions.length > 0),
         soundEnabled: obj.soundEnabled !== false,
         budgetMode,
@@ -2174,6 +2405,8 @@
         smsLog: Array.isArray(obj.smsLog) ? obj.smsLog.slice(0, 15) : [],
         smsSender: typeof obj.smsSender === 'string' ? obj.smsSender : 'barq,برق',
         smsCurrency: ['LOCAL', 'EGP_ONLY', 'SAR'].includes(obj.smsCurrency) ? obj.smsCurrency : 'SAR',
+        piggyGoal: normalizePiggyGoal(obj.piggyGoal),
+        quickAmounts: parseQuickAmounts(obj.quickAmounts),
         updatedAt: obj.updatedAt || Date.now()
       };
     }
@@ -2669,6 +2902,12 @@
         "POOF! {char} has entered the chat.",
         "5 taps? Summoning {char}!",
         "Instant transformation: {char}!"
+      ],
+      petting: [
+        "H-hey! Headpats don't increase your budget... (okay maybe a little 💖)",
+        "Purr... Keep saving like this and we're unstoppable ✨",
+        "Alright, alright, you're doing great today! 🌸",
+        "B-baka! Fine, I'll guard your wallet extra hard today 💖"
       ]
     };
 
@@ -2711,12 +2950,14 @@
       over:      { r: 239, g: 68, b: 68, browL: 0.35, browR: -0.35, browY: 2.5, eyeOpen: 1.15, squint: 0.0, pupil: 0.65, mouthCurve: -0.75, mouthOpen: 0.38, mouthStyle: 'frown', blush: 0.5, fx: 'anger', outfit: 'beggar' },
       broke:     { r: 148, g: 163, b: 184, browL: -0.35, browR: 0.35, browY: -1, eyeOpen: 0.88, squint: 0.0, pupil: 0.6, mouthCurve: -0.9, mouthOpen: 0.0, mouthStyle: 'wavy', blush: 0.1, fx: 'tears', outfit: 'beggar' },
       celebrate: { r: 167, g: 139, b: 250, browL: -0.15, browR: 0.15, browY: -4, eyeOpen: 0.3, squint: 0.9, pupil: 1.1, mouthCurve: 0.95, mouthOpen: 0.0, mouthStyle: 'cat', blush: 0.85, fx: 'sparkle', outfit: 'none' },
+      petting:   { r: 244, g: 114, b: 182, browL: -0.12, browR: 0.12, browY: -3.5, eyeOpen: 0.25, squint: 0.95, pupil: 1.05, mouthCurve: 0.95, mouthOpen: 0.0, mouthStyle: 'cat', blush: 1.0, fx: 'sparkle', outfit: 'none' },
       pokeAngry: { r: 239, g: 68, b: 68, browL: 0.48, browR: -0.48, browY: 4, eyeOpen: 0.88, squint: 0.0, pupil: 0.68, mouthCurve: -0.85, mouthOpen: 0.35, mouthStyle: 'frown', blush: 0.65, fx: 'anger', outfit: 'none' }
     };
 
     const mascot = {
       mood: 'welcome', outfit: 'none', cameo: null,
       sx: 1, vx: 0, sy: 1, vy: 0, oy: 0, voy: 0, rot: 0, vrot: 0, shiver: 0,
+      ahoge: 0, vAhoge: 0, petUntil: 0, petDist: 0, lastPetX: null, suppressNextPoke: false,
       crownY: 0, crownVy: 0, bowlShake: 0,
       rig: { ...MOOD_PRESETS.welcome },
       mOpen: 0, vmOpen: 0, mWidth: 1, vmWidth: 0, mCurve: 0.8, vmCurve: 0,
@@ -2733,8 +2974,8 @@
 
     function setupCanvases() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      mascotCanvas.width = 96 * dpr;
-      mascotCanvas.height = 96 * dpr;
+      mascotCanvas.width = 104 * dpr;
+      mascotCanvas.height = 104 * dpr;
       mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       obCanvas.width = 88 * dpr;
@@ -3197,10 +3438,12 @@
 
     function drawMascot(now, dt) {
       const ctx = mCtx;
-      ctx.clearRect(0, 0, 96, 96);
+      ctx.clearRect(0, 0, 104, 104);
       const t = now * 0.001;
+      const isPetting = now < mascot.petUntil;
 
-      const target = MOOD_PRESETS[mascot.mood] || MOOD_PRESETS.chill;
+      const effectiveMood = isPetting ? 'petting' : mascot.mood;
+      const target = MOOD_PRESETS[effectiveMood] || MOOD_PRESETS.chill;
       const rig = mascot.rig;
       const sp = Math.min(1, dt * 8);
       const cameoCfg = mascot.cameo ? CAMEOS[mascot.cameo] : null;
@@ -3241,6 +3484,8 @@
       mascot.vy += ((1 - mascot.sy) * 200 - mascot.vy * 12) * dt; mascot.sy += mascot.vy * dt;
       mascot.voy += ((0 - mascot.oy) * 180 - mascot.voy * 12) * dt; mascot.oy += mascot.voy * dt;
       mascot.vrot += ((0 - mascot.rot) * 150 - mascot.vrot * 11) * dt; mascot.rot += mascot.vrot * dt;
+      mascot.vAhoge += (((-mascot.rot * 1.4 - mascot.voy * 0.004) - mascot.ahoge) * 140 - mascot.vAhoge * 9) * dt;
+      mascot.ahoge += mascot.vAhoge * dt;
       mascot.shiver = Math.max(0, mascot.shiver - dt * 2.6);
       mascot.crownVy += ((0 - mascot.crownY) * 210 - mascot.crownVy * 11) * dt; mascot.crownY += mascot.crownVy * dt;
       mascot.bowlShake = Math.max(0, mascot.bowlShake - dt * 2.2);
@@ -3281,13 +3526,13 @@
       const hFac = Math.max(0.6, 1 - (-(floatY + mascot.oy)) * 0.02);
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath(); ctx.ellipse(48, 88, 21 * hFac, 4.2 * hFac, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(52, 95, 22 * hFac, 4.4 * hFac, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
       ctx.save();
-      ctx.translate(48 + shiverX, 50 + floatY + mascot.oy);
+      ctx.translate(52 + shiverX, 55 + floatY + mascot.oy);
       ctx.rotate(mascot.rot);
-      ctx.scale(mascot.sx * breatheX, mascot.sy * breatheY);
+      ctx.scale(mascot.sx * breatheX * 1.04, mascot.sy * breatheY * 1.04);
 
       const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 41);
       if (isKing || mascot.cameo === 'goku') {
@@ -3330,6 +3575,80 @@
 
       ctx.fillStyle = 'rgba(255,255,255,0.22)';
       ctx.beginPath(); ctx.ellipse(-9, -17, 8, 3.8, -0.4, 0, Math.PI * 2); ctx.fill();
+
+      // Anime Hair Bangs & Bouncing Ahoge (when not in cameo)
+      if (!mascot.cameo) {
+        const hairDark = `rgb(${Math.max(10, (rig.r - 68) | 0)},${Math.max(14, (rig.g - 68) | 0)},${Math.max(24, (rig.b - 58) | 0)})`;
+        const hairMid = `rgb(${Math.max(20, (rig.r - 36) | 0)},${Math.max(26, (rig.g - 36) | 0)},${Math.max(38, (rig.b - 28) | 0)})`;
+        ctx.save();
+        // Bouncing ahoge (anime hair antenna) when no hat/crown
+        if (!isKing && !isBeggar) {
+          const ahRot = mascot.ahoge + Math.sin(t * 3.2) * 0.09 + (isPetting ? Math.sin(t * 14) * 0.16 : 0);
+          ctx.save();
+          ctx.translate(0, -27);
+          ctx.rotate(ahRot);
+          ctx.strokeStyle = hairDark;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 1);
+          ctx.bezierCurveTo(-5, -10, 6, -15, 10, -8);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Soft anime forehead bangs + side locks
+        ctx.fillStyle = hairMid;
+        ctx.beginPath();
+        ctx.moveTo(-25, -12);
+        ctx.quadraticCurveTo(-18, -28, 0, -28.5);
+        ctx.quadraticCurveTo(18, -28, 25, -12);
+        ctx.lineTo(18, -16);
+        ctx.lineTo(12, -10);
+        ctx.lineTo(5, -17);
+        ctx.lineTo(0, -11);
+        ctx.lineTo(-7, -17);
+        ctx.lineTo(-14, -10);
+        ctx.lineTo(-19, -16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Expressive Floating Chibi Anime Hands (when not in cameo)
+      if (!mascot.cameo) {
+        const handFill = `rgb(${Math.min(255, (rig.r + 28) | 0)},${Math.min(255, (rig.g + 28) | 0)},${Math.min(255, (rig.b + 28) | 0)})`;
+        const handStroke = `rgb(${Math.max(15, (rig.r - 55) | 0)},${Math.max(15, (rig.g - 55) | 0)},${Math.max(20, (rig.b - 55) | 0)})`;
+        ctx.save();
+        ctx.fillStyle = handFill;
+        ctx.strokeStyle = handStroke;
+        ctx.lineWidth = 1.2;
+        if (isPetting) {
+          const w = Math.sin(t * 9) * 1.6;
+          [[-21, 9 + w, -0.4], [21, 9 - w, 0.4]].forEach(([hx, hy, hr]) => {
+            ctx.save(); ctx.translate(hx, hy); ctx.rotate(hr);
+            ctx.beginPath(); ctx.ellipse(0, 0, 5.2, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          });
+        } else if (isKing || mascot.mood === 'celebrate' || mascot.mood === 'welcome') {
+          const cheer = Math.sin(t * 7.5) * 4.5;
+          [[-29, 2 - cheer, -0.5], [29, 2 + cheer * 0.6, 0.5]].forEach(([hx, hy, hr]) => {
+            ctx.save(); ctx.translate(hx, hy); ctx.rotate(hr);
+            ctx.beginPath(); ctx.ellipse(0, 0, 5.0, 4.0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          });
+        } else if (mascot.mood === 'pokeAngry' || mascot.mood === 'over') {
+          const shake = Math.sin(t * 22) * 2.2;
+          [[-27, 8 + shake], [27, 8 - shake]].forEach(([hx, hy]) => {
+            ctx.beginPath(); ctx.arc(hx, hy, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+        } else {
+          const idle = Math.sin(t * 2.4 + 0.8) * 2.2;
+          [[-28, 12 + idle], [28, 12 - idle]].forEach(([hx, hy]) => {
+            ctx.beginPath(); ctx.ellipse(hx, hy, 4.6, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+        }
+        ctx.restore();
+      }
 
       if (isKing) {
         ctx.save(); ctx.fillStyle = '#f8fafc';
@@ -3375,24 +3694,60 @@
           } else if (mascot.cameo === 'zoro' && idx === 1) {
             ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.0; ctx.lineCap = 'round';
             ctx.beginPath(); ctx.moveTo(-4.5, 0); ctx.lineTo(4.5, 0); ctx.stroke();
-          } else if (rig.squint > 0.5 || effectiveOpen < 0.2) {
-            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.3; ctx.lineCap = 'round';
+          } else if (isPetting || rig.squint > 0.5 || effectiveOpen < 0.2) {
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
             ctx.beginPath();
-            if (rig.squint > 0.5) ctx.arc(0, 2, 4.8, Math.PI * 1.15, Math.PI * 1.85);
-            else { ctx.moveTo(-4.5, 0); ctx.lineTo(4.5, 0); }
+            if (isPetting || rig.squint > 0.5) ctx.arc(0, 2.2, 5.0, Math.PI * 1.12, Math.PI * 1.88);
+            else { ctx.moveTo(-4.8, 0); ctx.lineTo(4.8, 0); }
             ctx.stroke();
           } else {
-            const eh = 5.6 * effectiveOpen;
-            ctx.fillStyle = mascot.cameo === 'goku' ? '#0d9488' : (mascot.cameo === 'geralt' ? '#f59e0b' : (mascot.cameo === 'sukuna' ? '#dc2626' : '#0f172a'));
+            const eh = 6.2 * effectiveOpen;
+            const ew = 4.6 * rig.pupil;
+            const lx = mascot.lookX * 0.52, ly = mascot.lookY * 0.42;
+
+            // Layered glossy anime iris
+            const irisTop = mascot.cameo === 'goku' ? '#0f766e' : (mascot.cameo === 'geralt' ? '#b45309' : (mascot.cameo === 'sukuna' ? '#991b1b' : (isKing ? '#b45309' : (mascot.mood === 'celebrate' ? '#6d28d9' : '#0f172a'))));
+            const irisBot = mascot.cameo === 'goku' ? '#2dd4bf' : (mascot.cameo === 'geralt' ? '#fbbf24' : (mascot.cameo === 'sukuna' ? '#ef4444' : (isKing ? '#fde047' : (mascot.mood === 'celebrate' ? '#c4b5fd' : (isBeggar ? '#60a5fa' : '#38bdf8')))));
+            const eyeG = ctx.createLinearGradient(0, -eh, 0, eh);
+            eyeG.addColorStop(0, irisTop);
+            eyeG.addColorStop(0.65, irisTop);
+            eyeG.addColorStop(1, irisBot);
+
+            ctx.fillStyle = eyeG;
             ctx.beginPath();
-            ctx.ellipse(mascot.lookX * 0.55, mascot.lookY * 0.45, 4.1 * rig.pupil, eh * rig.pupil, 0, 0, Math.PI * 2);
+            ctx.ellipse(lx, ly, ew, eh * rig.pupil, 0, 0, Math.PI * 2);
             ctx.fill();
+
+            // Upper anime eyelash arc + wing
+            ctx.strokeStyle = '#090d16';
+            ctx.lineWidth = 2.0;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(lx, ly + 0.5, ew + 0.4, Math.PI * 1.1, Math.PI * 1.9);
+            ctx.stroke();
+
             if (mascot.cameo === 'geralt') {
-              ctx.fillStyle = '#090d16'; ctx.fillRect(-0.8 + mascot.lookX * 0.45, -3.8, 1.5, 7.6);
+              ctx.fillStyle = '#090d16'; ctx.fillRect(-0.8 + lx, -4.0, 1.5, 8.0);
             } else {
+              // Deep pupil or starry anime sparkle on king/celebrate
+              ctx.fillStyle = '#090d16';
+              ctx.beginPath();
+              ctx.ellipse(lx, ly + 0.3, ew * 0.45, eh * rig.pupil * 0.46, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              if (!mascot.cameo && (isKing || mascot.mood === 'celebrate')) {
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.moveTo(lx, ly - 2.6); ctx.lineTo(lx + 0.9, ly - 0.7); ctx.lineTo(lx + 2.6, ly);
+                ctx.lineTo(lx + 0.9, ly + 0.7); ctx.lineTo(lx, ly + 2.6); ctx.lineTo(lx - 0.9, ly + 0.7);
+                ctx.lineTo(lx - 2.6, ly); ctx.lineTo(lx - 0.9, ly - 0.7); ctx.closePath();
+                ctx.fill();
+              }
+
+              // Dual crisp anime specular highlights
               ctx.fillStyle = '#ffffff';
-              ctx.beginPath(); ctx.arc(-1.4 + mascot.lookX * 0.45, -1.8 * effectiveOpen + mascot.lookY * 0.35, 1.55, 0, Math.PI * 2); ctx.fill();
-              ctx.beginPath(); ctx.arc(1.3 + mascot.lookX * 0.45, 1.3 * effectiveOpen + mascot.lookY * 0.35, 0.75, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.ellipse(-1.5 + lx, -2.0 * effectiveOpen + ly, 1.7, 1.35, -0.25, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(1.5 + lx, 1.6 * effectiveOpen + ly, 0.85, 0, Math.PI * 2); ctx.fill();
             }
           }
           if (mascot.cameo !== 'batman' && mascot.cameo !== 'saitama') {
@@ -3943,7 +4298,115 @@
       document.getElementById('roster-sheet').classList.add('open');
     }
 
+    function petMascot() {
+      const now = performance.now();
+      mascot.petUntil = now + 2600;
+      mascot.vAhoge += (Math.random() > 0.5 ? 1 : -1) * 5;
+      triggerMascotSpring(1.4, -1.4, 8, (Math.random() - 0.5) * 0.8);
+      haptic(8);
+      SoundEngine.playSave();
+      burstEmojis(['💖', '✨', '🌸']);
+      const m = computeMetrics();
+      overrideMood = 'petting';
+      overrideTone = 'violet';
+      overrideText = nextPhrase('petting', getVars(m));
+      triggerMascotTalk(overrideText);
+      renderCompanion(m, true);
+      clearTimeout(overrideTimer);
+      overrideTimer = setTimeout(() => {
+        if (!mascot.cameo) {
+          overrideMood = null; overrideTone = null; overrideText = null;
+          renderCompanion(computeMetrics(), false);
+        }
+      }, 3200);
+    }
+
+    (function bindMascotPetting() {
+      const wrap = document.getElementById('mascot-wrap');
+      if (!wrap) return;
+      let dragging = false;
+      wrap.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        mascot.petDist = 0;
+        mascot.lastPetX = e.clientX;
+      }, { passive: true });
+      wrap.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = Math.abs(e.clientX - (mascot.lastPetX ?? e.clientX));
+        mascot.lastPetX = e.clientX;
+        mascot.petDist += dx;
+        if (mascot.petDist >= 30) {
+          mascot.petDist = 0;
+          mascot.suppressNextPoke = true;
+          petMascot();
+        }
+      }, { passive: true });
+      const stop = () => { dragging = false; mascot.lastPetX = null; };
+      wrap.addEventListener('pointerup', stop, { passive: true });
+      wrap.addEventListener('pointercancel', stop, { passive: true });
+      wrap.addEventListener('pointerleave', stop, { passive: true });
+    })();
+
+    let mascotAiBusy = false;
+    async function askMascotAI(e) {
+      if (e) e.stopPropagation();
+      if (mascotAiBusy) return;
+      SoundEngine.playTap();
+      const apiKey = (localStorage.getItem('masarif_gemini_api_key') || '').trim();
+      if (!apiKey) {
+        showToast('أضف مفتاح Gemini من تبويب الميزانية لتفعيل ذكاء الشخصية ✨');
+        cycleSpeech();
+        return;
+      }
+      const btn = document.getElementById('speech-ai-btn');
+      const m = computeMetrics();
+      const persona = (mascot.cameo && CAMEOS[mascot.cameo]) ? CAMEOS[mascot.cameo].name : 'رفيق أنمي ساخر ولطيف';
+      mascotAiBusy = true;
+      if (btn) btn.classList.add('busy');
+      const txtEl = document.getElementById('speech-text');
+      if (txtEl) txtEl.textContent = '...';
+      try {
+        const prompt = `أنت شخصية (${persona}) داخل تطبيق مصاريف. اكتب تعليق واحد قصير جداً (أقل من 16 كلمة، بلهجة سعودية خفيفة أو إنجليزية لو الشخصية أجنبية) عن وضع المستخدم اليوم: صرفت اليوم ${fmt(m.spentToday)} من حد ${fmt(m.todayLimit)}، الباقي اليوم ${fmt(m.todayLeft)}، باقي الشهر ${fmt(m.remainingMonth)} على ${m.daysLeftIncl} يوم، الحصالة ${fmt(m.piggyBalance)}. بدون أي تنسيق أو مقدمات.`;
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        let reply = '';
+        for (const model of models) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.9, maxOutputTokens: 90 }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            reply = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(' ').trim();
+            if (reply) break;
+          }
+        }
+        if (reply) {
+          overrideText = reply;
+          triggerMascotSpring(-1.8, 2.0, -50, 0);
+          triggerMascotTalk(reply);
+          renderCompanion(m, true);
+        } else {
+          showToast('تعذر جلب رد من Gemini حالياً');
+          cycleSpeech();
+        }
+      } catch (err) {
+        showToast('تأكد من الإنترنت ومفتاح Gemini');
+        cycleSpeech();
+      } finally {
+        mascotAiBusy = false;
+        if (btn) btn.classList.remove('busy');
+      }
+    }
+
     function pokeMascot() {
+      if (mascot.suppressNextPoke) {
+        mascot.suppressNextPoke = false;
+        return;
+      }
       pokeCount++;
       clearTimeout(pokeResetTimer);
       clearTimeout(overrideTimer);
@@ -4032,6 +4495,16 @@
       const activeTone = mascot.cameo ? CAMEOS[mascot.cameo].tone : (overrideTone || base.tone);
       const forcedOutfit = overrideMood === 'pokeAngry' ? base.outfit : null;
       setMascotMood(activeMood, forcedOutfit);
+
+      const heroCard = document.getElementById('hero-card');
+      if (heroCard) {
+        const moodCls = mascot.outfit === 'king' ? 'mood-king'
+          : (activeTone === 'danger' ? 'mood-danger'
+          : (activeTone === 'warn' ? 'mood-warn'
+          : (activeTone === 'violet' ? 'mood-violet' : 'mood-good')));
+        heroCard.classList.remove('mood-good', 'mood-king', 'mood-warn', 'mood-danger', 'mood-violet');
+        heroCard.classList.add(moodCls);
+      }
 
       const bubble = document.getElementById('speech-bubble');
       const txtEl = document.getElementById('speech-text');
@@ -4495,6 +4968,9 @@
       }
 
       renderCompanion(m, popBubble);
+      renderGamification(m);
+      renderQuickButtons();
+      renderPiggyGoal(m);
 
       document.getElementById('home-tx-list').innerHTML = state.transactions.length
         ? state.transactions.slice(0, 5).map(txHTML).join('')
@@ -4523,12 +4999,160 @@
         ? piggyTxs.map(txHTML).join('')
         : '<div class="empty-box">لا توجد حركات في الحصالة بعد</div>';
 
+      renderWeekChart(m);
       renderCalendar(m);
       renderCategoryBreakdown();
 
       document.getElementById('sum-gross').textContent = `${fmt(m.grossBudget)}${curr}`;
       document.getElementById('sum-piggy').textContent = `${fmt(m.piggyNetDeducted)}${curr}`;
       document.getElementById('sum-net').textContent = `${fmt(m.netTotalBudget)}${curr}`;
+    }
+
+    function computeGamification(m) {
+      const refLimit = m.baseDaily > 0 ? m.baseDaily : (m.todayLimit > 0 ? m.todayLimit : 100);
+      let streak = 0;
+      let goodDays = 0;
+      const pastOrToday = m.allDays.filter(d => d <= m.todayStr);
+      for (let i = pastOrToday.length - 1; i >= 0; i--) {
+        const iso = pastOrToday[i];
+        const sp = m.dailySpentMap[iso] || 0;
+        const lim = m.dayLimits[iso] !== undefined ? m.dayLimits[iso] : refLimit;
+        if (sp <= lim + 0.5) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+      pastOrToday.forEach(iso => {
+        const sp = m.dailySpentMap[iso] || 0;
+        const lim = m.dayLimits[iso] !== undefined ? m.dayLimits[iso] : refLimit;
+        if (sp <= lim + 0.5) goodDays++;
+      });
+      const txXp = Math.min(3000, state.transactions.length * 15);
+      const dayXp = goodDays * 40;
+      const piggyXp = Math.min(2000, Math.floor(Math.max(0, m.piggyBalance) / 10));
+      const xp = txXp + dayXp + piggyXp;
+      const level = Math.min(99, Math.floor(Math.sqrt(xp / 60)) + 1);
+      const curFloor = 60 * (level - 1) * (level - 1);
+      const nextFloor = 60 * level * level;
+      const pct = Math.max(4, Math.min(100, Math.round(((xp - curFloor) / Math.max(1, nextFloor - curFloor)) * 100)));
+      const rankTitle = level >= 15 ? 'إمبراطور المال 👑'
+        : (level >= 10 ? 'أسطورة التوفير 🏆'
+        : (level >= 6 ? 'حكيم الميزانية 🧠'
+        : (level >= 3 ? 'صياد الخصومات 🎯' : 'مبتدئ التوفير 🌱')));
+      return { streak, goodDays, xp, level, pct, rankTitle };
+    }
+
+    function renderGamification(m) {
+      const g = computeGamification(m);
+      const lvEl = document.getElementById('rpg-lv');
+      const rkEl = document.getElementById('rpg-rank');
+      const stEl = document.getElementById('rpg-streak');
+      const xpEl = document.getElementById('rpg-xp-fill');
+      if (lvEl) lvEl.textContent = `Lv.${g.level}`;
+      if (rkEl) rkEl.textContent = g.rankTitle;
+      if (stEl) stEl.textContent = `🔥 ${g.streak} يوم`;
+      if (xpEl) xpEl.style.width = `${g.pct}%`;
+    }
+
+    function renderQuickButtons() {
+      const grid = document.getElementById('quick-deduct-grid');
+      if (!grid) return;
+      const amts = parseQuickAmounts(state.quickAmounts);
+      grid.style.gridTemplateColumns = `repeat(${amts.length}, 1fr)`;
+      grid.innerHTML = amts.map(a => `<button type="button" class="q-btn" onclick="quickDeduct(${a})">-${fmt(a)}</button>`).join('');
+    }
+
+    function renderPiggyGoal(m) {
+      const g = normalizePiggyGoal(state.piggyGoal);
+      const curr = state.currency ? ` ${state.currency}` : '';
+      const titleEl = document.getElementById('goal-title-lbl');
+      const progWrap = document.getElementById('goal-progress-wrap');
+      const emptyEl = document.getElementById('goal-empty-lbl');
+      if (!titleEl || !progWrap || !emptyEl) return;
+      if (g.target > 0) {
+        const pct = Math.min(100, Math.round((m.piggyBalance / g.target) * 100));
+        const rem = Math.max(0, round1(g.target - m.piggyBalance));
+        titleEl.textContent = `🎯 ${g.name || 'هدف التوفير'}`;
+        progWrap.style.display = 'block';
+        emptyEl.style.display = 'none';
+        document.getElementById('goal-bar-fill').style.width = `${pct}%`;
+        document.getElementById('goal-pct-lbl').textContent = `${pct}%`;
+        document.getElementById('goal-rem-lbl').textContent = rem <= 0.05
+          ? '🎉 مبروك! حققت الهدف بالكامل!'
+          : `باقي ${fmt(rem)}${curr} من ${fmt(g.target)}${curr}`;
+      } else {
+        titleEl.textContent = '🎯 هدف التوفير';
+        progWrap.style.display = 'none';
+        emptyEl.style.display = 'block';
+      }
+    }
+
+    function toggleGoalForm() {
+      SoundEngine.playTap();
+      const form = document.getElementById('goal-edit-form');
+      const open = form.style.display === 'none';
+      form.style.display = open ? 'block' : 'none';
+      if (open) {
+        const g = normalizePiggyGoal(state.piggyGoal);
+        document.getElementById('goal-name-in').value = g.name;
+        document.getElementById('goal-target-in').value = g.target > 0 ? g.target : '';
+      }
+    }
+
+    function savePiggyGoal() {
+      SoundEngine.playTap();
+      const name = (document.getElementById('goal-name-in').value || '').trim();
+      const target = Math.max(0, round1(parseNum(document.getElementById('goal-target-in').value)));
+      if (target <= 0) { showToast('أدخل مبلغ الهدف أولاً'); return; }
+      state.piggyGoal = normalizePiggyGoal({ name: name || 'هدف التوفير', target });
+      persistState();
+      document.getElementById('goal-edit-form').style.display = 'none';
+      showToast('تم حفظ هدف الحصالة 🎯');
+      render(false);
+    }
+
+    function clearPiggyGoal() {
+      SoundEngine.playTap();
+      state.piggyGoal = { name: '', target: 0 };
+      persistState();
+      document.getElementById('goal-edit-form').style.display = 'none';
+      showToast('تم مسح الهدف');
+      render(false);
+    }
+
+    function renderWeekChart(m) {
+      const el = document.getElementById('week-chart');
+      if (!el) return;
+      const daysAr = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+      const todayD = getTodayDate();
+      const last7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(todayD.getFullYear(), todayD.getMonth(), todayD.getDate() - i);
+        const iso = toLocalISO(d);
+        const sp = round1(state.transactions.reduce((s, t) => (t.type === 'expense' && t.date === iso) ? s + t.amount : s, 0));
+        last7.push({ iso, dow: daysAr[d.getDay()], sp, isToday: iso === m.todayStr });
+      }
+      const lim = m.baseDaily > 0 ? m.baseDaily : (m.todayLimit > 0 ? m.todayLimit : 100);
+      const maxVal = Math.max(lim * 1.15, ...last7.map(x => x.sp), 10);
+      const total7 = round1(last7.reduce((s, x) => s + x.sp, 0));
+      const avgEl = document.getElementById('week-avg-lbl');
+      const curr = state.currency ? ` ${state.currency}` : '';
+      if (avgEl) avgEl.textContent = `المتوسط: ${fmt(total7 / 7)}${curr}/يوم`;
+      const limBottomPct = Math.max(6, Math.min(92, Math.round((lim / maxVal) * 74) + 18));
+      let html = `<div class="wc-limit-line" style="bottom:${limBottomPct}%;"></div>`;
+      html += last7.map(x => {
+        const hPct = x.sp > 0 ? Math.max(6, Math.min(100, Math.round((x.sp / maxVal) * 100))) : 0;
+        const barCls = x.sp <= 0 ? 'wc-bar zero' : (x.sp > lim + 0.5 ? 'wc-bar over' : 'wc-bar');
+        return `
+          <div class="wc-col ${x.isToday ? 'today' : ''}" onclick="selectCalDay('${x.iso}')">
+            <span class="wc-amt">${x.sp > 0 ? fmt(x.sp) : ''}</span>
+            <div class="wc-bar-wrap"><div class="${barCls}" style="height:${hPct}%"></div></div>
+            <span class="wc-lbl">${x.dow}</span>
+          </div>
+        `;
+      }).join('');
+      el.innerHTML = html;
     }
 
     function renderCategoryBreakdown() {
@@ -4637,6 +5261,8 @@
       document.getElementById('cfg-start').value = state.startDate;
       document.getElementById('cfg-end').value = state.endDate;
       document.getElementById('cfg-curr').value = state.currency || '';
+      const qEl = document.getElementById('cfg-quick');
+      if (qEl) qEl.value = parseQuickAmounts(state.quickAmounts).join(', ');
       onCfgModeChange();
       const base = window.location.href.split('?')[0].split('#')[0];
       document.getElementById('auto-url-box').textContent = `${base}?add=100&note=bank`;
@@ -4660,6 +5286,8 @@
       const days = Math.max(1, getDatesBetween(state.startDate, state.endDate).length);
       state.budgetMode = mode;
       state.currency = document.getElementById('cfg-curr').value.trim();
+      const qEl = document.getElementById('cfg-quick');
+      if (qEl) state.quickAmounts = parseQuickAmounts(qEl.value);
 
       const dInput = round1(parseNum(document.getElementById('cfg-daily').value));
       const tInput = round1(parseNum(document.getElementById('cfg-total').value));
@@ -4690,10 +5318,12 @@
     function exportBackup() {
       SoundEngine.playTap();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `masarif-v29-${getTodayISO()}.json`;
+      a.href = url;
+      a.download = `masarif-v30-${getTodayISO()}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
       showToast('تم تصدير النسخة 📤');
     }
 
@@ -4752,7 +5382,7 @@
       } catch (e) {}
       setTimeout(() => {
         const clean = window.location.href.split('?')[0].split('#')[0];
-        window.location.replace(`${clean}?v=29&t=${Date.now()}`);
+        window.location.replace(`${clean}?v=30&t=${Date.now()}`);
       }, 400);
     }
 
